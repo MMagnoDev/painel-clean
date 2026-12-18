@@ -1,0 +1,149 @@
+@import "../styles/tokens.css";
+@import "tailwindcss";
+
+html,
+body {
+  overflow-x: clip;
+  background-color: var(--shell-bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--royal);
+  outline-offset: 2px;
+  transition: none;
+}
+
+::selection {
+  background-color: var(--brand);
+  color: var(--brand-ink);
+}
+
+.clenimo-label {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Botão principal em pílula com degradê da marca e brilho no hover (950ms) */
+.btn-clenimo-primary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--grad);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--brand) 50%, transparent);
+  transition:
+    transform var(--dur-micro) var(--ease),
+    box-shadow 300ms var(--ease);
+}
+
+.btn-clenimo-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 950ms var(--ease);
+  pointer-events: none;
+}
+
+.btn-clenimo-primary:hover {
+  transform: translateY(-2px);
+}
+
+.btn-clenimo-primary:hover::after {
+  transform: translateX(130%);
+}
+
+.btn-clenimo-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-press {
+  transition:
+    transform var(--dur-micro) var(--ease),
+    background-color var(--dur-micro) var(--ease),
+    border-color var(--dur-micro) var(--ease),
+    color var(--dur-micro) var(--ease);
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.tech-grid {
+  background-image:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Halftone diagonal dot-wave overlay matching reference cover */
+.halftone-wave {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.38) 1.3px, transparent 1.5px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(155deg, transparent 18%, rgba(0, 0, 0, 0.9) 46%, rgba(0, 0, 0, 0.85) 62%, transparent 88%);
+  -webkit-mask-image: linear-gradient(155deg, transparent 18%, rgba(0, 0, 0, 0.9) 46%, rgba(0, 0, 0, 0.85) 62%, transparent 88%);
+}
+
+.stage-main {
+  transition: padding-left 300ms var(--ease);
+}
+
+@media (min-width: 1024px) {
+  .stage-main {
+    padding-left: var(--sidebar-width);
+  }
+  .stage-main.is-expanded {
+    padding-left: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn-clenimo-primary:hover,
+  .btn-clenimo-primary:active,
+  .btn-press:active:not(:disabled) {
+    transform: none;
+  }
+
+  .btn-clenimo-primary::after {
+    display: none;
+  }
+}

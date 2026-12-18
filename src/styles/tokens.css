@@ -1,0 +1,89 @@
+/* Clenimo by Claw Design — Craft Design Tokens */
+
+:root {
+  /* === SHELL & SUPERFÍCIES (Light — referência Orbelo/Axion) === */
+  --shell-bg: #f5f5f7;
+  --sidebar-bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #f7f7f9;
+  --surface-recessed: rgba(14, 16, 21, 0.045);
+  --surface-active: #ffffff;
+  --ink: #111216;
+  --ink-2: #4a4e5a;
+  --muted: #7c818e;
+  --rule: rgba(14, 16, 21, 0.08);
+  --rule-strong: rgba(14, 16, 21, 0.14);
+  --royal: #2563eb;
+  --danger: #c4312b;
+  --success: #1f6f4a;
+
+  /* Aliases compatíveis com componentes */
+  --paper: var(--surface);
+  --paper-2: var(--surface-2);
+
+  /* === MARCA ATIVA === */
+  --brand: #2b7de9;
+  --brand-accent: #e5b869;
+  --brand-soft: #e8effc;
+  --brand-ink: #ffffff;
+  --grad: linear-gradient(135deg, #1b5ec7 0%, #3a86e8 48%, #d7b26d 100%);
+
+  /* === TIPOGRAFIA (Medium 500 arquitetural, fiel à referência) === */
+  --font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Hedvig Letters Serif", ui-serif, Georgia, serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 0.9375rem;  /* 15px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.375rem;     /* 22px */
+  --text-2xl: 1.75rem;     /* 28px */
+  --text-3xl: 2.25rem;     /* 36px */
+  --text-hero: clamp(3.5rem, 6.8vw, 6.25rem);
+
+  --leading-tight: 0.96;
+  --leading-snug: 1.25;
+  --leading-normal: 1.55;
+
+  --tracking-display: -0.04em;
+  --tracking-tight: -0.02em;
+
+  /* === ESPAÇAMENTO & RAIOS === */
+  --sidebar-width: 252px;
+  --container-max: 1080px;
+  --space-section: clamp(4.5rem, 7.5vw, 6.5rem);
+  --rule-hair: 1px;
+  --radius-sm: 6px;
+  --radius-card: 12px;
+  --radius-stage: 18px;
+  --radius-pill: 9999px;
+
+  /* === SOMBRAS === */
+  --shadow-subtle: 0 1px 2px rgba(14, 16, 21, 0.05), 0 2px 6px rgba(14, 16, 21, 0.03);
+  --shadow-popover: 0 8px 28px -6px rgba(14, 16, 21, 0.14), 0 0 0 1px rgba(14, 16, 21, 0.06);
+  --shadow-stage: 0 1px 2px rgba(14, 16, 21, 0.04), 0 8px 24px -12px rgba(14, 16, 21, 0.06);
+
+  /* === MOTION === */
+  --dur-micro: 150ms;
+  --dur-enter: 450ms;
+  --dur-reveal: 850ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --shell-bg: #0b0c0f;
+  --sidebar-bg: #0b0c0f;
+  --surface: #12141a;
+  --surface-2: #171a22;
+  --surface-recessed: rgba(255, 255, 255, 0.06);
+  --surface-active: #1c1f28;
+  --ink: #f4f5f7;
+  --ink-2: #b9beca;
+  --muted: #7f8696;
+  --rule: rgba(255, 255, 255, 0.08);
+  --rule-strong: rgba(255, 255, 255, 0.14);
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-popover: 0 12px 32px -6px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-stage: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
