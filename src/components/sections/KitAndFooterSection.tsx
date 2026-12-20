@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import JSZip from "jszip";
 import { BrandIdentity } from "@/lib/brandmedia-data";
+import { sanitizeSafeImageUrl } from "@/lib/security";
 import { getBrandSvgString } from "@/components/brand/BrandMark";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 
@@ -79,6 +80,82 @@ export function KitAndFooterSection({
           </button>
         </div>
       </BrandMediaSection>
+
+      {/* Full-Bleed Photographic Closing Card (Axion / Settle style) */}
+      {(() => {
+        const list = brand.mockups ?? [];
+        const closingPick = list[list.length - 1] ?? list[0];
+        const safeClosing = closingPick ? sanitizeSafeImageUrl(closingPick.imageUrl) : null;
+        if (!safeClosing) return null;
+
+        return (
+          <div
+            className="px-8 sm:px-10 lg:px-12 pb-12"
+            style={{ backgroundColor: "var(--shell-bg)" }}
+          >
+            <div className="relative rounded-2xl overflow-hidden min-h-[340px] sm:min-h-[400px] flex flex-col justify-between p-8 sm:p-10 lg:p-12 text-white select-none">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={safeClosing}
+                alt={`${brand.name} Encerramento`}
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(10,9,8,0.52) 0%, rgba(10,9,8,0.45) 45%, rgba(10,9,8,0.84) 100%)",
+                }}
+              />
+
+              <div className="relative z-10 max-w-2xl">
+                <h2
+                  className="font-medium tracking-[-0.045em] leading-[1.02]"
+                  style={{ fontSize: "clamp(2rem, 4.2vw, 3.5rem)" }}
+                >
+                  <span className="text-white block">{brand.name}.</span>
+                  <span className="text-white/55 block">Pronta para ficar na memória.</span>
+                </h2>
+              </div>
+
+              <div className="relative z-10 mt-12 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+                <div className="flex flex-wrap gap-2">
+                  {["Identidade Visual", "Sistema de Marca", "Motion", "Brand Portal"].map(
+                    (tag) => (
+                      <span
+                        key={tag}
+                        className="px-3 py-1.5 rounded-full text-[11px] font-medium bg-black/35 border border-white/15 text-white/85 backdrop-blur-md"
+                      >
+                        {tag}
+                      </span>
+                    )
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleZip}
+                    disabled={busy}
+                    className="h-10 px-5 rounded-full bg-white text-[#0B0D12] text-[12px] font-medium cursor-pointer hover:bg-white/90 transition-colors"
+                  >
+                    {busy ? "Gerando..." : "Baixar Brand Kit"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    className="h-10 px-5 rounded-full bg-black/45 border border-white/20 text-white text-[12px] font-medium backdrop-blur-md cursor-pointer hover:bg-black/65 transition-colors"
+                  >
+                    Voltar ao topo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Clean Minimal Brand Footer */}
       <footer

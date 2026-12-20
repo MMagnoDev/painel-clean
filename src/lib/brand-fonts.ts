@@ -73,6 +73,14 @@ export const BRAND_FONTS: BrandFontOption[] = [
     displayWeight: 700,
   },
   {
+    id: "michroma",
+    label: "Michroma",
+    category: "Sans",
+    cssFamily: '"Michroma", ui-sans-serif, system-ui, sans-serif',
+    googleFamily: "Michroma",
+    displayWeight: 400,
+  },
+  {
     id: "montserrat",
     label: "Montserrat",
     category: "Sans",

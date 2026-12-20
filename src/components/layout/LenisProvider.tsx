@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import Lenis from "lenis";
 
 let activeLenis: Lenis | null = null;
+let wakeLenisLoop: (() => void) | null = null;
 
 export function scrollToSection(sectionId: string) {
   const target = document.getElementById(sectionId);
@@ -15,9 +16,10 @@ export function scrollToSection(sectionId: string) {
     return;
   }
 
+  wakeLenisLoop?.();
   activeLenis.scrollTo(target, {
     offset: -12,
-    duration: 1.45,
+    duration: 1.2,
   });
 }
 
@@ -27,45 +29,59 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.1,
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 1.4,
+      touchMultiplier: 1.5,
     });
 
     activeLenis = lenis;
+
+    // Track only currently visible headings so scroll blur never touches offscreen DOM
+    const visibleHeadings = new Set<HTMLElement>();
+
+    const clearHeadingStyle = (el: HTMLElement) => {
+      el.style.filter = "";
+      el.style.opacity = "";
+    };
+
+    const headingObserver =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                const el = entry.target as HTMLElement;
+                if (entry.isIntersecting) {
+                  visibleHeadings.add(el);
+                } else {
+                  visibleHeadings.delete(el);
+                  clearHeadingStyle(el);
+                }
+              }
+            },
+            { rootMargin: "40px 0px 40px 0px", threshold: 0 }
+          )
+        : null;
+
+    if (headingObserver) {
+      document
+        .querySelectorAll<HTMLElement>(".section-heading-reveal")
+        .forEach((el) => headingObserver.observe(el));
+    }
+
     let rafId = 0;
-    let lastBlur = -1;
-    let lastOpacity = -1;
-    const rootStyle = document.documentElement.style;
+    let idleFrames = 0;
+    let lastBlur = 0;
 
-    const applyScrollBlur = (blurPx: number, opacity: number) => {
-      if (blurPx !== lastBlur) {
-        rootStyle.setProperty("--scroll-heading-blur", `${blurPx}px`);
-        lastBlur = blurPx;
-      }
-      if (opacity !== lastOpacity) {
-        rootStyle.setProperty("--scroll-heading-opacity", `${opacity}`);
-        lastOpacity = opacity;
-      }
-    };
-
-    const raf = (time: number) => {
-      lenis.raf(time);
-      const speed = Math.abs(lenis.velocity);
-      const normalized = Math.min(1, Math.max(0, (speed - 1.2) / 38));
-      const blurPx =
-        normalized < 0.03 ? 0 : Number((normalized * 6.5).toFixed(1));
-      const opacity =
-        normalized < 0.03 ? 1 : Number((1 - normalized * 0.32).toFixed(2));
-      applyScrollBlur(blurPx, opacity);
-      rafId = requestAnimationFrame(raf);
-    };
-
-    const startLoop = () => {
-      if (!rafId) {
-        rafId = requestAnimationFrame(raf);
-      }
+    const applyBlur = (blurPx: number, opacity: number) => {
+      if (blurPx === lastBlur) return;
+      lastBlur = blurPx;
+      const filterVal = blurPx > 0 ? `blur(${blurPx}px)` : "";
+      const opacityVal = blurPx > 0 ? `${opacity}` : "";
+      visibleHeadings.forEach((el) => {
+        el.style.filter = filterVal;
+        el.style.opacity = opacityVal;
+      });
     };
 
     const stopLoop = () => {
@@ -75,23 +91,70 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
+    const raf = (time: number) => {
+      lenis.raf(time);
+      const speed = Math.abs(lenis.velocity);
+
+      if (speed > 2.2 || lastBlur > 0) {
+        const normalized = Math.min(1, Math.max(0, (speed - 2.2) / 45));
+        // Coarse 1px steps (0..4px) keep GPU blur ultra-cheap while looking silky
+        const blurPx = normalized < 0.12 ? 0 : Math.min(4, Math.round(normalized * 4));
+        const opacity = blurPx === 0 ? 1 : Number((1 - blurPx * 0.06).toFixed(2));
+        applyBlur(blurPx, opacity);
+      }
+
+      if (speed < 0.02 && !lenis.isScrolling) {
+        idleFrames += 1;
+        if (idleFrames > 18) {
+          applyBlur(0, 1);
+          rafId = 0;
+          return;
+        }
+      } else {
+        idleFrames = 0;
+      }
+
+      rafId = requestAnimationFrame(raf);
+    };
+
+    const startLoop = () => {
+      idleFrames = 0;
+      if (!rafId && !document.hidden) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+
+    wakeLenisLoop = startLoop;
+
     const onVisibilityChange = () => {
       if (document.hidden) {
-        applyScrollBlur(0, 1);
+        applyBlur(0, 1);
         stopLoop();
       } else {
         startLoop();
       }
     };
 
-    applyScrollBlur(0, 1);
-    startLoop();
+    // Wake rAF loop on user scroll/input; automatically sleeps at 0% CPU when idle
+    window.addEventListener("wheel", startLoop, { passive: true });
+    window.addEventListener("touchstart", startLoop, { passive: true });
+    window.addEventListener("scroll", startLoop, { passive: true });
+    window.addEventListener("keydown", startLoop, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       stopLoop();
-      applyScrollBlur(0, 1);
+      if (wakeLenisLoop === startLoop) {
+        wakeLenisLoop = null;
+      }
+      window.removeEventListener("wheel", startLoop);
+      window.removeEventListener("touchstart", startLoop);
+      window.removeEventListener("scroll", startLoop);
+      window.removeEventListener("keydown", startLoop);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      visibleHeadings.forEach(clearHeadingStyle);
+      visibleHeadings.clear();
+      headingObserver?.disconnect();
       if (activeLenis === lenis) {
         activeLenis = null;
       }

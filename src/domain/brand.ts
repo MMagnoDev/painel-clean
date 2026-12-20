@@ -22,6 +22,15 @@ export interface CustomLogoAsset {
   includesWordmark?: boolean;
 }
 
+export interface BrandMockupItem {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  featured?: boolean;
+}
+
 export interface BrandIdentity {
   id: string;
   code: "01" | "02";
@@ -31,10 +40,10 @@ export interface BrandIdentity {
   customLogo?: CustomLogoAsset;
   /** Optional standalone symbol/icon asset for compact spaces (sidebar, favicon, app icon) */
   symbolLogo?: CustomLogoAsset;
-  /** Optional standalone wordmark/typography asset (brand name without the icon) */
-  wordmarkLogo?: CustomLogoAsset;
   /** Optional Google Font ID from `BRAND_FONTS` for the client's brand typography */
   fontFamily?: string;
+  /** Optional editorial mockup gallery images (e.g. from the brand book) */
+  mockups?: BrandMockupItem[];
   sector: string;
   tagline: string;
   concept: string;

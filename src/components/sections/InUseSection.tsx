@@ -124,7 +124,7 @@ export function InUseSection({ brand }: { brand: BrandIdentity; sectionNumber?: 
                     style={{
                       backgroundColor: isBrandApp ? "#0B0D12" : "rgba(255,255,255,0.25)",
                       borderColor: isBrandApp ? undefined : "rgba(255,255,255,0.28)",
-                      backdropFilter: isBrandApp ? undefined : "blur(12px)",
+                      backdropFilter: isBrandApp ? undefined : "blur(6px)",
                       boxShadow: isBrandApp
                         ? "0 14px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.14)"
                         : "inset 0 1px 0 rgba(255,255,255,0.25)",

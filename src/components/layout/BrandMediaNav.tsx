@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import { getPortalChapters } from "@/lib/brandmedia-data";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { sanitizeSafeImageUrl } from "@/lib/security";
 import type { BrandIdentity } from "@/domain/brand";
 import type { PresentationSectionVisibility } from "@/domain/presentation";
 import { BrandSymbol } from "@/components/brand/BrandMark";
@@ -344,13 +345,31 @@ export function BrandMediaNav({
                         boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.08)",
                       }}
                     >
-                      <span
-                        className="absolute inset-0"
-                        style={{
-                          background:
-                            "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.38), transparent 65%)",
-                        }}
-                      />
+                      {(() => {
+                        const safeThumb = chapter.thumbImage
+                          ? sanitizeSafeImageUrl(chapter.thumbImage)
+                          : null;
+                        if (safeThumb) {
+                          return (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={safeThumb}
+                              alt=""
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                          );
+                        }
+                        return (
+                          <span
+                            className="absolute inset-0"
+                            style={{
+                              background:
+                                "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.38), transparent 65%)",
+                            }}
+                          />
+                        );
+                      })()}
                     </span>
                     <span
                       className="text-[12.5px] truncate tracking-[-0.01em]"

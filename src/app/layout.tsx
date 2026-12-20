@@ -17,7 +17,7 @@ const hedvigSerif = Hedvig_Letters_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "BrandMedia — Apresentações de Identidade Visual & Marca",
+  title: "BrandMedia | Apresentações de Identidade Visual & Marca",
   description:
     "Portal interativo para apresentações comerciais de identidade visual, mentoria e plano de marca.",
 };

@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import type { Presentation } from "@/domain/presentation";
 import { presentationRepository } from "@/repositories";
 import { PresentationPortal } from "@/features/presentation/PresentationPortal";
+import { CommercialMeetingPortal } from "@/features/commercial-meeting/CommercialMeetingPortal";
 
 export default function ClientPresentationPage() {
   const params = useParams<{ slug: string }>();
@@ -105,6 +106,10 @@ export default function ClientPresentationPage() {
         </div>
       </div>
     );
+  }
+
+  if (presentation.presentationType === "commercial") {
+    return <CommercialMeetingPortal presentation={presentation} />;
   }
 
   return <PresentationPortal presentation={presentation} />;

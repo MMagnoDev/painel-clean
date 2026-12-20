@@ -1,6 +1,10 @@
 @import "../styles/tokens.css";
 @import "tailwindcss";
 
+html {
+  scroll-behavior: auto;
+}
+
 html,
 body {
   overflow-x: clip;
@@ -313,10 +317,7 @@ h4 {
 }
 
 .section-heading-reveal {
-  filter: blur(var(--scroll-heading-blur, 0px));
-  opacity: var(--scroll-heading-opacity, 1);
-  transition: filter 160ms var(--ease), opacity 160ms var(--ease);
-  will-change: filter, opacity;
+  transition: filter 150ms var(--ease), opacity 150ms var(--ease);
 }
 
 @keyframes hero-exit-parallax {
@@ -357,18 +358,6 @@ h4 {
 
   .section-reveal {
     animation: section-focus-lifecycle linear both;
-    animation-timeline: view();
-    animation-range: cover 0% cover 100%;
-  }
-
-  .section-header-parallax {
-    animation: parallax-header linear both;
-    animation-timeline: view();
-    animation-range: cover 0% cover 100%;
-  }
-
-  .section-body-parallax {
-    animation: parallax-body linear both;
     animation-timeline: view();
     animation-range: cover 0% cover 100%;
   }
@@ -416,4 +405,100 @@ h4 {
   .btn-bm-primary::after {
     display: none;
   }
+
+  .cm-backdrop-in,
+  .cm-backdrop-out,
+  .cm-modal-in,
+  .cm-modal-out,
+  .cm-panel-swap {
+    animation: none !important;
+  }
+}
+
+@keyframes cmFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cmBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cmBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cmModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.968);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes cmModalOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+    filter: blur(4px);
+  }
+}
+
+@keyframes cmPanelSwap {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.cm-backdrop-in {
+  animation: cmBackdropIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cm-backdrop-out {
+  animation: cmBackdropOut 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.cm-modal-in {
+  animation: cmModalIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cm-modal-out {
+  animation: cmModalOut 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.cm-panel-swap {
+  animation: cmPanelSwap 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

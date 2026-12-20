@@ -2,6 +2,7 @@ import { BrandIdentity } from "./brand";
 import { CommercialProposal } from "./commercial";
 
 export type PresentationStatus = "draft" | "ready" | "presented" | "approved";
+export type PresentationType = "branding" | "commercial";
 
 export interface PresentationClient {
   companyName: string;
@@ -32,6 +33,7 @@ export interface PresentationSectionVisibility {
 export interface Presentation {
   id: string;
   slug: string;
+  presentationType?: PresentationType;
   nicheId: string;
   nicheLabel: string;
   status: PresentationStatus;
@@ -53,6 +55,7 @@ export interface ChapterItem {
   title: string;
   count: number;
   thumbGrad: string;
+  thumbImage?: string;
   subItems: ChapterSubItem[];
 }
 

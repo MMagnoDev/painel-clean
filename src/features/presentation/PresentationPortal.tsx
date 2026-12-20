@@ -13,6 +13,7 @@ import { createDefaultCommercialProposal } from "@/repositories/seed-presentatio
 import { BrandMediaNav } from "@/components/layout/BrandMediaNav";
 import { LenisProvider, scrollToSection } from "@/components/layout/LenisProvider";
 import { CoverSection } from "@/components/sections/CoverSection";
+import { ChapterBanner } from "@/components/sections/ChapterBanner";
 import { ConstructionSection } from "@/components/sections/ConstructionSection";
 import { MotionStageSection } from "@/components/sections/MotionStageSection";
 import { VersionsSection } from "@/components/sections/VersionsSection";
@@ -23,6 +24,7 @@ import { TypeSection } from "@/components/sections/TypeSection";
 import { SitePreviewSection } from "@/components/sections/SitePreviewSection";
 import { VoiceBlockSection } from "@/components/sections/VoiceBlockSection";
 import { InUseSection } from "@/components/sections/InUseSection";
+import { BrandMockupsSection } from "@/components/sections/BrandMockupsSection";
 import { MisuseSection } from "@/components/sections/MisuseSection";
 import { KitAndFooterSection } from "@/components/sections/KitAndFooterSection";
 import { DiagnosisSection } from "@/components/sections/commercial/DiagnosisSection";
@@ -40,6 +42,7 @@ const MemoTypeSection = React.memo(TypeSection);
 const MemoSitePreviewSection = React.memo(SitePreviewSection);
 const MemoVoiceBlockSection = React.memo(VoiceBlockSection);
 const MemoInUseSection = React.memo(InUseSection);
+const MemoBrandMockupsSection = React.memo(BrandMockupsSection);
 const MemoMisuseSection = React.memo(MisuseSection);
 const MemoDiagnosisSection = React.memo(DiagnosisSection);
 const MemoMentorshipSection = React.memo(MentorshipSection);
@@ -213,6 +216,17 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
               chaptersCount={chaptersCount}
             />
 
+            {(visibility.construction || visibility.motion || visibility.versions) && (
+              <ChapterBanner
+                index="02"
+                title="Logo"
+                thesis={activeBrand.concept}
+                imageUrl={activeBrand.mockups?.[1]?.imageUrl ?? activeBrand.mockups?.[0]?.imageUrl}
+                blurred
+                centerBrand={activeBrand}
+              />
+            )}
+
             {visibility.construction && <MemoConstructionSection brand={activeBrand} />}
             {visibility.motion && <MemoMotionStageSection brand={activeBrand} />}
             {visibility.versions && <MemoVersionsSection brand={activeBrand} />}
@@ -220,25 +234,58 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
             {visibility.clearspace && <MemoClearspaceAndMinSection brand={activeBrand} />}
 
             {visibility.colors && (
-              <MemoColorsGradientSection
-                brand={activeBrand}
-                gradStyle={gradStyle}
-                gradAngle={gradAngle}
-                gradCss={gradCss}
-                onChangeGradStyle={setGradStyle}
-                onChangeGradAngle={setGradAngle}
-              />
+              <>
+                <ChapterBanner
+                  index="03"
+                  title="Cores"
+                  thesis="Hierarquia cromática construída para dar profundidade, contraste imediato e reconhecimento em qualquer superfície."
+                  imageUrl={activeBrand.mockups?.[2]?.imageUrl ?? activeBrand.mockups?.[0]?.imageUrl}
+                />
+                <MemoColorsGradientSection
+                  brand={activeBrand}
+                  gradStyle={gradStyle}
+                  gradAngle={gradAngle}
+                  gradCss={gradCss}
+                  onChangeGradStyle={setGradStyle}
+                  onChangeGradAngle={setGradAngle}
+                />
+              </>
             )}
 
-            {visibility.typography && <MemoTypeSection brand={activeBrand} />}
+            {visibility.typography && (
+              <>
+                <ChapterBanner
+                  index="04"
+                  title="Tipografia"
+                  thesis="Escala clara, geometria consistente e ritmo editorial para títulos de impacto e leitura confortável."
+                  imageUrl={activeBrand.mockups?.[3]?.imageUrl ?? activeBrand.mockups?.[1]?.imageUrl}
+                  dark
+                />
+                <MemoTypeSection brand={activeBrand} />
+              </>
+            )}
+
             {visibility.sitePreview && <MemoSitePreviewSection brand={activeBrand} />}
             {visibility.voice && <MemoVoiceBlockSection brand={activeBrand} />}
+
+            {(visibility.inUse || (activeBrand.mockups && activeBrand.mockups.length > 0)) && (
+              <ChapterBanner
+                index="05"
+                title="Aplicações"
+                thesis={`Como ${activeBrand.name} aparece no mundo real: em telas, campanhas, objetos e sinalização.`}
+                imageUrl={activeBrand.mockups?.[8]?.imageUrl ?? activeBrand.mockups?.[0]?.imageUrl}
+              />
+            )}
 
             {visibility.inUse && (
               <MemoInUseSection
                 brand={activeBrand}
                 sectionNumber={activeBrand.site ? "10" : "09"}
               />
+            )}
+
+            {activeBrand.mockups && activeBrand.mockups.length > 0 && (
+              <MemoBrandMockupsSection brand={activeBrand} />
             )}
 
             {visibility.misuse && (
@@ -272,11 +319,25 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
             )}
 
             {visibility.brandKit && (
-              <MemoKitAndFooterSection
-                brand={activeBrand}
-                sectionNumber={activeBrand.site ? "12" : "11"}
-                gradCss={gradCss}
-              />
+              <>
+                <ChapterBanner
+                  index="06"
+                  title={`${activeBrand.name} kit`}
+                  thesis="Arquivos vetoriais, paleta e referências prontas para o time."
+                  imageUrl={activeBrand.mockups?.[4]?.imageUrl ?? activeBrand.mockups?.[0]?.imageUrl}
+                  stats={[
+                    { value: "4", label: "logos SVG" },
+                    { value: String(activeBrand.colors.length), label: "cores" },
+                    { value: String(activeBrand.mockups?.length ?? 0), label: "aplicações" },
+                    { value: "1", label: "CSS tokens" },
+                  ]}
+                />
+                <MemoKitAndFooterSection
+                  brand={activeBrand}
+                  sectionNumber={activeBrand.site ? "12" : "11"}
+                  gradCss={gradCss}
+                />
+              </>
             )}
           </div>
         </main>

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { BrandIdentity, getPortalChapters } from "@/lib/brandmedia-data";
+import { sanitizeSafeImageUrl } from "@/lib/security";
 import type { PresentationClient } from "@/domain/presentation";
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { InteractiveHalftoneCanvas } from "@/components/brand/InteractiveHalftoneCanvas";
@@ -89,6 +90,12 @@ export function CoverSection({
     scrollToSection(id);
   };
 
+  const heroPhotoUrl = (() => {
+    const list = brand.mockups ?? [];
+    const pick = list.find((m) => m.featured) ?? list[0];
+    return pick ? sanitizeSafeImageUrl(pick.imageUrl) : null;
+  })();
+
   return (
     <section
       ref={heroRef}
@@ -97,19 +104,39 @@ export function CoverSection({
       onMouseLeave={handlePointerLeave}
       className="relative min-h-[calc(100vh-24px)] flex flex-col justify-between px-8 pt-8 pb-12 sm:px-10 sm:pt-10 sm:pb-14 lg:px-12 lg:pt-11 lg:pb-14 overflow-hidden"
       style={{
-        background: "var(--grad)",
+        background: heroPhotoUrl ? "#0E0C0B" : "var(--grad)",
         color: "#FFFFFF",
       }}
     >
-      {/* Static warm atmospheric bloom across center diagonal */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 75% 44% at 54% 52%, rgba(255, 224, 152, 0.34) 0%, rgba(255, 210, 130, 0.08) 45%, transparent 72%)",
-        }}
-      />
+      {/* Full-bleed atmospheric cover photograph when brand has mockups */}
+      {heroPhotoUrl ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={heroPhotoUrl}
+            alt={`${brand.name} Capa`}
+            className="absolute inset-0 w-full h-full object-cover scale-[1.02] pointer-events-none select-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(14,11,10,0.48) 0%, rgba(14,11,10,0.16) 42%, rgba(14,11,10,0.78) 100%)",
+            }}
+          />
+        </>
+      ) : (
+        /* Static warm atmospheric bloom across center diagonal */
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 75% 44% at 54% 52%, rgba(255, 224, 152, 0.34) 0%, rgba(255, 210, 130, 0.08) 45%, transparent 72%)",
+          }}
+        />
+      )}
 
       {/* GPU-composited pointer spotlight (rAF-throttled, zero repaints) */}
       <div
@@ -185,7 +212,7 @@ export function CoverSection({
               className="text-[14px] sm:text-[15px] max-w-[360px] leading-[1.5]"
               style={{ color: "rgba(255,255,255,0.9)" }}
             >
-              Logo, cores, tipografia, gráficos e produto para {brand.name} — {brand.tagline}
+              Logo, cores, tipografia, gráficos e produto para {brand.name}. {brand.tagline}
             </p>
 
             <div className="grid grid-cols-3 gap-3">

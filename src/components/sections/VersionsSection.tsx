@@ -5,13 +5,7 @@ import { BrandIdentity } from "@/lib/brandmedia-data";
 import { isFullCustomLogo } from "@/domain/brand";
 import { shouldUseLightForeground } from "@/lib/gradient";
 import { getBrandFont } from "@/lib/brand-fonts";
-import {
-  BrandLockup,
-  BrandLockupVariant,
-  BrandSymbol,
-  BrandWordmark,
-  getBrandSvgString,
-} from "@/components/brand/BrandMark";
+import { BrandLockup, BrandLockupVariant, BrandSymbol, getBrandSvgString } from "@/components/brand/BrandMark";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 
 type SurfaceChoice = "brand" | "dark" | "light" | "grad";
@@ -20,9 +14,6 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
   const fullCustom = isFullCustomLogo(brand);
   const hasStandaloneSymbol = Boolean(
     brand.symbolLogo?.svgMarkup || brand.symbolLogo?.imageUrl
-  );
-  const hasStandaloneWordmark = Boolean(
-    brand.wordmarkLogo?.svgMarkup || brand.wordmarkLogo?.imageUrl
   );
 
   const [heroSurface, setHeroSurface] = useState<SurfaceChoice>("brand");
@@ -305,12 +296,20 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
             </div>
 
             <div className="my-auto py-6 flex items-center justify-center transition-transform duration-500 ease-[var(--ease)] group-hover:scale-[1.035]">
-              {hasStandaloneWordmark ? (
-                <BrandWordmark brand={brand} variant={wm.variant} size={136} />
-              ) : fullCustom ? (
+              {fullCustom ? (
                 <BrandLockup brand={brand} variant={wm.variant} size={148} />
               ) : (
-                <BrandWordmark brand={brand} variant={wm.variant} size={110} />
+                <span
+                  style={{
+                    fontFamily: brandFont.cssFamily,
+                    fontWeight: brandFont.displayWeight,
+                    fontSize: "clamp(2.75rem, 4.5vw, 4.25rem)",
+                    letterSpacing: "-0.03em",
+                    color: wm.isDark ? "#FFFFFF" : "#0B0D12",
+                  }}
+                >
+                  {brand.name}
+                </span>
               )}
             </div>
           </div>

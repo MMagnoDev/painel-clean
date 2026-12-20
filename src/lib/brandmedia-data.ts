@@ -375,6 +375,9 @@ export function getPortalChapters(
   const main = brand.colors[0]?.hex ?? "#2B7DE9";
   const accent = brand.colors[1]?.hex ?? "#E5B869";
   const show = (key: keyof PresentationSectionVisibility) => visibility?.[key] !== false;
+  const mockups = brand.mockups ?? [];
+  const pickThumb = (idx: number) =>
+    mockups.length > 0 ? mockups[idx % mockups.length]?.imageUrl : undefined;
 
   const chapters: ChapterItem[] = [
     {
@@ -382,6 +385,7 @@ export function getPortalChapters(
       title: "Introdução",
       count: 1,
       thumbGrad: `linear-gradient(135deg, ${main}, ${accent})`,
+      thumbImage: pickThumb(0),
       subItems: [{ id: "capa", label: "Visão geral" }],
     },
   ];
@@ -401,6 +405,7 @@ export function getPortalChapters(
       title: "Logo",
       count: logoSubItems.length,
       thumbGrad: `linear-gradient(135deg, #0E1015, ${main})`,
+      thumbImage: pickThumb(1),
       subItems: logoSubItems,
     });
   }
@@ -411,6 +416,7 @@ export function getPortalChapters(
       title: "Cores",
       count: brand.colors.length,
       thumbGrad: `linear-gradient(135deg, ${accent}, ${main})`,
+      thumbImage: pickThumb(2),
       subItems: [{ id: "cores", label: "Cores & degradê" }],
     });
   }
@@ -421,6 +427,7 @@ export function getPortalChapters(
       title: "Tipografia",
       count: 1,
       thumbGrad: `linear-gradient(135deg, #1E293B, #475569)`,
+      thumbImage: pickThumb(3),
       subItems: [{ id: "tipografia", label: "Família e escala" }],
     });
   }
@@ -431,6 +438,7 @@ export function getPortalChapters(
       title: "Produto",
       count: 1,
       thumbGrad: `linear-gradient(135deg, #0F172A, ${accent})`,
+      thumbImage: pickThumb(5),
       subItems: [{ id: "site", label: "Site & Plataforma" }],
     });
   }
@@ -441,12 +449,16 @@ export function getPortalChapters(
       title: "Voz",
       count: 1,
       thumbGrad: `linear-gradient(135deg, ${main}, #1E3A8A)`,
+      thumbImage: pickThumb(6),
       subItems: [{ id: "voz", label: "Tom e princípios" }],
     });
   }
 
   const appSubItems = [
     show("inUse") ? { id: "aplicacoes", label: "Em uso" } : null,
+    show("inUse") && brand.mockups && brand.mockups.length > 0
+      ? { id: "mockups", label: "Mockups & peças" }
+      : null,
     show("misuse") ? { id: "proibidos", label: "Uso incorreto" } : null,
   ].filter((item): item is { id: string; label: string } => item !== null);
 
@@ -456,6 +468,7 @@ export function getPortalChapters(
       title: "Aplicações",
       count: appSubItems.length,
       thumbGrad: `linear-gradient(135deg, #334155, ${accent})`,
+      thumbImage: pickThumb(7),
       subItems: appSubItems,
     });
   }
@@ -472,6 +485,7 @@ export function getPortalChapters(
       title: "Proposta & Mentoria",
       count: commercialSubItems.length,
       thumbGrad: `linear-gradient(135deg, ${main}, #0F172A)`,
+      thumbImage: pickThumb(8),
       subItems: commercialSubItems,
     });
   }
@@ -482,6 +496,7 @@ export function getPortalChapters(
       title: "Downloads",
       count: 1,
       thumbGrad: `linear-gradient(135deg, ${main}, #0E1015)`,
+      thumbImage: pickThumb(9),
       subItems: [{ id: "brand-kit", label: "Brand kit (.zip)" }],
     });
   }

@@ -34,6 +34,59 @@ function resolveMimeType(file: File): string {
   return file.type;
 }
 
+const MAX_UPLOAD_DIMENSION = 1600;
+
+async function convertRasterToWebp(file: File): Promise<{
+  blob: Blob;
+  contentType: string;
+  fileName: string;
+}> {
+  if (
+    typeof document === "undefined" ||
+    (file.type !== "image/png" && file.type !== "image/jpeg")
+  ) {
+    return { blob: file, contentType: file.type, fileName: file.name };
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(
+      1,
+      MAX_UPLOAD_DIMENSION / Math.max(bitmap.width, bitmap.height)
+    );
+    const targetWidth = Math.max(1, Math.round(bitmap.width * scale));
+    const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bitmap.close();
+      return { blob: file, contentType: file.type, fileName: file.name };
+    }
+
+    ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+    bitmap.close();
+
+    const webpBlob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/webp", 0.85)
+    );
+
+    if (webpBlob && webpBlob.size > 0 && webpBlob.size < file.size) {
+      return {
+        blob: webpBlob,
+        contentType: "image/webp",
+        fileName: file.name.replace(/\.(png|jpe?g)$/i, ".webp"),
+      };
+    }
+  } catch {
+    // Fallback safely to original file if browser conversion fails
+  }
+
+  return { blob: file, contentType: file.type, fileName: file.name };
+}
+
 export async function uploadBrandLogo(
   file: File,
   presentationId: string
@@ -46,7 +99,7 @@ export async function uploadBrandLogo(
     throw new Error("O arquivo excede o limite de 5 MB.");
   }
 
-  const contentType = resolveMimeType(file);
+  let contentType = resolveMimeType(file);
   if (
     !ALLOWED_LOGO_MIME_TYPES.includes(
       contentType as (typeof ALLOWED_LOGO_MIME_TYPES)[number]
@@ -56,6 +109,7 @@ export async function uploadBrandLogo(
   }
 
   let payload: Blob = file;
+  let targetFileName = file.name;
   let svgMarkup: string | undefined;
 
   if (contentType === "image/svg+xml") {
@@ -68,6 +122,11 @@ export async function uploadBrandLogo(
     }
     svgMarkup = sanitizedSvg;
     payload = new Blob([sanitizedSvg], { type: "image/svg+xml" });
+  } else {
+    const optimized = await convertRasterToWebp(file);
+    payload = optimized.blob;
+    contentType = optimized.contentType;
+    targetFileName = optimized.fileName;
   }
 
   const supabase = getSupabaseClient();
@@ -80,7 +139,7 @@ export async function uploadBrandLogo(
     throw new Error("Faça login para enviar arquivos.");
   }
 
-  const safeName = sanitizeFileName(file.name);
+  const safeName = sanitizeFileName(targetFileName);
   const safePresentationId = sanitizeFileName(presentationId);
   const storagePath = `${user.id}/${safePresentationId}/${Date.now()}-${safeName}`;
 

@@ -26,6 +26,7 @@ export function BrandMediaSection({
       style={{
         backgroundColor: dark ? "#0D0E12" : "var(--shell-bg)",
         color: dark ? "#FFFFFF" : "var(--ink)",
+        contain: "layout style",
       }}
     >
       <div className="w-full section-reveal">

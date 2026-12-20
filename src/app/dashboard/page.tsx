@@ -7,6 +7,7 @@ import {
   DEFAULT_SECTION_VISIBILITY,
   type Presentation,
   type PresentationStatus,
+  type PresentationType,
 } from "@/domain/presentation";
 import { NICHES } from "@/lib/brandmedia-data";
 import { buildBrandGradient } from "@/lib/gradient";
@@ -54,6 +55,7 @@ export default function DashboardPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -89,7 +91,7 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (!openMenuId && !accountMenuOpen) return;
+    if (!openMenuId && !accountMenuOpen && !createMenuOpen) return;
 
     const handlePointerDown = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
@@ -99,12 +101,16 @@ export default function DashboardPage() {
       if (accountMenuOpen && !target?.closest("[data-account-menu-root]")) {
         setAccountMenuOpen(false);
       }
+      if (createMenuOpen && !target?.closest("[data-create-menu-root]")) {
+        setCreateMenuOpen(false);
+      }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpenMenuId(null);
         setAccountMenuOpen(false);
+        setCreateMenuOpen(false);
       }
     };
 
@@ -114,7 +120,7 @@ export default function DashboardPage() {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [openMenuId, accountMenuOpen]);
+  }, [openMenuId, accountMenuOpen, createMenuOpen]);
 
   const counts = useMemo(() => {
     const map: Record<"all" | PresentationStatus, number> = {
@@ -162,8 +168,9 @@ export default function DashboardPage() {
     }
   };
 
-  const handleCreate = async () => {
+  const handleCreate = async (type: PresentationType = "branding") => {
     if (creating) return;
+    setCreateMenuOpen(false);
     setCreating(true);
     setErrorMsg(null);
     try {
@@ -171,34 +178,45 @@ export default function DashboardPage() {
       const baseBrand = baseNiche.brands[0];
       const now = new Date().toISOString();
       const suffix = Math.random().toString(36).slice(2, 6);
+      const isCommercial = type === "commercial";
       const created = await presentationRepository.save({
         id: `pres-${Date.now()}-${suffix}`,
-        slug: `cliente-${suffix}`,
+        slug: isCommercial ? `reuniao-${suffix}` : `cliente-${suffix}`,
+        presentationType: type,
         nicheId: baseNiche.id,
-        nicheLabel: baseNiche.label,
-        status: "draft",
+        nicheLabel: isCommercial ? "Assessoria Comercial" : baseNiche.label,
+        status: isCommercial ? "ready" : "draft",
         client: {
-          companyName: "Nova Empresa",
+          companyName: isCommercial ? "Reunião Comercial · Clean Design" : "Nova Empresa",
           contactName: "Diretoria",
-          presenterName: "Equipe Comercial",
-          presenterRole: "Estratégia & Identidade Visual",
+          presenterName: "Clean Design",
+          presenterRole: isCommercial ? "Assessoria Comercial" : "Estratégia & Identidade Visual",
           dateLabel: "Dezembro 2026",
         },
         brand: {
           ...JSON.parse(JSON.stringify(baseBrand)),
           id: `brand-${suffix}`,
-          name: "Nova Marca",
+          name: isCommercial ? "Clean Design" : "Nova Marca",
+          sector: isCommercial ? "Reunião Comercial · Assessoria" : baseBrand.sector,
+          colors: isCommercial
+            ? [
+                { name: "Verde Clean", hex: "#0F766E", rgb: "15, 118, 110", cmyk: "87, 0, 7, 54", ratio: 50, role: "Principal", onDarkText: true },
+                { name: "Menta Suave", hex: "#6EE7B7", rgb: "110, 231, 183", cmyk: "52, 0, 21, 9", ratio: 20, role: "Destaque", onDarkText: false },
+                { name: "Grafite", hex: "#0E1015", rgb: "14, 16, 21", cmyk: "33, 24, 0, 92", ratio: 20, role: "Texto", onDarkText: true },
+                { name: "Branco", hex: "#FFFFFF", rgb: "255, 255, 255", cmyk: "0, 0, 0, 0", ratio: 10, role: "Base", onDarkText: false },
+              ]
+            : baseBrand.colors,
           isExample: false,
         },
         commercial: createDefaultCommercialProposal({
           ...baseBrand,
-          name: "Nova Marca",
+          name: isCommercial ? "Clean Design" : "Nova Marca",
         }),
         visibility: { ...DEFAULT_SECTION_VISIBILITY },
         createdAt: now,
         updatedAt: now,
       });
-      router.push(`/editor/${created.id}`);
+      router.push(isCommercial ? `/p/${created.slug}` : `/editor/${created.id}`);
     } catch (err) {
       if (process.env.NODE_ENV !== "production") {
         console.error(err);
@@ -286,28 +304,71 @@ export default function DashboardPage() {
           </Link>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleCreate}
-              disabled={creating}
-              className="btn-bm-dark h-[34px] px-4 gap-1.5 text-[12.5px] cursor-pointer disabled:opacity-60"
-            >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
+            <div className="relative" data-create-menu-root>
+              <button
+                type="button"
+                onClick={() => setCreateMenuOpen((prev) => !prev)}
+                disabled={creating}
+                aria-expanded={createMenuOpen}
+                aria-haspopup="menu"
+                className="btn-bm-dark h-[34px] px-4 gap-1.5 text-[12.5px] cursor-pointer disabled:opacity-60"
               >
-                <path
-                  d="M8 3.25V12.75M3.25 8H12.75"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <span>{creating ? "Criando..." : "Nova"}</span>
-            </button>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 3.25V12.75M3.25 8H12.75"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span>{creating ? "Criando..." : "Nova"}</span>
+              </button>
+
+              {createMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-11 w-72 rounded-xl border p-1.5 z-50 space-y-1"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--rule)",
+                    boxShadow: "var(--shadow-popover)",
+                  }}
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleCreate("branding")}
+                    className="w-full p-2.5 rounded-lg text-left hover:bg-[var(--surface-recessed)] transition-colors cursor-pointer"
+                  >
+                    <div className="text-[12.5px] font-medium" style={{ color: "var(--ink)" }}>
+                      Identidade Visual & Branding
+                    </div>
+                    <div className="text-[11px] mt-0.5" style={{ color: "var(--muted)" }}>
+                      Brand portal com logo, paleta, tipografia e mockups
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleCreate("commercial")}
+                    className="w-full p-2.5 rounded-lg text-left hover:bg-[var(--surface-recessed)] transition-colors cursor-pointer"
+                  >
+                    <div className="text-[12.5px] font-medium" style={{ color: "var(--ink)" }}>
+                      Reunião Comercial · Assessoria
+                    </div>
+                    <div className="text-[11px] mt-0.5" style={{ color: "var(--muted)" }}>
+                      Diagnóstico ao vivo, falas, demonstrações e App de Treino
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
 
             {/* Account & Workspace Menu */}
             <div className="relative" data-account-menu-root>
@@ -614,7 +675,7 @@ export default function DashboardPage() {
               ) : (
                 <button
                   type="button"
-                  onClick={handleCreate}
+                  onClick={() => handleCreate("branding")}
                   disabled={creating}
                   className="btn-bm-dark h-9 px-5 cursor-pointer disabled:opacity-60"
                 >

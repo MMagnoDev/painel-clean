@@ -1,4 +1,8 @@
-import type { Presentation, PresentationStatus } from "@/domain/presentation";
+import type {
+  Presentation,
+  PresentationStatus,
+  PresentationType,
+} from "@/domain/presentation";
 import type { BrandIdentity } from "@/domain/brand";
 import type { CommercialProposal } from "@/domain/commercial";
 import type {
@@ -12,6 +16,7 @@ import { SEED_PRESENTATIONS } from "./seed-presentations";
 interface PresentationRow {
   id: string;
   slug: string;
+  presentation_type?: PresentationType;
   niche_id: string;
   niche_label: string;
   status: PresentationStatus;
@@ -36,6 +41,7 @@ function fromRow(row: PresentationRow): Presentation {
   return {
     id: row.id,
     slug: row.slug,
+    presentationType: row.presentation_type ?? "branding",
     nicheId: row.niche_id,
     nicheLabel: row.niche_label,
     status: row.status,
@@ -52,6 +58,7 @@ function toRow(presentation: Presentation): PresentationRow {
   return {
     id: presentation.id,
     slug: presentation.slug,
+    presentation_type: presentation.presentationType ?? "branding",
     niche_id: presentation.nicheId,
     niche_label: presentation.nicheLabel,
     status: presentation.status,

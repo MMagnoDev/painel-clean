@@ -5,12 +5,7 @@ import { BrandIdentity } from "@/lib/brandmedia-data";
 import { isFullCustomLogo } from "@/domain/brand";
 import { getContrastRatio, shouldUseLightForeground } from "@/lib/gradient";
 import { getBrandFont } from "@/lib/brand-fonts";
-import {
-  BrandLockup,
-  BrandSymbol,
-  BrandWordmark,
-  getBrandSvgString,
-} from "@/components/brand/BrandMark";
+import { BrandLockup, BrandSymbol, getBrandSvgString } from "@/components/brand/BrandMark";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 
 type DisplayKind = "lockup" | "symbol" | "wordmark";
@@ -80,14 +75,7 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
   };
 
   const handleCopySvg = async () => {
-    await navigator.clipboard.writeText(
-      getBrandSvgString(
-        brand,
-        activeVariant,
-        displayKind === "symbol",
-        displayKind === "wordmark"
-      )
-    );
+    await navigator.clipboard.writeText(getBrandSvgString(brand, activeVariant, displayKind === "symbol"));
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   };
@@ -122,7 +110,8 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
           {photoUrl && <div className="absolute inset-0 bg-black/25 pointer-events-none" />}
 
           <div
-            className="relative z-10 flex items-center justify-center transition-transform duration-200 ease-[var(--ease)] will-change-transform"
+            key={displayKind}
+            className="relative z-10 w-full flex items-center justify-center text-center transition-transform duration-200 ease-[var(--ease)] will-change-transform cm-panel-swap"
             style={{ transform: `scale(${zoomScale})` }}
           >
             {displayKind === "lockup" && (
@@ -132,7 +121,19 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
               <BrandSymbol brand={brand} variant={activeVariant} size={baseSize} />
             )}
             {displayKind === "wordmark" && (
-              <BrandWordmark brand={brand} variant={activeVariant} size={baseSize} />
+              <span
+                className="block max-w-full text-center [text-wrap:balance]"
+                style={{
+                  fontFamily: brandFont.cssFamily,
+                  fontWeight: brandFont.displayWeight,
+                  fontSize: `${Math.round(baseSize * (brand.name.length > 10 ? 0.42 : 0.56))}px`,
+                  letterSpacing: "-0.03em",
+                  color: autoDark ? "#0B0D12" : "#FFFFFF",
+                  lineHeight: 1.1,
+                }}
+              >
+                {brand.name}
+              </span>
             )}
           </div>
 

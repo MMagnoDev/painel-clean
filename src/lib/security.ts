@@ -69,6 +69,16 @@ export function sanitizeSafeImageUrl(
     return trimmed;
   }
 
+  // Allow safe local relative asset paths (e.g. /brands/subba/01_SUBBA_Tablet.jpg)
+  if (
+    trimmed.startsWith("/") &&
+    !trimmed.startsWith("//") &&
+    !trimmed.includes("\\") &&
+    !trimmed.includes("..")
+  ) {
+    return trimmed;
+  }
+
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === "https:") {

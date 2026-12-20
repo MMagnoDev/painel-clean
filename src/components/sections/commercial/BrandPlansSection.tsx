@@ -31,7 +31,7 @@ export function BrandPlansSection({ brand, clientName, proposal }: BrandPlansSec
     if (!selectedPlan) return;
     const company = clientName || brand.name;
     const lines = [
-      `Proposta de Marca — ${company}`,
+      `Proposta de Marca: ${company}`,
       `Plano selecionado: ${selectedPlan.name}`,
       `Investimento: ${selectedPlan.priceLabel} (${selectedPlan.cadence})`,
       `Prazo estimado: ${selectedPlan.timeline}`,

@@ -16,7 +16,7 @@ import {
   getBrandFont,
   getBrandFontStylesheetUrl,
 } from "@/lib/brand-fonts";
-import { BrandLockup, BrandSymbol, BrandWordmark } from "@/components/brand/BrandMark";
+import { BrandLockup, BrandSymbol } from "@/components/brand/BrandMark";
 
 type EditorTab = "cliente" | "marca" | "estrategia" | "planos";
 
@@ -59,7 +59,6 @@ export function PresentationEditor({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingSymbol, setUploadingSymbol] = useState(false);
-  const [uploadingWordmark, setUploadingWordmark] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -264,89 +263,6 @@ export function PresentationEditor({
     setDraft((p) => ({
       ...p,
       brand: { ...p.brand, symbolLogo: undefined },
-    }));
-    if (prevStoragePath && isSupabaseConfigured()) {
-      await removeBrandLogo(prevStoragePath);
-    }
-  };
-
-  const handleWordmarkUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    setLogoError(null);
-
-    if (isSupabaseConfigured()) {
-      setUploadingWordmark(true);
-      const prevStoragePath = draft.brand.wordmarkLogo?.storagePath;
-      try {
-        const uploaded = await uploadBrandLogo(file, draft.id);
-        setDraft((prev) => ({
-          ...prev,
-          brand: {
-            ...prev.brand,
-            wordmarkLogo: {
-              imageUrl: uploaded.imageUrl,
-              storagePath: uploaded.storagePath,
-              svgMarkup: uploaded.svgMarkup,
-            },
-          },
-        }));
-        if (prevStoragePath && prevStoragePath !== uploaded.storagePath) {
-          await removeBrandLogo(prevStoragePath);
-        }
-      } catch (err) {
-        if (process.env.NODE_ENV !== "production") {
-          console.error(err);
-        }
-        setLogoError(
-          err instanceof Error
-            ? err.message
-            : "Não foi possível enviar a tipografia."
-        );
-      } finally {
-        setUploadingWordmark(false);
-      }
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== "string") return;
-      const imageUrl = reader.result;
-      if (file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg")) {
-        const textReader = new FileReader();
-        textReader.onload = () => {
-          const svgMarkup = typeof textReader.result === "string" ? textReader.result : undefined;
-          setDraft((prev) => ({
-            ...prev,
-            brand: {
-              ...prev.brand,
-              wordmarkLogo: { imageUrl, svgMarkup },
-            },
-          }));
-        };
-        textReader.readAsText(file);
-      } else {
-        setDraft((prev) => ({
-          ...prev,
-          brand: {
-            ...prev.brand,
-            wordmarkLogo: { imageUrl },
-          },
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleRemoveWordmark = async () => {
-    setLogoError(null);
-    const prevStoragePath = draft.brand.wordmarkLogo?.storagePath;
-    setDraft((p) => ({
-      ...p,
-      brand: { ...p.brand, wordmarkLogo: undefined },
     }));
     if (prevStoragePath && isSupabaseConfigured()) {
       await removeBrandLogo(prevStoragePath);
@@ -769,57 +685,6 @@ export function PresentationEditor({
                       style={{ color: "var(--danger)" }}
                     >
                       Remover ícone
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Optional Standalone Wordmark / Typography Upload */}
-              <div
-                className="rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border"
-                style={{ borderColor: "var(--rule)" }}
-              >
-                <div className="flex items-center gap-4 min-w-0">
-                  <div
-                    className="h-12 min-w-[76px] max-w-[140px] px-3 rounded-xl border flex items-center justify-center shrink-0 overflow-hidden"
-                    style={{ borderColor: "var(--rule)", backgroundColor: "var(--surface-2)" }}
-                  >
-                    <BrandWordmark brand={draft.brand} variant="primary" size={24} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[13px] font-medium" style={{ color: "var(--ink)" }}>
-                      Tipografia / wordmark isolado (opcional)
-                    </div>
-                    <p className="text-[12px]" style={{ color: "var(--muted)" }}>
-                      Apenas o nome da marca sem o ícone, exibido no Playground e em Logos.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <label
-                    className={`btn-bm-secondary h-9 px-4 ${
-                      uploadingWordmark ? "opacity-60 pointer-events-none" : "cursor-pointer"
-                    }`}
-                  >
-                    <input
-                      type="file"
-                      accept="image/svg+xml,image/png,image/webp,image/jpeg"
-                      onChange={handleWordmarkUpload}
-                      disabled={uploadingWordmark}
-                      className="sr-only"
-                    />
-                    {uploadingWordmark ? "Enviando..." : "Enviar tipografia (SVG/PNG)"}
-                  </label>
-                  {(draft.brand.wordmarkLogo?.imageUrl || draft.brand.wordmarkLogo?.svgMarkup) && (
-                    <button
-                      type="button"
-                      onClick={handleRemoveWordmark}
-                      disabled={uploadingWordmark}
-                      className="btn-bm-secondary h-9 px-3.5 cursor-pointer disabled:opacity-60"
-                      style={{ color: "var(--danger)" }}
-                    >
-                      Remover tipografia
                     </button>
                   )}
                 </div>

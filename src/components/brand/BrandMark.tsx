@@ -261,62 +261,6 @@ export function BrandSymbol({
   );
 }
 
-export function BrandWordmark({
-  brand,
-  variant = "primary",
-  size = 64,
-  className = "",
-  customFg,
-}: {
-  brand: BrandIdentity;
-  variant?: BrandLockupVariant;
-  size?: number;
-  className?: string;
-  customFg?: string;
-}) {
-  const { fg } = getBrandColorsForVariant(brand, variant);
-  const resolvedFg = customFg ?? fg;
-  const brandFont = getBrandFont(brand.fontFamily);
-
-  const safeWordmarkUrl = sanitizeSafeImageUrl(brand.wordmarkLogo?.imageUrl);
-  const hasWordmarkAsset = Boolean(
-    brand.wordmarkLogo?.svgMarkup || safeWordmarkUrl
-  );
-
-  if (hasWordmarkAsset) {
-    return (
-      <div
-        className={`inline-flex items-center justify-center ${className}`}
-        role="img"
-        aria-label={brand.name}
-      >
-        <CustomLogoSvg
-          brand={brand}
-          asset={brand.wordmarkLogo}
-          size={size}
-          monochromeColor={resolvedFg}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <span
-      className={className}
-      style={{
-        fontFamily: brandFont.cssFamily,
-        fontWeight: brandFont.displayWeight,
-        fontSize: `${Math.round(size * 0.56)}px`,
-        letterSpacing: "-0.03em",
-        color: resolvedFg,
-        lineHeight: 1.05,
-      }}
-    >
-      {brand.name}
-    </span>
-  );
-}
-
 export function BrandLockup({
   brand,
   variant = "primary",
@@ -460,16 +404,13 @@ function getSymbolSvgMarkup(symbolKey: SymbolKey, fg: string, accent: string): s
 export function getBrandSvgString(
   brand: BrandIdentity,
   variant: BrandLockupVariant,
-  symbolOnly = false,
-  wordmarkOnly = false
+  symbolOnly = false
 ): string {
   const { fg, accent } = getBrandColorsForVariant(brand, variant);
   const brandFont = getBrandFont(brand.fontFamily);
-  const customMarkup = wordmarkOnly
-    ? brand.wordmarkLogo?.svgMarkup
-    : symbolOnly
-      ? brand.symbolLogo?.svgMarkup ?? brand.customLogo?.svgMarkup
-      : brand.customLogo?.svgMarkup;
+  const customMarkup = symbolOnly
+    ? brand.symbolLogo?.svgMarkup ?? brand.customLogo?.svgMarkup
+    : brand.customLogo?.svgMarkup;
 
   if (customMarkup) {
     const parsed = parseAndNormalizeSvg(customMarkup, fg);
@@ -477,10 +418,6 @@ export function getBrandSvgString(
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${parsed.viewBox}" fill="none">\n  ${parsed.innerHtml}\n</svg>`;
     }
     return customMarkup;
-  }
-
-  if (wordmarkOnly) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">\n  <text x="12" y="44" fill="${fg}" font-family="${brandFont.cssFamily.replace(/"/g, "'")}" font-size="36" font-weight="${brandFont.displayWeight}" letter-spacing="-1.1">${brand.name}</text>\n</svg>`;
   }
 
   const viewBox = symbolOnly ? "0 0 64 64" : "0 0 214 64";
