@@ -420,7 +420,7 @@ export default function DashboardPage() {
 
                   <Link
                     role="menuitem"
-                    href="/"
+                    href="/p/subba-marketing"
                     onClick={() => setAccountMenuOpen(false)}
                     className="w-full px-3 h-8.5 rounded-lg text-[12.5px] font-medium flex items-center justify-between hover:bg-[var(--surface-recessed)] transition-colors"
                     style={{ color: "var(--ink)" }}

@@ -1,5 +1,5 @@
-import { PresentationPortal } from "@/features/presentation/PresentationPortal";
+import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  return <PresentationPortal />;
+  redirect("/p/subba-marketing");
 }

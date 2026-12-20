@@ -23,8 +23,6 @@ import { MockupsEditorTab } from "./MockupsEditorTab";
 type EditorTab = "cliente" | "marca" | "imagens" | "estrategia" | "planos";
 
 const SYMBOL_OPTIONS: { key: SymbolKey; label: string }[] = [
-  { key: "kanto", label: "Kanto (Geométrico)" },
-  { key: "norte", label: "Norte (Orbital)" },
   { key: "verve", label: "Verve (Arcos)" },
   { key: "lumen", label: "Lumen (Óptica)" },
   { key: "brasa", label: "Brasa (Curva)" },

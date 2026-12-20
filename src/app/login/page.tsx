@@ -30,10 +30,13 @@ function FieldBox({
   minLength,
   placeholder,
 }: FieldBoxProps) {
+  const isPassword = type === "password";
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
-    <label className="flex h-[52px] items-center justify-between gap-4 rounded-[10px] border border-black/15 bg-white px-4 transition-all focus-within:border-[#111216] focus-within:ring-2 focus-within:ring-black/5">
+    <label className="flex h-[52px] items-center justify-between gap-3 rounded-[10px] border border-black/15 bg-white px-4 transition-all focus-within:border-[#111216] focus-within:ring-2 focus-within:ring-black/5">
       <input
-        type={type}
+        type={isPassword && showPassword ? "text" : type}
         value={value}
         required={required}
         minLength={minLength}
@@ -43,9 +46,57 @@ function FieldBox({
         onChange={(e) => onChange(e.target.value)}
         className="min-w-0 flex-1 bg-transparent text-[15px] text-[#111216] outline-none placeholder:text-black/30"
       />
-      <span className="shrink-0 text-[13px] font-medium text-black/45 select-none">
-        {label}
-      </span>
+      <div className="flex shrink-0 items-center gap-2.5">
+        {isPassword && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              setShowPassword((v) => !v);
+            }}
+            aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+            title={showPassword ? "Ocultar senha" : "Mostrar senha"}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-black/45 transition-colors hover:text-[#111216] cursor-pointer"
+          >
+            {showPassword ? (
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+                <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+                <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+                <path d="m2 2 20 20" />
+              </svg>
+            ) : (
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            )}
+          </button>
+        )}
+        <span className="text-[13px] font-medium text-black/45 select-none">
+          {label}
+        </span>
+      </div>
     </label>
   );
 }
@@ -303,7 +354,7 @@ function LoginForm() {
             {/* Mobile link back to showcase */}
             <div className="mt-6 text-center lg:hidden">
               <Link
-                href="/"
+                href="/p/subba-marketing"
                 className="text-[13px] font-medium text-black/55 hover:text-[#111216] underline underline-offset-4 transition-colors"
               >
                 Ver vitrine demo ↗
@@ -340,7 +391,7 @@ function LoginForm() {
             </h2>
 
             <Link
-              href="/"
+              href="/p/subba-marketing"
               className="inline-flex h-11 w-fit items-center gap-2.5 rounded-[10px] border border-black/15 bg-white/75 px-5 text-[14px] font-medium text-[#111216] backdrop-blur-md transition-colors hover:border-black/30 hover:bg-white"
             >
               <span>Ver vitrine demo</span>

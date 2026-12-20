@@ -93,7 +93,7 @@ export default function ClientPresentationPage() {
               Ir para o painel
             </Link>
             <Link
-              href="/"
+              href="/p/subba-marketing"
               className="px-5 h-10 inline-flex items-center justify-center rounded-full text-[12px] font-medium btn-press"
               style={{
                 backgroundColor: "var(--surface-recessed)",
