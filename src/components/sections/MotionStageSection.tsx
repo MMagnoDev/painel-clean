@@ -43,9 +43,7 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
   const defaultStyle: MotionStyle = fullCustom ? "reveal" : brand.motion;
   const [activeStyle, setActiveStyle] = useState<MotionStyle>(defaultStyle);
   const stageRef = useRef<HTMLDivElement>(null);
-  const ringExpandRef = useRef<HTMLDivElement>(null);
   const lightSweepRef = useRef<HTMLDivElement>(null);
-  const curtainLineRef = useRef<HTMLDivElement>(null);
   const symbolWrapRef = useRef<HTMLDivElement>(null);
   const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
   const taglineRef = useRef<HTMLParagraphElement>(null);
@@ -56,7 +54,6 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
   const stageFg = useDarkFg ? "#0B0D12" : "#FFFFFF";
   const stageMuted = useDarkFg ? "rgba(11,13,18,0.72)" : "rgba(255,255,255,0.82)";
   const stageBorder = useDarkFg ? "rgba(11,13,18,0.2)" : "rgba(255,255,255,0.2)";
-  const stageRing = useDarkFg ? "rgba(11,13,18,0.38)" : "rgba(255,255,255,0.45)";
 
   useEffect(() => {
     setActiveStyle(fullCustom ? "reveal" : brand.motion);
@@ -66,13 +63,11 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
     (styleToPlay: MotionStyle) => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const symbolWrap = symbolWrapRef.current;
-      const ringExpand = ringExpandRef.current;
       const lightSweep = lightSweepRef.current;
-      const curtainLine = curtainLineRef.current;
       const tagline = taglineRef.current;
       const letters = lettersRef.current.filter((el): el is HTMLSpanElement => Boolean(el));
 
-      if (!symbolWrap || !ringExpand || !tagline) return;
+      if (!symbolWrap || !tagline) return;
 
       tlRef.current?.kill();
 
@@ -81,9 +76,8 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
 
       // Reset baseline cleanly across all styles
       resetSvgDrawState(symbolWrap);
-      gsap.killTweensOf([symbolWrap, ringExpand, tagline, ...letters, ...svgParts]);
+      gsap.killTweensOf([symbolWrap, tagline, ...letters, ...svgParts]);
       if (lightSweep) gsap.killTweensOf(lightSweep);
-      if (curtainLine) gsap.killTweensOf(curtainLine);
 
       gsap.set(symbolWrap, {
         opacity: 1,
@@ -102,9 +96,7 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
         filter: "blur(0px)",
         transformOrigin: "center center",
       });
-      gsap.set(ringExpand, { scale: 0.4, opacity: 0 });
       if (lightSweep) gsap.set(lightSweep, { opacity: 0, xPercent: -135 });
-      if (curtainLine) gsap.set(curtainLine, { scaleX: 0, opacity: 0 });
       gsap.set(dots, { scale: 1, opacity: 1, transformOrigin: "center center" });
       gsap.set(letters, { opacity: 1, y: 0, letterSpacing: "-0.02em", filter: "blur(0px)" });
       gsap.set(tagline, { opacity: 1, y: 0 });
@@ -112,14 +104,6 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
       if (reduced) return;
 
       const tl = gsap.timeline();
-
-      // Subtle atmospheric halo pulse
-      tl.fromTo(
-        ringExpand,
-        { scale: 0.35, opacity: 0.42 },
-        { scale: 2.25, opacity: 0, duration: 3.8, ease: "sine.out" },
-        0
-      );
 
       if (styleToPlay === "reveal") {
         // 1. Luz & Foco Cinematográfico (Apple / Luxo)
@@ -175,11 +159,6 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
         });
         gsap.set(letters, { opacity: 0, y: 26 });
         gsap.set(tagline, { opacity: 0, y: 14 });
-
-        if (curtainLine) {
-          tl.to(curtainLine, { opacity: 0.55, scaleX: 1, duration: 1.3, ease: "expo.out" }, 0.1)
-            .to(curtainLine, { opacity: 0, duration: 1.1, ease: "sine.inOut" }, 2.3);
-        }
 
         tl.to(
           symbolWrap,
@@ -360,27 +339,6 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
           />
 
           <div className="my-auto py-10 flex flex-col items-center justify-center relative z-10">
-            {/* Subtle horizontal editorial curtain hairline */}
-            <div
-              ref={curtainLineRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-12 w-56 h-px"
-              style={{
-                backgroundColor: stageFg,
-                opacity: 0,
-                transformOrigin: "center center",
-              }}
-            />
-            {/* Anel fino expansivo */}
-            <div
-              ref={ringExpandRef}
-              aria-hidden="true"
-              className={`rounded-full border pointer-events-none absolute ${
-                fullCustom ? "w-56 h-56" : "w-44 h-44"
-              }`}
-              style={{ borderColor: stageRing }}
-            />
-
             {fullCustom ? (
               <div
                 ref={symbolWrapRef}

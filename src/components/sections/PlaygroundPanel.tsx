@@ -110,31 +110,35 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
           {photoUrl && <div className="absolute inset-0 bg-black/25 pointer-events-none" />}
 
           <div
-            key={displayKind}
-            className="relative z-10 w-full flex items-center justify-center text-center transition-transform duration-200 ease-[var(--ease)] will-change-transform cm-panel-swap"
+            className="relative z-10 w-full flex items-center justify-center text-center transition-transform duration-200 ease-[var(--ease)] will-change-transform"
             style={{ transform: `scale(${zoomScale})` }}
           >
-            {displayKind === "lockup" && (
-              <BrandLockup brand={brand} variant={activeVariant} size={baseSize} />
-            )}
-            {displayKind === "symbol" && (
-              <BrandSymbol brand={brand} variant={activeVariant} size={baseSize} />
-            )}
-            {displayKind === "wordmark" && (
-              <span
-                className="block max-w-full text-center [text-wrap:balance]"
-                style={{
-                  fontFamily: brandFont.cssFamily,
-                  fontWeight: brandFont.displayWeight,
-                  fontSize: `${Math.round(baseSize * (brand.name.length > 10 ? 0.42 : 0.56))}px`,
-                  letterSpacing: "-0.03em",
-                  color: autoDark ? "#0B0D12" : "#FFFFFF",
-                  lineHeight: 1.1,
-                }}
-              >
-                {brand.name}
-              </span>
-            )}
+            <div
+              key={displayKind}
+              className="w-full flex items-center justify-center text-center cm-panel-swap"
+            >
+              {displayKind === "lockup" && (
+                <BrandLockup brand={brand} variant={activeVariant} size={baseSize} />
+              )}
+              {displayKind === "symbol" && (
+                <BrandSymbol brand={brand} variant={activeVariant} size={baseSize} />
+              )}
+              {displayKind === "wordmark" && (
+                <span
+                  className="block max-w-full text-center [text-wrap:balance]"
+                  style={{
+                    fontFamily: brandFont.cssFamily,
+                    fontWeight: brandFont.displayWeight,
+                    fontSize: `${Math.round(baseSize * (brand.name.length > 10 ? 0.42 : 0.56))}px`,
+                    letterSpacing: "-0.03em",
+                    color: autoDark ? "#0B0D12" : "#FFFFFF",
+                    lineHeight: 1.1,
+                  }}
+                >
+                  {brand.name}
+                </span>
+              )}
+            </div>
           </div>
 
           <div
@@ -283,7 +287,7 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
                 type="button"
                 onClick={() => setScalePct(100)}
                 title={scalePct !== 100 ? "Clique para voltar a 100%" : undefined}
-                className="tabular-nums cursor-pointer hover:opacity-75 transition-opacity"
+                className="tabular-nums cursor-pointer bg-transparent border-0 p-0 hover:opacity-75 transition-opacity"
                 style={{ color: "var(--ink-2)" }}
               >
                 {scalePct}%
