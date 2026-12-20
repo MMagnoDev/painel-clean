@@ -10,14 +10,152 @@ export interface SvgDrawOptions {
   strokeColor?: string;
   duration?: number;
   stagger?: number;
+  maxSpread?: number;
+  fillDuration?: number;
+}
+
+const ALLOWED_SVG_TAGS = new Set([
+  "svg",
+  "g",
+  "path",
+  "circle",
+  "ellipse",
+  "rect",
+  "line",
+  "polyline",
+  "polygon",
+  "defs",
+  "lineargradient",
+  "radialgradient",
+  "stop",
+  "clippath",
+  "mask",
+  "title",
+  "desc",
+]);
+
+const ALLOWED_SVG_ATTRS = new Set([
+  "viewbox",
+  "width",
+  "height",
+  "xmlns",
+  "d",
+  "cx",
+  "cy",
+  "r",
+  "rx",
+  "ry",
+  "x",
+  "y",
+  "x1",
+  "y1",
+  "x2",
+  "y2",
+  "points",
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "clip-rule",
+  "stroke",
+  "stroke-width",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-opacity",
+  "opacity",
+  "transform",
+  "id",
+  "offset",
+  "stop-color",
+  "stop-opacity",
+  "gradientunits",
+  "gradienttransform",
+  "clip-path",
+  "mask",
+  "preserveaspectratio",
+  "class",
+]);
+
+const URL_REFERENCE_ATTRS = new Set(["fill", "stroke", "clip-path", "mask"]);
+
+function isSafeSvgAttrValue(attrName: string, rawValue: string): boolean {
+  const value = rawValue.trim();
+  const lower = value.toLowerCase();
+
+  if (
+    lower.includes("javascript:") ||
+    lower.includes("vbscript:") ||
+    lower.includes("data:")
+  ) {
+    return false;
+  }
+
+  if (lower.includes("url(")) {
+    if (!URL_REFERENCE_ATTRS.has(attrName)) {
+      return false;
+    }
+    // Allow only local fragment references like url(#grad-1)
+    if (!/^url\(\s*#[A-Za-z0-9_-]+\s*\)$/i.test(value)) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 export function sanitizeSvgMarkup(raw: string): string {
+  if (!raw || typeof raw !== "string") return "";
+
+  if (typeof DOMParser !== "undefined" && typeof XMLSerializer !== "undefined") {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(raw, "image/svg+xml");
+
+    if (doc.querySelector("parsererror")) {
+      return "";
+    }
+
+    const root = doc.documentElement;
+    if (!root || root.tagName.toLowerCase() !== "svg") {
+      return "";
+    }
+
+    const allElements = Array.from(root.querySelectorAll("*"));
+    for (const el of allElements) {
+      if (!ALLOWED_SVG_TAGS.has(el.tagName.toLowerCase())) {
+        el.remove();
+      }
+    }
+
+    const surviving = [root, ...Array.from(root.querySelectorAll("*"))];
+    for (const el of surviving) {
+      for (const attr of Array.from(el.attributes)) {
+        const lowerName = attr.name.toLowerCase();
+        if (
+          !ALLOWED_SVG_ATTRS.has(lowerName) ||
+          !isSafeSvgAttrValue(lowerName, attr.value)
+        ) {
+          el.removeAttribute(attr.name);
+        }
+      }
+    }
+
+    return new XMLSerializer().serializeToString(root);
+  }
+
+  // Fallback for non-DOM environments
   return raw
-    .replace(/<(script|iframe|object|embed|foreignObject)\b[\s\S]*?<\/\1>/gi, "")
-    .replace(/<(script|iframe|object|embed|foreignObject)\b[^>]*\/?>/gi, "")
+    .replace(
+      /<(script|iframe|object|embed|foreignObject|style|animate|animateTransform|set|a|use|image|feImage)\b[\s\S]*?<\/\1>/gi,
+      ""
+    )
+    .replace(
+      /<(script|iframe|object|embed|foreignObject|style|animate|animateTransform|set|a|use|image|feImage)\b[^>]*\/?>/gi,
+      ""
+    )
     .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/javascript\s*:/gi, "");
+    .replace(/(javascript|vbscript|data)\s*:/gi, "");
 }
 
 function getEffectiveStyleValue(el: Element, prop: string): string | null {
@@ -158,6 +296,7 @@ export function resetSvgDrawState(container: Element) {
     gsap.set(node, {
       clipPath: "inset(0 0% 0 0)",
       opacity: 1,
+      scale: 1,
     });
   });
 }
@@ -170,8 +309,10 @@ export function animateSvgDraw(
   const {
     startTime = 0,
     strokeColor = "#FFFFFF",
-    duration = 1.05,
-    stagger = 0.12,
+    duration = 3.5,
+    stagger = 0.28,
+    maxSpread = 2.4,
+    fillDuration = 1.8,
   } = options;
 
   const parts = Array.from(
@@ -179,19 +320,25 @@ export function animateSvgDraw(
   );
 
   if (parts.length === 0) {
-    // Fallback for PNG/WebP custom logos: smooth clip-path wipe reveal
+    // Fallback for PNG/WebP custom logos: slow silky clip-path reveal
     const rasterNodes = Array.from(
       container.querySelectorAll<HTMLElement | SVGImageElement>("img, image")
     );
     if (rasterNodes.length > 0) {
-      gsap.set(rasterNodes, { clipPath: "inset(0 100% 0 0)", opacity: 0.9 });
+      gsap.set(rasterNodes, {
+        clipPath: "inset(0 100% 0 0)",
+        opacity: 0.92,
+        scale: 0.95,
+        transformOrigin: "center center",
+      });
       tl.to(
         rasterNodes,
         {
           clipPath: "inset(0 0% 0 0)",
           opacity: 1,
-          duration: Math.max(0.75, duration),
-          ease: "power3.out",
+          scale: 1,
+          duration: Math.max(2.8, duration),
+          ease: "sine.inOut",
         },
         startTime
       );
@@ -213,12 +360,17 @@ export function animateSvgDraw(
   });
 
   if (strokeParts.length > 0) {
+    const effectiveStrokeStagger =
+      strokeParts.length > 1
+        ? Math.min(stagger, maxSpread / (strokeParts.length - 1))
+        : 0;
+
     strokeParts.forEach((el) => {
-      let len = 160;
+      let len = 180;
       try {
-        len = Math.max(24, el.getTotalLength());
+        len = Math.max(24, Math.ceil(el.getTotalLength()) + 2);
       } catch {
-        len = 160;
+        len = 180;
       }
       gsap.set(el, { strokeDasharray: len, strokeDashoffset: len, strokeOpacity: 1 });
     });
@@ -228,20 +380,25 @@ export function animateSvgDraw(
       {
         strokeDashoffset: 0,
         duration,
-        stagger,
-        ease: "power2.inOut",
+        stagger: effectiveStrokeStagger,
+        ease: "sine.inOut",
       },
       startTime
     );
   }
 
   if (fillOnlyParts.length > 0) {
+    const effectiveFillStagger =
+      fillOnlyParts.length > 1
+        ? Math.min(stagger, maxSpread / (fillOnlyParts.length - 1))
+        : 0;
+
     fillOnlyParts.forEach((el) => {
-      let len = 160;
+      let len = 180;
       try {
-        len = Math.max(24, el.getTotalLength());
+        len = Math.max(24, Math.ceil(el.getTotalLength()) + 2);
       } catch {
-        len = 160;
+        len = 180;
       }
       el.setAttribute("stroke", strokeColor);
       el.setAttribute("stroke-width", "1.6");
@@ -255,13 +412,16 @@ export function animateSvgDraw(
       });
     });
 
+    const totalStrokeSpan =
+      duration + effectiveFillStagger * Math.max(0, fillOnlyParts.length - 1);
+
     tl.to(
       fillOnlyParts,
       {
         strokeDashoffset: 0,
         duration,
-        stagger,
-        ease: "power2.inOut",
+        stagger: effectiveFillStagger,
+        ease: "sine.inOut",
       },
       startTime
     ).to(
@@ -269,11 +429,11 @@ export function animateSvgDraw(
       {
         fillOpacity: 1,
         strokeOpacity: 0,
-        duration: 0.45,
-        stagger: Math.min(0.08, stagger),
-        ease: "power2.out",
+        duration: fillDuration,
+        stagger: Math.min(0.16, effectiveFillStagger),
+        ease: "sine.inOut",
       },
-      startTime + duration * 0.62
+      startTime + totalStrokeSpan * 0.72
     );
   }
 }

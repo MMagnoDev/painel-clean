@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import type { SymbolKey } from "@/domain/brand";
 import type {
@@ -11,7 +11,12 @@ import type {
 import { presentationRepository } from "@/repositories";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { removeBrandLogo, uploadBrandLogo } from "@/lib/supabase/storage";
-import { BrandLockup } from "@/components/brand/BrandMark";
+import {
+  BRAND_FONTS,
+  getBrandFont,
+  getBrandFontStylesheetUrl,
+} from "@/lib/brand-fonts";
+import { BrandLockup, BrandSymbol, BrandWordmark } from "@/components/brand/BrandMark";
 
 type EditorTab = "cliente" | "marca" | "estrategia" | "planos";
 
@@ -53,7 +58,22 @@ export function PresentationEditor({
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingSymbol, setUploadingSymbol] = useState(false);
+  const [uploadingWordmark, setUploadingWordmark] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const font = getBrandFont(draft.brand.fontFamily);
+    const href = getBrandFontStylesheetUrl(draft.brand.fontFamily);
+    if (!href) return;
+    const selector = `link[data-brand-font-id="${font.id}"]`;
+    if (document.querySelector(selector)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.setAttribute("data-brand-font-id", font.id);
+    document.head.appendChild(link);
+  }, [draft.brand.fontFamily]);
 
   const handleSave = async (): Promise<Presentation | null> => {
     setSaving(true);
@@ -102,6 +122,7 @@ export function PresentationEditor({
               imageUrl: uploaded.imageUrl,
               storagePath: uploaded.storagePath,
               svgMarkup: uploaded.svgMarkup,
+              includesWordmark: prev.brand.customLogo?.includesWordmark ?? true,
             },
           },
         }));
@@ -109,10 +130,13 @@ export function PresentationEditor({
           await removeBrandLogo(prevStoragePath);
         }
       } catch (err) {
+        if (process.env.NODE_ENV !== "production") {
+          console.error(err);
+        }
         setLogoError(
           err instanceof Error
             ? err.message
-            : "Falha ao enviar logo para o Storage."
+            : "Não foi possível enviar a logo."
         );
       } finally {
         setUploadingLogo(false);
@@ -157,6 +181,172 @@ export function PresentationEditor({
     setDraft((p) => ({
       ...p,
       brand: { ...p.brand, customLogo: undefined },
+    }));
+    if (prevStoragePath && isSupabaseConfigured()) {
+      await removeBrandLogo(prevStoragePath);
+    }
+  };
+
+  const handleSymbolUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setLogoError(null);
+
+    if (isSupabaseConfigured()) {
+      setUploadingSymbol(true);
+      const prevStoragePath = draft.brand.symbolLogo?.storagePath;
+      try {
+        const uploaded = await uploadBrandLogo(file, draft.id);
+        setDraft((prev) => ({
+          ...prev,
+          brand: {
+            ...prev.brand,
+            symbolLogo: {
+              imageUrl: uploaded.imageUrl,
+              storagePath: uploaded.storagePath,
+              svgMarkup: uploaded.svgMarkup,
+            },
+          },
+        }));
+        if (prevStoragePath && prevStoragePath !== uploaded.storagePath) {
+          await removeBrandLogo(prevStoragePath);
+        }
+      } catch (err) {
+        if (process.env.NODE_ENV !== "production") {
+          console.error(err);
+        }
+        setLogoError(
+          err instanceof Error
+            ? err.message
+            : "Não foi possível enviar o símbolo."
+        );
+      } finally {
+        setUploadingSymbol(false);
+      }
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") return;
+      const imageUrl = reader.result;
+      if (file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg")) {
+        const textReader = new FileReader();
+        textReader.onload = () => {
+          const svgMarkup = typeof textReader.result === "string" ? textReader.result : undefined;
+          setDraft((prev) => ({
+            ...prev,
+            brand: {
+              ...prev.brand,
+              symbolLogo: { imageUrl, svgMarkup },
+            },
+          }));
+        };
+        textReader.readAsText(file);
+      } else {
+        setDraft((prev) => ({
+          ...prev,
+          brand: {
+            ...prev.brand,
+            symbolLogo: { imageUrl },
+          },
+        }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveSymbol = async () => {
+    setLogoError(null);
+    const prevStoragePath = draft.brand.symbolLogo?.storagePath;
+    setDraft((p) => ({
+      ...p,
+      brand: { ...p.brand, symbolLogo: undefined },
+    }));
+    if (prevStoragePath && isSupabaseConfigured()) {
+      await removeBrandLogo(prevStoragePath);
+    }
+  };
+
+  const handleWordmarkUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setLogoError(null);
+
+    if (isSupabaseConfigured()) {
+      setUploadingWordmark(true);
+      const prevStoragePath = draft.brand.wordmarkLogo?.storagePath;
+      try {
+        const uploaded = await uploadBrandLogo(file, draft.id);
+        setDraft((prev) => ({
+          ...prev,
+          brand: {
+            ...prev.brand,
+            wordmarkLogo: {
+              imageUrl: uploaded.imageUrl,
+              storagePath: uploaded.storagePath,
+              svgMarkup: uploaded.svgMarkup,
+            },
+          },
+        }));
+        if (prevStoragePath && prevStoragePath !== uploaded.storagePath) {
+          await removeBrandLogo(prevStoragePath);
+        }
+      } catch (err) {
+        if (process.env.NODE_ENV !== "production") {
+          console.error(err);
+        }
+        setLogoError(
+          err instanceof Error
+            ? err.message
+            : "Não foi possível enviar a tipografia."
+        );
+      } finally {
+        setUploadingWordmark(false);
+      }
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") return;
+      const imageUrl = reader.result;
+      if (file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg")) {
+        const textReader = new FileReader();
+        textReader.onload = () => {
+          const svgMarkup = typeof textReader.result === "string" ? textReader.result : undefined;
+          setDraft((prev) => ({
+            ...prev,
+            brand: {
+              ...prev.brand,
+              wordmarkLogo: { imageUrl, svgMarkup },
+            },
+          }));
+        };
+        textReader.readAsText(file);
+      } else {
+        setDraft((prev) => ({
+          ...prev,
+          brand: {
+            ...prev.brand,
+            wordmarkLogo: { imageUrl },
+          },
+        }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveWordmark = async () => {
+    setLogoError(null);
+    const prevStoragePath = draft.brand.wordmarkLogo?.storagePath;
+    setDraft((p) => ({
+      ...p,
+      brand: { ...p.brand, wordmarkLogo: undefined },
     }));
     if (prevStoragePath && isSupabaseConfigured()) {
       await removeBrandLogo(prevStoragePath);
@@ -465,7 +655,7 @@ export function PresentationEditor({
                 style={{ borderColor: "var(--rule)", backgroundColor: "var(--surface-2)" }}
               >
                 <div className="flex flex-wrap items-center gap-4">
-                  <BrandLockup brand={draft.brand} variant="primary" size={44} />
+                  <BrandLockup brand={draft.brand} variant="primary" size={56} />
                   {draft.brand.customLogo?.storagePath && (
                     <span
                       className="px-2.5 py-1 rounded-full text-[11px] font-medium border"
@@ -475,7 +665,7 @@ export function PresentationEditor({
                         backgroundColor: "color-mix(in srgb, var(--success) 8%, transparent)",
                       }}
                     >
-                      Supabase Storage
+                      Logo salva
                     </span>
                   )}
                 </div>
@@ -493,7 +683,7 @@ export function PresentationEditor({
                       disabled={uploadingLogo}
                       className="sr-only"
                     />
-                    {uploadingLogo ? "Enviando..." : "Enviar logo (SVG/PNG)"}
+                    {uploadingLogo ? "Enviando..." : "Enviar logo principal (SVG/PNG)"}
                   </label>
                   {draft.brand.customLogo?.imageUrl && (
                     <button
@@ -504,6 +694,132 @@ export function PresentationEditor({
                       style={{ color: "var(--danger)" }}
                     >
                       Remover logo
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {(draft.brand.customLogo?.svgMarkup || draft.brand.customLogo?.imageUrl) && (
+                <label className="inline-flex items-center gap-2.5 text-[13px] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={draft.brand.customLogo?.includesWordmark !== false}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setDraft((p) => ({
+                        ...p,
+                        brand: {
+                          ...p.brand,
+                          customLogo: p.brand.customLogo
+                            ? { ...p.brand.customLogo, includesWordmark: checked }
+                            : undefined,
+                        },
+                      }));
+                    }}
+                  />
+                  <span style={{ color: "var(--ink-2)" }}>
+                    Esta logo já inclui o nome da marca (não repetir texto ao lado)
+                  </span>
+                </label>
+              )}
+
+              {/* Optional Standalone Symbol / Icon Upload */}
+              <div
+                className="rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border"
+                style={{ borderColor: "var(--rule)" }}
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <div
+                    className="w-12 h-12 rounded-xl border flex items-center justify-center shrink-0"
+                    style={{ borderColor: "var(--rule)", backgroundColor: "var(--surface-2)" }}
+                  >
+                    <BrandSymbol brand={draft.brand} variant="primary" size={28} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-medium" style={{ color: "var(--ink)" }}>
+                      Símbolo / ícone isolado (opcional)
+                    </div>
+                    <p className="text-[12px]" style={{ color: "var(--muted)" }}>
+                      Usado na barra lateral, favicon e aplicações quadradas.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <label
+                    className={`btn-bm-secondary h-9 px-4 ${
+                      uploadingSymbol ? "opacity-60 pointer-events-none" : "cursor-pointer"
+                    }`}
+                  >
+                    <input
+                      type="file"
+                      accept="image/svg+xml,image/png,image/webp,image/jpeg"
+                      onChange={handleSymbolUpload}
+                      disabled={uploadingSymbol}
+                      className="sr-only"
+                    />
+                    {uploadingSymbol ? "Enviando..." : "Enviar ícone (SVG/PNG)"}
+                  </label>
+                  {(draft.brand.symbolLogo?.imageUrl || draft.brand.symbolLogo?.svgMarkup) && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveSymbol}
+                      disabled={uploadingSymbol}
+                      className="btn-bm-secondary h-9 px-3.5 cursor-pointer disabled:opacity-60"
+                      style={{ color: "var(--danger)" }}
+                    >
+                      Remover ícone
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Optional Standalone Wordmark / Typography Upload */}
+              <div
+                className="rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border"
+                style={{ borderColor: "var(--rule)" }}
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <div
+                    className="h-12 min-w-[76px] max-w-[140px] px-3 rounded-xl border flex items-center justify-center shrink-0 overflow-hidden"
+                    style={{ borderColor: "var(--rule)", backgroundColor: "var(--surface-2)" }}
+                  >
+                    <BrandWordmark brand={draft.brand} variant="primary" size={24} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-medium" style={{ color: "var(--ink)" }}>
+                      Tipografia / wordmark isolado (opcional)
+                    </div>
+                    <p className="text-[12px]" style={{ color: "var(--muted)" }}>
+                      Apenas o nome da marca sem o ícone, exibido no Playground e em Logos.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <label
+                    className={`btn-bm-secondary h-9 px-4 ${
+                      uploadingWordmark ? "opacity-60 pointer-events-none" : "cursor-pointer"
+                    }`}
+                  >
+                    <input
+                      type="file"
+                      accept="image/svg+xml,image/png,image/webp,image/jpeg"
+                      onChange={handleWordmarkUpload}
+                      disabled={uploadingWordmark}
+                      className="sr-only"
+                    />
+                    {uploadingWordmark ? "Enviando..." : "Enviar tipografia (SVG/PNG)"}
+                  </label>
+                  {(draft.brand.wordmarkLogo?.imageUrl || draft.brand.wordmarkLogo?.svgMarkup) && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveWordmark}
+                      disabled={uploadingWordmark}
+                      className="btn-bm-secondary h-9 px-3.5 cursor-pointer disabled:opacity-60"
+                      style={{ color: "var(--danger)" }}
+                    >
+                      Remover tipografia
                     </button>
                   )}
                 </div>
@@ -608,6 +924,28 @@ export function PresentationEditor({
                     {SYMBOL_OPTIONS.map((opt) => (
                       <option key={opt.key} value={opt.key}>
                         {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="block space-y-2">
+                  <span className="text-[12px] font-medium" style={{ color: "var(--ink-2)" }}>
+                    Tipografia da marca
+                  </span>
+                  <select
+                    value={draft.brand.fontFamily ?? "dm-sans"}
+                    onChange={(e) =>
+                      setDraft((p) => ({
+                        ...p,
+                        brand: { ...p.brand, fontFamily: e.target.value },
+                      }))
+                    }
+                    className="bm-input"
+                  >
+                    {BRAND_FONTS.map((font) => (
+                      <option key={font.id} value={font.id}>
+                        {font.label} ({font.category})
                       </option>
                     ))}
                   </select>

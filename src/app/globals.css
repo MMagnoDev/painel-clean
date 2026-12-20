@@ -233,6 +233,14 @@ h4 {
     border-color: var(--ink);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 7%, transparent);
   }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+    -webkit-text-fill-color: var(--ink);
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }
 
 .btn-press {
@@ -304,23 +312,11 @@ h4 {
   }
 }
 
-@keyframes heading-blur-lifecycle {
-  0% {
-    opacity: 0.25;
-    filter: blur(8px);
-  }
-  26% {
-    opacity: 1;
-    filter: blur(0px);
-  }
-  74% {
-    opacity: 1;
-    filter: blur(0px);
-  }
-  100% {
-    opacity: 0.25;
-    filter: blur(8px);
-  }
+.section-heading-reveal {
+  filter: blur(var(--scroll-heading-blur, 0px));
+  opacity: var(--scroll-heading-opacity, 1);
+  transition: filter 160ms var(--ease), opacity 160ms var(--ease);
+  will-change: filter, opacity;
 }
 
 @keyframes hero-exit-parallax {
@@ -376,12 +372,6 @@ h4 {
     animation-timeline: view();
     animation-range: cover 0% cover 100%;
   }
-
-  .section-heading-reveal {
-    animation: heading-blur-lifecycle linear both;
-    animation-timeline: view();
-    animation-range: cover 0% cover 100%;
-  }
 }
 
 @media (min-width: 1024px) {
@@ -404,9 +394,10 @@ h4 {
   .section-body-parallax,
   .section-heading-reveal {
     animation: none !important;
-    opacity: 1;
+    opacity: 1 !important;
     transform: none;
-    filter: none;
+    filter: none !important;
+    transition: none !important;
   }
 
   .btn-bm-primary:hover,

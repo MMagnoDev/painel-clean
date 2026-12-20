@@ -5,57 +5,89 @@ import { BrandIdentity } from "@/lib/brandmedia-data";
 import { BrandSymbol } from "@/components/brand/BrandMark";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 
+function buildSocialHandle(brand: BrandIdentity): string {
+  const slug = brand.name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "");
+  return slug || brand.id;
+}
+
 export function InUseSection({ brand }: { brand: BrandIdentity; sectionNumber?: string }) {
+  const handle = buildSocialHandle(brand);
+  const postText =
+    brand.tagline.trim().length < 18 && brand.concept.trim().length > brand.tagline.trim().length
+      ? brand.concept.trim()
+      : brand.tagline.trim();
+
   return (
     <BrandMediaSection
       id="aplicacoes"
       title="Em uso"
       subtitle="O símbolo carrega a marca onde o espaço é mínimo: abas do navegador, tela inicial do celular e avatares sociais."
     >
-      {/* Exact 3-column Favicon / iOS App Icon Grid / Social Avatar trio from steps/18/media_0.png */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Card 1: Favicon Browser Tab Bar */}
         <div
-          className="group rounded-2xl p-6 flex flex-col justify-between min-h-[320px] lg:min-h-[380px] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md"
+          className="group rounded-2xl p-6 sm:p-7 flex flex-col justify-between min-h-[340px] lg:min-h-[390px] border transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md"
           style={{
             backgroundColor: "var(--surface)",
+            borderColor: "var(--rule)",
             boxShadow: "var(--shadow-subtle)",
           }}
         >
-          <div className="my-auto py-4">
+          <div className="flex-1 flex items-start pt-2">
             <div
-              className="rounded-xl overflow-hidden border"
-              style={{ borderColor: "var(--rule-strong)", backgroundColor: "var(--surface-2)" }}
+              className="w-full rounded-2xl overflow-hidden border"
+              style={{
+                borderColor: "var(--rule-strong)",
+                backgroundColor: "var(--surface-2)",
+              }}
             >
               {/* Tab strip */}
-              <div className="flex items-end gap-1 px-2 pt-2 text-[10.5px]">
+              <div className="flex items-end gap-1.5 px-2.5 pt-2.5 text-[13px]">
                 <div
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-lg font-medium shadow-xs"
+                  className="flex items-center gap-2 px-3.5 py-2.5 rounded-t-xl font-medium shadow-xs min-w-0"
                   style={{ backgroundColor: "var(--surface)", color: "var(--ink)" }}
                 >
-                  <BrandSymbol brand={brand} variant="primary" size={13} />
-                  <span className="truncate max-w-[110px]">Visão geral · {brand.name}</span>
+                  <span className="w-5 h-5 flex items-center justify-center shrink-0 overflow-hidden">
+                    <BrandSymbol
+                      brand={brand}
+                      variant="primary"
+                      size={18}
+                      className="max-w-full max-h-full"
+                    />
+                  </span>
+                  <span className="truncate max-w-[140px]">
+                    Visão geral · {brand.name}
+                  </span>
                 </div>
-                <div className="px-2.5 py-1.5" style={{ color: "var(--muted)" }}>
+                <div className="px-3 py-2.5 shrink-0" style={{ color: "var(--muted)" }}>
                   Inbox
                 </div>
               </div>
+
               {/* Address bar */}
               <div
-                className="px-3 py-2 border-t text-[10.5px] flex items-center justify-between"
-                style={{ backgroundColor: "var(--surface)", borderColor: "var(--rule)", color: "var(--muted)" }}
+                className="px-4 py-3 border-t text-[12.5px] flex items-center justify-between gap-2"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--rule)",
+                  color: "var(--muted)",
+                }}
               >
-                <span className="truncate">{brand.name} · Sistema 1.0</span>
-                <span className="tabular-nums">16 px</span>
+                <span className="truncate">{brand.name} · Brand guidelines</span>
+                <span className="tabular-nums shrink-0">16 px</span>
               </div>
             </div>
           </div>
 
-          <div>
-            <div className="text-[12.5px] font-semibold" style={{ color: "var(--ink)" }}>
+          <div className="pt-6">
+            <div className="text-[14px] font-semibold" style={{ color: "var(--ink)" }}>
               Favicon
             </div>
-            <div className="text-[11px] mt-0.5" style={{ color: "var(--muted)" }}>
+            <div className="text-[12.5px] mt-0.5" style={{ color: "var(--muted)" }}>
               Símbolo nítido a 16 px em abas congestionadas
             </div>
           </div>
@@ -63,38 +95,58 @@ export function InUseSection({ brand }: { brand: BrandIdentity; sectionNumber?: 
 
         {/* Card 2: App Icon on Blurred Brand Wallpaper Grid */}
         <div
-          className="group rounded-2xl p-6 flex flex-col justify-between min-h-[320px] lg:min-h-[380px] text-white relative overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md"
+          className="group rounded-2xl p-6 sm:p-7 flex flex-col justify-between min-h-[340px] lg:min-h-[390px] text-white relative overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md"
           style={{
             background: "var(--grad)",
             boxShadow: "var(--shadow-subtle)",
           }}
         >
-          <div className="my-auto py-2 grid grid-cols-4 gap-2.5 max-w-[230px] mx-auto relative z-10">
-            {Array.from({ length: 8 }).map((_, idx) => {
-              const isBrandApp = idx === 5;
-              return (
-                <div
-                  key={idx}
-                  className={`aspect-square rounded-[12px] flex items-center justify-center transition-transform duration-200 ${
-                    isBrandApp ? "group-hover:scale-110" : ""
-                  }`}
-                  style={{
-                    backgroundColor: isBrandApp ? "#0B0D12" : "rgba(255,255,255,0.22)",
-                    backdropFilter: isBrandApp ? undefined : "blur(10px)",
-                    boxShadow: isBrandApp
-                      ? "0 8px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.14)"
-                      : "inset 0 1px 0 rgba(255,255,255,0.25)",
-                  }}
-                >
-                  {isBrandApp && <BrandSymbol brand={brand} variant="on-brand" size={24} />}
-                </div>
-              );
-            })}
+          {/* Soft atmospheric glow for wallpaper depth */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 42%, rgba(255,255,255,0.22) 0%, transparent 62%)",
+            }}
+          />
+
+          <div className="flex-1 flex items-center relative z-10">
+            <div className="w-full grid grid-cols-4 gap-3.5 sm:gap-4">
+              {Array.from({ length: 8 }).map((_, idx) => {
+                const isBrandApp = idx === 5;
+                return (
+                  <div
+                    key={idx}
+                    className={`aspect-square rounded-[18px] sm:rounded-[20px] flex items-center justify-center overflow-hidden transition-transform duration-300 ease-[var(--ease)] ${
+                      isBrandApp ? "p-2.5 sm:p-3 group-hover:scale-105" : "border"
+                    }`}
+                    style={{
+                      backgroundColor: isBrandApp ? "#0B0D12" : "rgba(255,255,255,0.25)",
+                      borderColor: isBrandApp ? undefined : "rgba(255,255,255,0.28)",
+                      backdropFilter: isBrandApp ? undefined : "blur(12px)",
+                      boxShadow: isBrandApp
+                        ? "0 14px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.14)"
+                        : "inset 0 1px 0 rgba(255,255,255,0.25)",
+                    }}
+                  >
+                    {isBrandApp && (
+                      <BrandSymbol
+                        brand={brand}
+                        variant="on-brand"
+                        size={40}
+                        className="max-w-full max-h-full"
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="relative z-10">
-            <div className="text-[12.5px] font-semibold text-white">Ícone de app</div>
-            <div className="text-[11px] mt-0.5" style={{ color: "rgba(255,255,255,0.78)" }}>
+          <div className="pt-6 relative z-10">
+            <div className="text-[14px] font-semibold text-white">Ícone de app</div>
+            <div className="text-[12.5px] mt-0.5 text-white/80">
               Base escura com símbolo branco
             </div>
           </div>
@@ -102,44 +154,52 @@ export function InUseSection({ brand }: { brand: BrandIdentity; sectionNumber?: 
 
         {/* Card 3: Social Avatar & Post Card */}
         <div
-          className="group rounded-2xl p-6 flex flex-col justify-between min-h-[320px] lg:min-h-[380px] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md"
+          className="group rounded-2xl p-6 sm:p-7 flex flex-col justify-between min-h-[340px] lg:min-h-[390px] border transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md"
           style={{
             backgroundColor: "var(--surface)",
+            borderColor: "var(--rule)",
             boxShadow: "var(--shadow-subtle)",
           }}
         >
-          <div className="my-auto py-4">
-            <div
-              className="rounded-xl p-4 border space-y-2.5"
-              style={{ borderColor: "var(--rule)", backgroundColor: "var(--surface-2)" }}
-            >
-              <div className="flex items-center gap-2.5">
+          <div className="flex-1 flex flex-col justify-start pt-2 space-y-4">
+            <div className="flex items-center gap-3.5">
+              <div
+                className="w-[52px] h-[52px] rounded-full flex items-center justify-center shrink-0 p-2.5 overflow-hidden"
+                style={{ backgroundColor: "#0B0D12" }}
+              >
+                <BrandSymbol
+                  brand={brand}
+                  variant="on-brand"
+                  size={28}
+                  className="max-w-full max-h-full"
+                />
+              </div>
+              <div className="min-w-0">
                 <div
-                  className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: "#0B0D12" }}
+                  className="text-[15.5px] font-semibold leading-tight truncate"
+                  style={{ color: "var(--ink)" }}
                 >
-                  <BrandSymbol brand={brand} variant="on-brand" size={16} />
+                  {brand.name}
                 </div>
-                <div className="min-w-0">
-                  <div className="text-[12px] font-semibold leading-tight" style={{ color: "var(--ink)" }}>
-                    {brand.name}
-                  </div>
-                  <div className="text-[10.5px]" style={{ color: "var(--muted)" }}>
-                    @{brand.id} · 2h
-                  </div>
+                <div className="text-[13px] mt-0.5 truncate" style={{ color: "var(--muted)" }}>
+                  @{handle} · 2h
                 </div>
               </div>
-              <p className="text-[11.5px] leading-relaxed" style={{ color: "var(--ink-2)" }}>
-                {brand.tagline}
-              </p>
             </div>
+
+            <p
+              className="text-[15px] leading-[1.5]"
+              style={{ color: "var(--ink)" }}
+            >
+              {postText}
+            </p>
           </div>
 
-          <div>
-            <div className="text-[12.5px] font-semibold" style={{ color: "var(--ink)" }}>
+          <div className="pt-6">
+            <div className="text-[14px] font-semibold" style={{ color: "var(--ink)" }}>
               Avatar
             </div>
-            <div className="text-[11px] mt-0.5" style={{ color: "var(--muted)" }}>
+            <div className="text-[12.5px] mt-0.5" style={{ color: "var(--muted)" }}>
               Disco escuro com símbolo centralizado
             </div>
           </div>

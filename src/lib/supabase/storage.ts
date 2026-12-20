@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "./client";
+import { sanitizeSvgMarkup } from "@/lib/svg-motion";
 
 export const BRAND_ASSETS_BUCKET = "brand-assets";
 export const MAX_LOGO_BYTES = 5 * 1024 * 1024;
@@ -54,6 +55,21 @@ export async function uploadBrandLogo(
     throw new Error("Formato não suportado. Envie SVG, PNG, WEBP ou JPEG.");
   }
 
+  let payload: Blob = file;
+  let svgMarkup: string | undefined;
+
+  if (contentType === "image/svg+xml") {
+    const rawSvg = await file.text();
+    const sanitizedSvg = sanitizeSvgMarkup(rawSvg);
+    if (!sanitizedSvg) {
+      throw new Error(
+        "O arquivo SVG é inválido ou contém elementos não permitidos."
+      );
+    }
+    svgMarkup = sanitizedSvg;
+    payload = new Blob([sanitizedSvg], { type: "image/svg+xml" });
+  }
+
   const supabase = getSupabaseClient();
   const {
     data: { user },
@@ -61,24 +77,26 @@ export async function uploadBrandLogo(
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    throw new Error(
-      "Você precisa estar autenticado para enviar logos para o Supabase Storage."
-    );
+    throw new Error("Faça login para enviar arquivos.");
   }
 
   const safeName = sanitizeFileName(file.name);
-  const storagePath = `${user.id}/${presentationId}/${Date.now()}-${safeName}`;
+  const safePresentationId = sanitizeFileName(presentationId);
+  const storagePath = `${user.id}/${safePresentationId}/${Date.now()}-${safeName}`;
 
   const { error: uploadError } = await supabase.storage
     .from(BRAND_ASSETS_BUCKET)
-    .upload(storagePath, file, {
+    .upload(storagePath, payload, {
       contentType,
       upsert: true,
       cacheControl: "3600",
     });
 
   if (uploadError) {
-    throw new Error(`Falha ao enviar logo: ${uploadError.message}`);
+    if (process.env.NODE_ENV !== "production") {
+      console.error("Storage upload error:", uploadError.message);
+    }
+    throw new Error("Não foi possível enviar a logo. Tente novamente.");
   }
 
   const {
@@ -90,21 +108,15 @@ export async function uploadBrandLogo(
     bucket_id: BRAND_ASSETS_BUCKET,
     storage_path: storagePath,
     public_url: publicUrl,
-    file_name: file.name,
+    file_name: safeName,
     mime_type: contentType,
-    size_bytes: file.size,
+    size_bytes: payload.size,
     asset_kind: "logo",
   });
 
-  if (metaError) {
-    console.warn(
-      "Logo enviada ao Storage, mas não foi possível registrar metadados em brand_assets:",
-      metaError.message
-    );
+  if (metaError && process.env.NODE_ENV !== "production") {
+    console.warn("Asset metadata insert warning:", metaError.message);
   }
-
-  const svgMarkup =
-    contentType === "image/svg+xml" ? await file.text() : undefined;
 
   return {
     imageUrl: publicUrl,
@@ -121,8 +133,8 @@ export async function removeBrandLogo(storagePath: string): Promise<void> {
     .from(BRAND_ASSETS_BUCKET)
     .remove([storagePath]);
 
-  if (storageError) {
-    console.warn("Falha ao remover logo do Storage:", storageError.message);
+  if (storageError && process.env.NODE_ENV !== "production") {
+    console.warn("Storage remove warning:", storageError.message);
   }
 
   const { error: metaError } = await supabase
@@ -130,10 +142,7 @@ export async function removeBrandLogo(storagePath: string): Promise<void> {
     .delete()
     .eq("storage_path", storagePath);
 
-  if (metaError) {
-    console.warn(
-      "Falha ao remover registro em brand_assets:",
-      metaError.message
-    );
+  if (metaError && process.env.NODE_ENV !== "production") {
+    console.warn("Asset metadata remove warning:", metaError.message);
   }
 }

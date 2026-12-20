@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import gsap from "gsap";
 import { getPortalChapters, NICHES } from "@/lib/brandmedia-data";
 import { buildBrandGradient, GradientStyle } from "@/lib/gradient";
+import { getBrandFont, getBrandFontStylesheetUrl } from "@/lib/brand-fonts";
 import {
   DEFAULT_SECTION_VISIBILITY,
   type Presentation,
@@ -70,6 +71,23 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
     return activeNiche.brands.find((b) => b.id === brandId) ?? activeNiche.brands[0];
   }, [presentation, activeNiche, brandId]);
 
+  const brandFont = useMemo(
+    () => getBrandFont(activeBrand.fontFamily),
+    [activeBrand.fontFamily]
+  );
+
+  useEffect(() => {
+    const href = getBrandFontStylesheetUrl(activeBrand.fontFamily);
+    if (!href) return;
+    const selector = `link[data-brand-font-id="${brandFont.id}"]`;
+    if (document.querySelector(selector)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.setAttribute("data-brand-font-id", brandFont.id);
+    document.head.appendChild(link);
+  }, [activeBrand.fontFamily, brandFont.id]);
+
   const activeNicheLabel = presentation?.nicheLabel ?? activeNiche.label;
 
   const visibility = useMemo(
@@ -106,8 +124,8 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
     if (reduced) return;
     gsap.fromTo(
       el,
-      { opacity: 0.9, y: 8 },
-      { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }
+      { opacity: 0.9, y: 14 },
+      { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }
     );
   }, []);
 
@@ -148,9 +166,10 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
         "--brand-accent": accentHex,
         "--brand-soft": activeBrand.soft,
         "--brand-ink": activeBrand.ink,
+        "--brand-font": brandFont.cssFamily,
         "--grad": gradCss,
       }) as React.CSSProperties,
-    [primaryHex, accentHex, activeBrand.soft, activeBrand.ink, gradCss]
+    [primaryHex, accentHex, activeBrand.soft, activeBrand.ink, brandFont.cssFamily, gradCss]
   );
 
   return (

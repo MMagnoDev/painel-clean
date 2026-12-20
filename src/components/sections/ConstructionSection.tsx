@@ -6,10 +6,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BrandIdentity } from "@/lib/brandmedia-data";
 import { SymbolPrimitives } from "@/components/brand/BrandMark";
 import {
-  animateSvgDraw,
   parseAndNormalizeSvg,
   resetSvgDrawState,
 } from "@/lib/svg-motion";
+import { sanitizeSafeImageUrl } from "@/lib/security";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -21,6 +21,7 @@ export function ConstructionSection({ brand }: { brand: BrandIdentity }) {
 
   const boxRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const lightSweepRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   const brandMain = brand.colors[0]?.hex ?? "#2B7DE9";
@@ -30,33 +31,143 @@ export function ConstructionSection({ brand }: { brand: BrandIdentity }) {
     return parseAndNormalizeSvg(brand.customLogo.svgMarkup, brandMain);
   }, [brand.customLogo?.svgMarkup, brandMain]);
 
+  const safeCustomLogoUrl = useMemo(
+    () => sanitizeSafeImageUrl(brand.customLogo?.imageUrl),
+    [brand.customLogo?.imageUrl]
+  );
+
   const playDraw = useCallback(() => {
     const svg = svgRef.current;
+    const sweep = lightSweepRef.current;
     if (!svg) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dots = Array.from(svg.querySelectorAll<SVGElement>(".brand-dot"));
+    const gridLayer = svg.querySelector<SVGElement>(".construction-grid");
+    const clearspaceLayer = svg.querySelector<SVGElement>(".construction-clearspace");
+    const geometryLayer = svg.querySelector<SVGElement>(".construction-geometry");
+    const circleEl = svg.querySelector<SVGElement>(".construction-circle");
+    const calloutLines = Array.from(
+      svg.querySelectorAll<SVGElement>(".construction-callout-line")
+    );
+    const calloutTexts = Array.from(
+      svg.querySelectorAll<SVGElement>(".construction-callout-text")
+    );
+    const markWrap = svg.querySelector<SVGElement>(".construction-mark");
 
     tlRef.current?.kill();
     resetSvgDrawState(svg);
 
     if (reduced) {
+      if (gridLayer) gsap.set(gridLayer, { opacity: 0.55 });
+      if (clearspaceLayer) gsap.set(clearspaceLayer, { opacity: 1, scale: 1 });
+      if (geometryLayer) gsap.set(geometryLayer, { opacity: 1 });
+      if (circleEl) gsap.set(circleEl, { opacity: 0.75, scale: 1, rotation: 0 });
+      gsap.set(calloutLines, { scaleX: 1, opacity: 1 });
+      gsap.set(calloutTexts, { x: 0, opacity: 1 });
+      if (markWrap) {
+        gsap.set(markWrap, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)" });
+      }
+      if (sweep) gsap.set(sweep, { opacity: 0, xPercent: 140 });
       gsap.set(dots, { scale: 1, opacity: 1 });
       return;
     }
 
-    gsap.set(dots, { scale: 0, opacity: 0, transformOrigin: "center center" });
+    // Initial cinema state: deep optical blur + soft scale + hidden technical layers
+    if (gridLayer) gsap.set(gridLayer, { opacity: 0 });
+    if (clearspaceLayer) {
+      gsap.set(clearspaceLayer, {
+        opacity: 0,
+        scale: 0.97,
+        transformOrigin: "320px 180px",
+      });
+    }
+    if (geometryLayer) gsap.set(geometryLayer, { opacity: 1 });
+    if (circleEl) {
+      gsap.set(circleEl, {
+        opacity: 0,
+        scale: 0.94,
+        rotation: -18,
+        transformOrigin: "320px 180px",
+      });
+    }
+    gsap.set(calloutLines, { scaleX: 0, opacity: 0, transformOrigin: "left center" });
+    gsap.set(calloutTexts, { x: -10, opacity: 0 });
+    if (markWrap) {
+      gsap.set(markWrap, {
+        opacity: 0,
+        scale: 1.14,
+        y: 12,
+        filter: "blur(22px)",
+        transformOrigin: "320px 180px",
+      });
+    }
+    if (sweep) {
+      gsap.set(sweep, { opacity: 0, xPercent: -130 });
+    }
+    gsap.set(dots, { scale: 1, opacity: 1 });
 
     const tl = gsap.timeline();
-    animateSvgDraw(tl, svg, {
-      startTime: 0,
-      strokeColor: brandMain,
-      duration: 1.35,
-      stagger: 0.18,
-    });
-    tl.to(dots, { scale: 1, opacity: 1, duration: 0.55, ease: "power2.out" }, "-=0.25");
+
+    // 1. Subtle architectural canvas breathes in
+    if (gridLayer) {
+      tl.to(gridLayer, { opacity: 0.55, duration: 1.6, ease: "sine.out" }, 0);
+    }
+
+    // 2. Optical rack-focus reveal of the brand mark (luxury film style)
+    if (markWrap) {
+      tl.to(
+        markWrap,
+        {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          filter: "blur(0px)",
+          duration: 3.2,
+          ease: "expo.out",
+        },
+        0.25
+      );
+    }
+
+    // 3. Diagonal cinematic light sweep gliding smoothly across the logo
+    if (sweep) {
+      tl.to(sweep, { opacity: 0.85, duration: 0.65, ease: "sine.out" }, 0.95)
+        .to(sweep, { xPercent: 145, duration: 2.6, ease: "sine.inOut" }, 0.95)
+        .to(sweep, { opacity: 0, duration: 0.7, ease: "sine.in" }, 2.95);
+    }
+
+    // 4. Clearspace, geometry ring, and callouts settle delicately around the focused mark
+    if (clearspaceLayer) {
+      tl.to(
+        clearspaceLayer,
+        { opacity: 1, scale: 1, duration: 1.8, ease: "power2.out" },
+        1.2
+      );
+    }
+    if (circleEl) {
+      tl.to(
+        circleEl,
+        { opacity: 0.75, scale: 1, rotation: 0, duration: 2.3, ease: "expo.out" },
+        1.35
+      );
+    }
+    if (calloutLines.length > 0) {
+      tl.to(
+        calloutLines,
+        { scaleX: 1, opacity: 1, duration: 1.25, stagger: 0.28, ease: "power2.out" },
+        2.0
+      );
+    }
+    if (calloutTexts.length > 0) {
+      tl.to(
+        calloutTexts,
+        { x: 0, opacity: 1, duration: 1.15, stagger: 0.16, ease: "power2.out" },
+        2.35
+      );
+    }
 
     tlRef.current = tl;
-  }, [brandMain]);
+  }, []);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -65,7 +176,7 @@ export function ConstructionSection({ brand }: { brand: BrandIdentity }) {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: el,
-        start: "top 78%",
+        start: "top 55%",
         once: true,
         onEnter: () => playDraw(),
       });
@@ -125,66 +236,79 @@ export function ConstructionSection({ brand }: { brand: BrandIdentity }) {
               color: "var(--ink-2)",
             }}
           >
-            Repetir desenho
+            Repetir animação
           </button>
         </div>
+
+        {/* Diagonal Cinema Light Sweep */}
+        <div
+          ref={lightSweepRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 z-20"
+          style={{
+            opacity: 0,
+            background:
+              "linear-gradient(108deg, transparent 15%, rgba(255,255,255,0.68) 48%, rgba(255,255,255,0.18) 60%, transparent 82%)",
+            mixBlendMode: "screen",
+          }}
+        />
 
         {/* Technical Diagram Stage */}
         <div className="relative my-auto flex items-center justify-center py-8 sm:py-12">
           <svg
             ref={svgRef}
-            viewBox="0 0 560 300"
-            className="w-full max-w-[760px] h-auto"
+            viewBox="0 0 640 360"
+            className="w-full max-w-[820px] h-auto"
             role="img"
             aria-label={`Diagrama técnico de construção de ${brand.name}`}
           >
             {/* Grid layer */}
             {showGrid && (
-              <g opacity="0.55">
-                {Array.from({ length: 21 }).map((_, i) => (
+              <g className="construction-grid" opacity="0.55">
+                {Array.from({ length: 26 }).map((_, i) => (
                   <line
                     key={`v-${i}`}
-                    x1={130 + i * 15}
-                    y1={15}
-                    x2={130 + i * 15}
-                    y2={285}
+                    x1={120 + i * 16}
+                    y1={12}
+                    x2={120 + i * 16}
+                    y2={348}
                     stroke="var(--rule-strong)"
                     strokeWidth="0.6"
                   />
                 ))}
-                {Array.from({ length: 19 }).map((_, i) => (
+                {Array.from({ length: 22 }).map((_, i) => (
                   <line
                     key={`h-${i}`}
-                    x1={130}
-                    y1={15 + i * 15}
-                    x2={430}
-                    y2={15 + i * 15}
+                    x1={120}
+                    y1={12 + i * 16}
+                    x2={520}
+                    y2={12 + i * 16}
                     stroke="var(--rule-strong)"
                     strokeWidth="0.6"
                   />
                 ))}
                 {/* Center axes */}
-                <line x1="115" y1="150" x2="445" y2="150" stroke="var(--muted)" strokeWidth="0.7" strokeDasharray="3 3" />
-                <line x1="280" y1="5" x2="280" y2="295" stroke="var(--muted)" strokeWidth="0.7" strokeDasharray="3 3" />
+                <line x1="100" y1="180" x2="540" y2="180" stroke="var(--muted)" strokeWidth="0.7" strokeDasharray="3 3" />
+                <line x1="320" y1="2" x2="320" y2="358" stroke="var(--muted)" strokeWidth="0.7" strokeDasharray="3 3" />
               </g>
             )}
 
-            {/* Clearspace layer */}
+            {/* Clearspace layer (generous 0.25x breathing margin around logo) */}
             {showClearspace && (
-              <g>
+              <g className="construction-clearspace">
                 <rect
-                  x="160"
-                  y="30"
-                  width="240"
-                  height="240"
-                  rx="8"
+                  x="156"
+                  y="24"
+                  width="328"
+                  height="312"
+                  rx="12"
                   fill={brandMain}
                   fillOpacity="0.06"
                   stroke={brandMain}
                   strokeWidth="1"
                   strokeDasharray="4 4"
                 />
-                <text x="168" y="46" fill={brandMain} fontSize="10" fontFamily="var(--font-body)">
+                <text x="168" y="42" fill={brandMain} fontSize="10.5" fontFamily="var(--font-body)">
                   Respiro 0,25x
                 </text>
               </g>
@@ -192,60 +316,63 @@ export function ConstructionSection({ brand }: { brand: BrandIdentity }) {
 
             {/* Geometry callouts layer */}
             {showGeometry && (
-              <g>
+              <g className="construction-geometry">
                 <circle
-                  cx="280"
-                  cy="150"
-                  r="90"
+                  className="construction-circle"
+                  cx="320"
+                  cy="180"
+                  r="118"
                   fill="none"
                   stroke={brandMain}
                   strokeWidth="0.9"
                   strokeDasharray="3 3"
                   opacity="0.75"
                 />
-                <line x1="370" y1="108" x2="442" y2="108" stroke="var(--muted)" strokeWidth="0.8" />
-                <text x="448" y="106" fill="var(--ink)" fontSize="10.5" fontWeight="500" fontFamily="var(--font-body)">
+                <line className="construction-callout-line" x1="436" y1="128" x2="508" y2="128" stroke="var(--muted)" strokeWidth="0.8" />
+                <text className="construction-callout-text" x="516" y="126" fill="var(--ink)" fontSize="10.5" fontWeight="500" fontFamily="var(--font-body)">
                   Grade 64 × 64 u
                 </text>
-                <text x="448" y="120" fill="var(--muted)" fontSize="9.5" fontFamily="var(--font-body)">
+                <text className="construction-callout-text" x="516" y="140" fill="var(--muted)" fontSize="9.5" fontFamily="var(--font-body)">
                   Proporção 1:1 fixa
                 </text>
 
-                <line x1="342" y1="212" x2="442" y2="212" stroke="var(--muted)" strokeWidth="0.8" />
-                <text x="448" y="210" fill="var(--ink)" fontSize="10.5" fontWeight="500" fontFamily="var(--font-body)">
+                <line className="construction-callout-line" x1="418" y1="240" x2="508" y2="240" stroke="var(--muted)" strokeWidth="0.8" />
+                <text className="construction-callout-text" x="516" y="238" fill="var(--ink)" fontSize="10.5" fontWeight="500" fontFamily="var(--font-body)">
                   Traço 3,5 u
                 </text>
-                <text x="448" y="224" fill="var(--muted)" fontSize="9.5" fontFamily="var(--font-body)">
+                <text className="construction-callout-text" x="516" y="252" fill="var(--muted)" fontSize="9.5" fontFamily="var(--font-body)">
                   Peso óptico constante
                 </text>
               </g>
             )}
 
             {/* Brand Symbol centered (custom SVG / raster logo / template fallback) */}
-            {customParsedSvg ? (
-              <svg
-                x="184"
-                y="54"
-                width="192"
-                height="192"
-                viewBox={customParsedSvg.viewBox}
-                fill="none"
-                dangerouslySetInnerHTML={{ __html: customParsedSvg.innerHtml }}
-              />
-            ) : brand.customLogo?.imageUrl ? (
-              <image
-                href={brand.customLogo.imageUrl}
-                x="184"
-                y="54"
-                width="192"
-                height="192"
-                preserveAspectRatio="xMidYMid meet"
-              />
-            ) : (
-              <g transform="translate(184, 54) scale(3)">
-                <SymbolPrimitives symbolKey={brand.symbolKey} fg={brandMain} accent={brandMain} />
-              </g>
-            )}
+            <g className="construction-mark">
+              {customParsedSvg ? (
+                <svg
+                  x="208"
+                  y="68"
+                  width="224"
+                  height="224"
+                  viewBox={customParsedSvg.viewBox}
+                  fill="none"
+                  dangerouslySetInnerHTML={{ __html: customParsedSvg.innerHtml }}
+                />
+              ) : safeCustomLogoUrl ? (
+                <image
+                  href={safeCustomLogoUrl}
+                  x="208"
+                  y="68"
+                  width="224"
+                  height="224"
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              ) : (
+                <g transform="translate(212, 72) scale(3.375)">
+                  <SymbolPrimitives symbolKey={brand.symbolKey} fg={brandMain} accent={brandMain} />
+                </g>
+              )}
+            </g>
           </svg>
         </div>
       </div>

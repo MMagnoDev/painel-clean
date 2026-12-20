@@ -39,7 +39,7 @@ export function ClearspaceAndMinSection({ brand }: { brand: BrandIdentity }) {
             <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10.5px] tabular-nums" style={{ color: "var(--brand)" }}>
               0.25x
             </span>
-            <BrandLockup brand={brand} variant="primary" size={68} />
+            <BrandLockup brand={brand} variant="primary" size={128} />
           </div>
         </div>
       </BrandMediaSection>
@@ -62,19 +62,19 @@ export function ClearspaceAndMinSection({ brand }: { brand: BrandIdentity }) {
             <div className="my-auto py-4 space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <div className="flex flex-col items-start gap-2">
-                  <BrandLockup brand={brand} variant="primary" size={34} />
+                  <BrandLockup brand={brand} variant="primary" size={58} />
                   <span className="text-[10.5px] tabular-nums" style={{ color: "var(--muted)" }}>
                     200 px
                   </span>
                 </div>
                 <div className="flex flex-col items-start gap-2">
-                  <BrandLockup brand={brand} variant="primary" size={26} />
+                  <BrandLockup brand={brand} variant="primary" size={44} />
                   <span className="text-[10.5px] tabular-nums" style={{ color: "var(--muted)" }}>
                     140 px
                   </span>
                 </div>
                 <div className="flex flex-col items-start gap-2">
-                  <BrandLockup brand={brand} variant="primary" size={20} />
+                  <BrandLockup brand={brand} variant="primary" size={34} />
                   <span className="text-[10.5px] tabular-nums" style={{ color: "var(--muted)" }}>
                     100 px
                   </span>
@@ -82,7 +82,7 @@ export function ClearspaceAndMinSection({ brand }: { brand: BrandIdentity }) {
               </div>
 
               <div className="flex flex-col items-center gap-1.5 pt-2">
-                <BrandLockup brand={brand} variant="primary" size={16} />
+                <BrandLockup brand={brand} variant="primary" size={24} />
                 <span className="text-[10.5px] tabular-nums" style={{ color: "var(--muted)" }}>
                   80 px mín. · 22 mm impresso
                 </span>
@@ -104,26 +104,26 @@ export function ClearspaceAndMinSection({ brand }: { brand: BrandIdentity }) {
           >
             <div className="my-auto py-6 flex items-end justify-center gap-8 sm:gap-10">
               <div className="flex flex-col items-center gap-2">
-                <BrandSymbol brand={brand} variant="primary" size={44} />
+                <BrandSymbol brand={brand} variant="primary" size={58} />
                 <span className="text-[10.5px] tabular-nums" style={{ color: "var(--muted)" }}>
                   48 px
                 </span>
               </div>
               <div className="flex flex-col items-center gap-2">
-                <BrandSymbol brand={brand} variant="primary" size={28} />
+                <BrandSymbol brand={brand} variant="primary" size={38} />
                 <span className="text-[10.5px] tabular-nums" style={{ color: "var(--muted)" }}>
                   30 px
                 </span>
               </div>
               <div className="flex flex-col items-center gap-2">
-                <BrandSymbol brand={brand} variant="primary" size={16} />
+                <BrandSymbol brand={brand} variant="primary" size={22} />
                 <span className="text-[10.5px] tabular-nums" style={{ color: "var(--muted)" }}>
                   16 px
                 </span>
               </div>
               <div className="flex flex-col items-center gap-2">
                 <div className="blur-[1.4px] opacity-85">
-                  <BrandSymbol brand={brand} variant="primary" size={34} />
+                  <BrandSymbol brand={brand} variant="primary" size={44} />
                 </div>
                 <span className="text-[10.5px] tabular-nums" style={{ color: "var(--muted)" }}>
                   A 5 m

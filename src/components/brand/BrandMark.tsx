@@ -2,6 +2,11 @@
 
 import React from "react";
 import { BrandIdentity, SymbolKey } from "@/lib/brandmedia-data";
+import { isFullCustomLogo } from "@/domain/brand";
+import { sanitizeSafeImageUrl } from "@/lib/security";
+import { parseAndNormalizeSvg } from "@/lib/svg-motion";
+import { getBrandFont } from "@/lib/brand-fonts";
+import { CustomLogoSvg, getRasterLogoFilter } from "./CustomLogoSvg";
 
 export type BrandLockupVariant = "primary" | "inverted" | "on-brand";
 
@@ -196,27 +201,51 @@ export function BrandSymbol({
   variant = "primary",
   size = 48,
   className = "",
+  customFg,
 }: {
   brand: BrandIdentity;
   variant?: BrandLockupVariant;
   size?: number;
   className?: string;
+  customFg?: string;
 }) {
-  if (brand.customLogo?.imageUrl) {
+  const { fg, accent } = getBrandColorsForVariant(brand, variant);
+  const resolvedFg = customFg ?? fg;
+  const resolvedAccent = customFg ?? accent;
+  const activeAsset = brand.symbolLogo ?? brand.customLogo;
+
+  if (activeAsset?.svgMarkup) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={brand.customLogo.imageUrl}
-        alt={brand.name}
-        width={size}
-        height={size}
+      <CustomLogoSvg
+        brand={brand}
+        asset={activeAsset}
+        size={size}
+        monochromeColor={resolvedFg}
         className={className}
-        style={{ width: size, height: size, objectFit: "contain" }}
       />
     );
   }
 
-  const { fg, accent } = getBrandColorsForVariant(brand, variant);
+  const safeLogoUrl = sanitizeSafeImageUrl(activeAsset?.imageUrl);
+  if (safeLogoUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={safeLogoUrl}
+        alt={brand.name}
+        height={size}
+        className={className}
+        style={{
+          height: size,
+          width: "auto",
+          maxWidth: "100%",
+          objectFit: "contain",
+          filter: getRasterLogoFilter(resolvedFg),
+        }}
+      />
+    );
+  }
+
   return (
     <svg
       width={size}
@@ -227,8 +256,64 @@ export function BrandSymbol({
       className={className}
       aria-hidden="true"
     >
-      <SymbolPrimitives symbolKey={brand.symbolKey} fg={fg} accent={accent} />
+      <SymbolPrimitives symbolKey={brand.symbolKey} fg={resolvedFg} accent={resolvedAccent} />
     </svg>
+  );
+}
+
+export function BrandWordmark({
+  brand,
+  variant = "primary",
+  size = 64,
+  className = "",
+  customFg,
+}: {
+  brand: BrandIdentity;
+  variant?: BrandLockupVariant;
+  size?: number;
+  className?: string;
+  customFg?: string;
+}) {
+  const { fg } = getBrandColorsForVariant(brand, variant);
+  const resolvedFg = customFg ?? fg;
+  const brandFont = getBrandFont(brand.fontFamily);
+
+  const safeWordmarkUrl = sanitizeSafeImageUrl(brand.wordmarkLogo?.imageUrl);
+  const hasWordmarkAsset = Boolean(
+    brand.wordmarkLogo?.svgMarkup || safeWordmarkUrl
+  );
+
+  if (hasWordmarkAsset) {
+    return (
+      <div
+        className={`inline-flex items-center justify-center ${className}`}
+        role="img"
+        aria-label={brand.name}
+      >
+        <CustomLogoSvg
+          brand={brand}
+          asset={brand.wordmarkLogo}
+          size={size}
+          monochromeColor={resolvedFg}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <span
+      className={className}
+      style={{
+        fontFamily: brandFont.cssFamily,
+        fontWeight: brandFont.displayWeight,
+        fontSize: `${Math.round(size * 0.56)}px`,
+        letterSpacing: "-0.03em",
+        color: resolvedFg,
+        lineHeight: 1.05,
+      }}
+    >
+      {brand.name}
+    </span>
   );
 }
 
@@ -250,37 +335,57 @@ export function BrandLockup({
   const colors = getBrandColorsForVariant(brand, variant);
   const fg = customFg ?? colors.fg;
   const accent = customFg ?? colors.accent;
+  const brandFont = getBrandFont(brand.fontFamily);
 
-  if (brand.customLogo?.imageUrl) {
-    if (symbolOnly) {
+  const safeLogoUrl = sanitizeSafeImageUrl(brand.customLogo?.imageUrl);
+  const hasCustomLogo = Boolean(brand.customLogo?.svgMarkup || safeLogoUrl);
+
+  if (symbolOnly) {
+    return (
+      <BrandSymbol
+        brand={brand}
+        variant={variant}
+        size={size}
+        customFg={fg}
+        className={className}
+      />
+    );
+  }
+
+  if (hasCustomLogo) {
+    // Default/smart behavior: do NOT repeat brand.name next to a logo that already contains the wordmark
+    if (isFullCustomLogo(brand)) {
       return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={brand.customLogo.imageUrl}
-          alt={brand.name}
-          width={size}
-          height={size}
-          className={className}
-          style={{ width: size, height: size, objectFit: "contain" }}
-        />
+        <div
+          className={`inline-flex items-center justify-center ${className}`}
+          role="img"
+          aria-label={brand.name}
+        >
+          <CustomLogoSvg
+            brand={brand}
+            asset={brand.customLogo}
+            size={size}
+            monochromeColor={fg}
+          />
+        </div>
       );
     }
 
     return (
       <div className={`inline-flex items-center gap-3 ${className}`} role="img" aria-label={brand.name}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={brand.customLogo.imageUrl}
-          alt=""
-          style={{ height: size, width: "auto", maxWidth: Math.round(size * 1.6), objectFit: "contain" }}
+        <CustomLogoSvg
+          brand={brand}
+          asset={brand.customLogo}
+          size={size}
+          monochromeColor={fg}
         />
         <span
           style={{
             color: fg,
-            fontFamily: "var(--font-display)",
-            fontWeight: 600,
-            fontSize: `${Math.round(size * 0.54)}px`,
-            letterSpacing: "-0.03em",
+            fontFamily: brandFont.cssFamily,
+            fontWeight: brandFont.displayWeight,
+            fontSize: `${Math.round(size * 0.56)}px`,
+            letterSpacing: "-0.025em",
             lineHeight: 1,
           }}
         >
@@ -309,9 +414,9 @@ export function BrandLockup({
           x="74"
           y="43"
           fill={fg}
-          fontFamily="'DM Sans', system-ui, sans-serif"
+          fontFamily={brandFont.cssFamily}
           fontSize="33"
-          fontWeight="600"
+          fontWeight={brandFont.displayWeight}
           letterSpacing="-1.1"
         >
           {brand.name}
@@ -355,18 +460,34 @@ function getSymbolSvgMarkup(symbolKey: SymbolKey, fg: string, accent: string): s
 export function getBrandSvgString(
   brand: BrandIdentity,
   variant: BrandLockupVariant,
-  symbolOnly = false
+  symbolOnly = false,
+  wordmarkOnly = false
 ): string {
-  if (brand.customLogo?.svgMarkup) {
-    return brand.customLogo.svgMarkup;
+  const { fg, accent } = getBrandColorsForVariant(brand, variant);
+  const brandFont = getBrandFont(brand.fontFamily);
+  const customMarkup = wordmarkOnly
+    ? brand.wordmarkLogo?.svgMarkup
+    : symbolOnly
+      ? brand.symbolLogo?.svgMarkup ?? brand.customLogo?.svgMarkup
+      : brand.customLogo?.svgMarkup;
+
+  if (customMarkup) {
+    const parsed = parseAndNormalizeSvg(customMarkup, fg);
+    if (parsed) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${parsed.viewBox}" fill="none">\n  ${parsed.innerHtml}\n</svg>`;
+    }
+    return customMarkup;
   }
 
-  const { fg, accent } = getBrandColorsForVariant(brand, variant);
+  if (wordmarkOnly) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">\n  <text x="12" y="44" fill="${fg}" font-family="${brandFont.cssFamily.replace(/"/g, "'")}" font-size="36" font-weight="${brandFont.displayWeight}" letter-spacing="-1.1">${brand.name}</text>\n</svg>`;
+  }
+
   const viewBox = symbolOnly ? "0 0 64 64" : "0 0 214 64";
   const body = getSymbolSvgMarkup(brand.symbolKey, fg, accent);
   const text = symbolOnly
     ? ""
-    : `\n  <text x="74" y="43" fill="${fg}" font-family="DM Sans, sans-serif" font-size="33" font-weight="600" letter-spacing="-1.1">${brand.name}</text>`;
+    : `\n  <text x="74" y="43" fill="${fg}" font-family="${brandFont.cssFamily.replace(/"/g, "'")}" font-size="33" font-weight="${brandFont.displayWeight}" letter-spacing="-1.1">${brand.name}</text>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" fill="none">\n  ${body}${text}\n</svg>`;
 }

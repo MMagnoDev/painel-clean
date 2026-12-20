@@ -1,14 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BrandIdentity } from "@/lib/brandmedia-data";
-import { getContrastRatio } from "@/lib/gradient";
-import { BrandLockup, BrandSymbol, getBrandSvgString } from "@/components/brand/BrandMark";
+import { isFullCustomLogo } from "@/domain/brand";
+import { getContrastRatio, shouldUseLightForeground } from "@/lib/gradient";
+import { getBrandFont } from "@/lib/brand-fonts";
+import {
+  BrandLockup,
+  BrandSymbol,
+  BrandWordmark,
+  getBrandSvgString,
+} from "@/components/brand/BrandMark";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 
 type DisplayKind = "lockup" | "symbol" | "wordmark";
 
 export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
+  const brandFont = getBrandFont(brand.fontFamily);
+  const fullCustom = isFullCustomLogo(brand);
+  const hasStandaloneSymbol = Boolean(
+    brand.symbolLogo?.svgMarkup || brand.symbolLogo?.imageUrl
+  );
+  const hideSymbolMode = fullCustom && !hasStandaloneSymbol;
   const mainHex = brand.colors[0]?.hex ?? "#2B7DE9";
   const accentHex = brand.colors[1]?.hex ?? "#E5B869";
 
@@ -22,10 +35,27 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Automatic dark/light mark selection based on background contrast (exact Reel behavior)
+  const MIN_ZOOM = 30;
+  const MAX_ZOOM = 240;
+
+  const clampZoom = (val: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(val)));
+
+  const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    setScalePct((prev) => clampZoom(prev + (e.deltaY < 0 ? 10 : -10)));
+  };
+
+  useEffect(() => {
+    if (hideSymbolMode && displayKind === "symbol") {
+      setDisplayKind("lockup");
+    }
+  }, [hideSymbolMode, displayKind]);
+
+  // Perceptually accurate dark/light mark selection (white on emerald green, blue, orange, dark; black on white/pastel)
   const darkContrast = getContrastRatio("#0B0D12", bgSpec.hexForContrast);
   const lightContrast = getContrastRatio("#FFFFFF", bgSpec.hexForContrast);
-  const autoDark = photoUrl ? false : darkContrast >= lightContrast;
+  const autoDark = photoUrl ? false : !shouldUseLightForeground(bgSpec.hexForContrast);
   const activeVariant = autoDark ? "primary" : "on-brand";
   const activeContrast = autoDark ? darkContrast : lightContrast;
 
@@ -50,12 +80,20 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
   };
 
   const handleCopySvg = async () => {
-    await navigator.clipboard.writeText(getBrandSvgString(brand, activeVariant, displayKind === "symbol"));
+    await navigator.clipboard.writeText(
+      getBrandSvgString(
+        brand,
+        activeVariant,
+        displayKind === "symbol",
+        displayKind === "wordmark"
+      )
+    );
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   };
 
-  const computedSize = Math.round(76 * (scalePct / 100));
+  const baseSize = displayKind === "symbol" ? 176 : 160;
+  const zoomScale = scalePct / 100;
 
   return (
     <BrandMediaSection
@@ -67,7 +105,8 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         {/* Live Preview Stage */}
         <div
-          className="lg:col-span-8 min-h-[420px] sm:min-h-[500px] lg:min-h-[62vh] rounded-2xl relative flex items-center justify-center p-10 overflow-hidden transition-colors duration-500 ease-[var(--ease)]"
+          onWheel={handleStageWheel}
+          className="lg:col-span-8 min-h-[440px] sm:min-h-[520px] lg:min-h-[64vh] rounded-2xl relative flex items-center justify-center p-10 overflow-hidden transition-colors duration-500 ease-[var(--ease)]"
           style={{
             backgroundColor: !photoUrl && bgSpec.type === "solid" ? bgSpec.value : undefined,
             backgroundImage: photoUrl
@@ -82,25 +121,18 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
         >
           {photoUrl && <div className="absolute inset-0 bg-black/25 pointer-events-none" />}
 
-          <div className="relative z-10 flex items-center justify-center">
+          <div
+            className="relative z-10 flex items-center justify-center transition-transform duration-200 ease-[var(--ease)] will-change-transform"
+            style={{ transform: `scale(${zoomScale})` }}
+          >
             {displayKind === "lockup" && (
-              <BrandLockup brand={brand} variant={activeVariant} size={computedSize} />
+              <BrandLockup brand={brand} variant={activeVariant} size={baseSize} />
             )}
             {displayKind === "symbol" && (
-              <BrandSymbol brand={brand} variant={activeVariant} size={Math.round(computedSize * 1.25)} />
+              <BrandSymbol brand={brand} variant={activeVariant} size={baseSize} />
             )}
             {displayKind === "wordmark" && (
-              <span
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontWeight: 600,
-                  fontSize: `${Math.round(computedSize * 0.85)}px`,
-                  letterSpacing: "-0.04em",
-                  color: autoDark ? "#0B0D12" : "#FFFFFF",
-                }}
-              >
-                {brand.name}
-              </span>
+              <BrandWordmark brand={brand} variant={activeVariant} size={baseSize} />
             )}
           </div>
 
@@ -205,15 +237,22 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
               Logo
             </div>
             <div
-              className="grid grid-cols-3 p-0.5 rounded-lg"
+              className={`grid p-0.5 rounded-lg ${
+                hideSymbolMode ? "grid-cols-2" : "grid-cols-3"
+              }`}
               style={{ backgroundColor: "var(--surface-recessed)" }}
             >
               {(
-                [
-                  { id: "lockup", label: "Lockup" },
-                  { id: "symbol", label: "Símbolo" },
-                  { id: "wordmark", label: "Wordmark" },
-                ] as { id: DisplayKind; label: string }[]
+                (hideSymbolMode
+                  ? [
+                      { id: "lockup", label: "Logo" },
+                      { id: "wordmark", label: "Tipografia" },
+                    ]
+                  : [
+                      { id: "lockup", label: "Lockup" },
+                      { id: "symbol", label: "Símbolo" },
+                      { id: "wordmark", label: "Wordmark" },
+                    ]) as { id: DisplayKind; label: string }[]
               ).map((item) => {
                 const active = displayKind === item.id;
                 return (
@@ -235,18 +274,25 @@ export function PlaygroundPanel({ brand }: { brand: BrandIdentity }) {
             </div>
           </div>
 
-          {/* Size Slider */}
+          {/* Minimalist Zoom Slider */}
           <div>
-            <div className="flex justify-between text-[11px] mb-1.5">
+            <div className="flex items-center justify-between text-[11px] mb-1.5">
               <span style={{ color: "var(--muted)" }}>Tamanho</span>
-              <span className="tabular-nums" style={{ color: "var(--ink-2)" }}>
+              <button
+                type="button"
+                onClick={() => setScalePct(100)}
+                title={scalePct !== 100 ? "Clique para voltar a 100%" : undefined}
+                className="tabular-nums cursor-pointer hover:opacity-75 transition-opacity"
+                style={{ color: "var(--ink-2)" }}
+              >
                 {scalePct}%
-              </span>
+              </button>
             </div>
             <input
               type="range"
-              min={50}
-              max={150}
+              min={MIN_ZOOM}
+              max={MAX_ZOOM}
+              step={5}
               value={scalePct}
               onChange={(e) => setScalePct(Number(e.target.value))}
               className="w-full accent-[var(--ink)] cursor-pointer"

@@ -1,31 +1,66 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BrandIdentity } from "@/lib/brandmedia-data";
-import { BrandLockup, BrandLockupVariant, BrandSymbol, getBrandSvgString } from "@/components/brand/BrandMark";
+import { isFullCustomLogo } from "@/domain/brand";
+import { shouldUseLightForeground } from "@/lib/gradient";
+import { getBrandFont } from "@/lib/brand-fonts";
+import {
+  BrandLockup,
+  BrandLockupVariant,
+  BrandSymbol,
+  BrandWordmark,
+  getBrandSvgString,
+} from "@/components/brand/BrandMark";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 
 type SurfaceChoice = "brand" | "dark" | "light" | "grad";
 
 export function VersionsSection({ brand }: { brand: BrandIdentity }) {
+  const fullCustom = isFullCustomLogo(brand);
+  const hasStandaloneSymbol = Boolean(
+    brand.symbolLogo?.svgMarkup || brand.symbolLogo?.imageUrl
+  );
+  const hasStandaloneWordmark = Boolean(
+    brand.wordmarkLogo?.svgMarkup || brand.wordmarkLogo?.imageUrl
+  );
+
   const [heroSurface, setHeroSurface] = useState<SurfaceChoice>("brand");
   const [symbolSurface, setSymbolSurface] = useState<SurfaceChoice>("light");
-  const [wordmarkSurface, setWordmarkSurface] = useState<SurfaceChoice>("light");
+  const [wordmarkSurface, setWordmarkSurface] = useState<SurfaceChoice>(
+    fullCustom ? "dark" : "light"
+  );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+
+  useEffect(() => {
+    setWordmarkSurface(fullCustom ? "dark" : "light");
+  }, [brand.id, fullCustom]);
 
   const lockupTipRef = useRef<HTMLDivElement>(null);
   const symbolTipRef = useRef<HTMLDivElement>(null);
   const wordmarkTipRef = useRef<HTMLDivElement>(null);
 
+  const brandFont = getBrandFont(brand.fontFamily);
+  const brandPrimaryHex = brand.colors[0]?.hex ?? "#2B7DE9";
+  const isBrandDark = shouldUseLightForeground(brandPrimaryHex);
+
   const surfaceToStyle = (
     s: SurfaceChoice
   ): { bg: React.CSSProperties; variant: BrandLockupVariant; isDark: boolean } => {
     if (s === "grad") {
-      return { bg: { background: "var(--grad)" }, variant: "on-brand", isDark: true };
+      return {
+        bg: { background: "var(--grad)" },
+        variant: isBrandDark ? "on-brand" : "primary",
+        isDark: isBrandDark,
+      };
     }
     if (s === "brand") {
-      return { bg: { backgroundColor: brand.colors[0]?.hex ?? "#2B7DE9" }, variant: "on-brand", isDark: true };
+      return {
+        bg: { backgroundColor: brandPrimaryHex },
+        variant: isBrandDark ? "on-brand" : "primary",
+        isDark: isBrandDark,
+      };
     }
     if (s === "dark") {
       return { bg: { backgroundColor: "#0B0D12" }, variant: "inverted", isDark: true };
@@ -37,17 +72,6 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
     await navigator.clipboard.writeText(getBrandSvgString(brand, variant, symbolOnly));
     setCopiedId(key);
     setTimeout(() => setCopiedId((curr) => (curr === key ? null : curr)), 1600);
-  };
-
-  const downloadSvg = (variant: BrandLockupVariant, symbolOnly = false) => {
-    const svg = getBrandSvgString(brand, variant, symbolOnly);
-    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${brand.id}-${symbolOnly ? "simbolo" : "logo"}-${variant}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   // Zero React re-renders on mousemove: position tooltip directly with transform3d
@@ -87,8 +111,11 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
 
     return (
       <div
-        className="inline-flex items-center gap-0.5 p-0.5 rounded-full relative z-20"
-        style={{ backgroundColor: isDark ? "rgba(255,255,255,0.14)" : "var(--surface-recessed)" }}
+        className="inline-flex items-center gap-0.5 p-1 rounded-full relative z-20 backdrop-blur-md border"
+        style={{
+          backgroundColor: isDark ? "rgba(11,13,18,0.28)" : "rgba(11,13,18,0.06)",
+          borderColor: isDark ? "rgba(255,255,255,0.18)" : "rgba(11,13,18,0.08)",
+        }}
       >
         {options.map((t) => {
           const active = current === t.id;
@@ -100,20 +127,20 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
                 e.stopPropagation();
                 onChange(t.id);
               }}
-              className="px-2.5 h-6 text-[11px] font-medium rounded-full cursor-pointer bm-state-transition"
+              className="px-3 h-7 text-[11.5px] font-medium rounded-full cursor-pointer bm-state-transition"
               style={{
                 backgroundColor: active
                   ? isDark
-                    ? "rgba(255,255,255,0.24)"
-                    : "var(--surface)"
-                  : "transparent",
-                color: isDark
-                  ? active
                     ? "#FFFFFF"
-                    : "rgba(255,255,255,0.72)"
-                  : active
-                    ? "var(--ink)"
-                    : "var(--muted)",
+                    : "#0B0D12"
+                  : "transparent",
+                color: active
+                  ? isDark
+                    ? "#0B0D12"
+                    : "#FFFFFF"
+                  : isDark
+                    ? "rgba(255,255,255,0.9)"
+                    : "rgba(11,13,18,0.72)",
               }}
             >
               {t.label}
@@ -190,32 +217,23 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
           </div>
 
           <div className="my-auto py-8 flex items-center justify-center scale-75 sm:scale-90 lg:scale-100 transition-transform duration-500 ease-[var(--ease)] group-hover:scale-[0.78] sm:group-hover:scale-[0.93] lg:group-hover:scale-[1.03]">
-            <BrandLockup brand={brand} variant={hero.variant} size={96} />
-          </div>
-
-          <div className="flex items-center justify-between text-[11.5px] relative z-20">
-            <span style={{ color: hero.isDark ? "rgba(255,255,255,0.75)" : "var(--muted)" }}>
-              Principal
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                downloadSvg(hero.variant);
-              }}
-              className="opacity-75 hover:opacity-100 underline underline-offset-2 cursor-pointer transition-opacity duration-150"
-              style={{ color: hero.isDark ? "#FFFFFF" : "var(--ink)" }}
-            >
-              Baixar .svg
-            </button>
+            <BrandLockup
+              brand={brand}
+              variant={hero.variant}
+              size={fullCustom ? 188 : 120}
+            />
           </div>
         </div>
 
-        {/* Bottom 2 Side-by-Side Cards: Símbolo & Wordmark */}
+        {/* Bottom 2 Side-by-Side Cards: Smart Variations */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {/* Símbolo */}
+          {/* Left Card: Símbolo (if standalone or template) OR Versão Positiva (if full custom logo) */}
           <div
-            onClick={() => copySvg("symbol", sym.variant, true)}
+            onClick={() =>
+              fullCustom && !hasStandaloneSymbol
+                ? copySvg("positive", sym.variant, false)
+                : copySvg("symbol", sym.variant, true)
+            }
             onMouseEnter={() => setHoveredCard("symbol")}
             onMouseMove={handleCardMove(symbolTipRef)}
             onMouseLeave={() => setHoveredCard(null)}
@@ -224,7 +242,11 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                copySvg("symbol", sym.variant, true);
+                if (fullCustom && !hasStandaloneSymbol) {
+                  copySvg("positive", sym.variant, false);
+                } else {
+                  copySvg("symbol", sym.variant, true);
+                }
               }
             }}
             className="group bm-card-interactive relative rounded-2xl p-6 sm:p-8 min-h-[280px] sm:min-h-[340px] lg:min-h-[38vh] flex flex-col justify-between cursor-pointer overflow-hidden transition-[background-color,box-shadow,transform] duration-500 ease-[var(--ease)]"
@@ -234,7 +256,7 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
 
             <div className="flex items-center justify-between gap-2">
               {renderTabs(symbolSurface, setSymbolSurface, sym.isDark)}
-              {copiedId === "symbol" && (
+              {(copiedId === "symbol" || copiedId === "positive") && (
                 <span className="lg:hidden text-[11px] font-medium" style={{ color: sym.isDark ? "#FFFFFF" : "var(--success)" }}>
                   Copiado
                 </span>
@@ -242,30 +264,21 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
             </div>
 
             <div className="my-auto py-6 flex items-center justify-center transition-transform duration-500 ease-[var(--ease)] group-hover:scale-[1.05]">
-              <BrandSymbol brand={brand} variant={sym.variant} size={88} />
-            </div>
-
-            <div className="flex items-center justify-between text-[11.5px] relative z-20">
-              <span style={{ color: sym.isDark ? "rgba(255,255,255,0.75)" : "var(--muted)" }}>
-                Símbolo
-              </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  downloadSvg(sym.variant, true);
-                }}
-                className="opacity-75 hover:opacity-100 underline underline-offset-2 cursor-pointer transition-opacity duration-150"
-                style={{ color: sym.isDark ? "#FFFFFF" : "var(--ink)" }}
-              >
-                Baixar .svg
-              </button>
+              {fullCustom && !hasStandaloneSymbol ? (
+                <BrandLockup brand={brand} variant={sym.variant} size={148} />
+              ) : (
+                <BrandSymbol
+                  brand={brand}
+                  variant={sym.variant}
+                  size={hasStandaloneSymbol ? 116 : 104}
+                />
+              )}
             </div>
           </div>
 
-          {/* Wordmark */}
+          {/* Right Card: Versão Negativa (if full custom logo) OR Wordmark (if template/icon-only) */}
           <div
-            onClick={() => copySvg("wordmark", wm.variant)}
+            onClick={() => copySvg("wordmark", wm.variant, false)}
             onMouseEnter={() => setHoveredCard("wordmark")}
             onMouseMove={handleCardMove(wordmarkTipRef)}
             onMouseLeave={() => setHoveredCard(null)}
@@ -274,7 +287,7 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                copySvg("wordmark", wm.variant);
+                copySvg("wordmark", wm.variant, false);
               }
             }}
             className="group bm-card-interactive relative rounded-2xl p-6 sm:p-8 min-h-[280px] sm:min-h-[340px] lg:min-h-[38vh] flex flex-col justify-between cursor-pointer overflow-hidden transition-[background-color,box-shadow,transform] duration-500 ease-[var(--ease)]"
@@ -292,26 +305,13 @@ export function VersionsSection({ brand }: { brand: BrandIdentity }) {
             </div>
 
             <div className="my-auto py-6 flex items-center justify-center transition-transform duration-500 ease-[var(--ease)] group-hover:scale-[1.035]">
-              <span
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontWeight: 600,
-                  fontSize: "clamp(2.75rem, 4.5vw, 4.25rem)",
-                  letterSpacing: "-0.04em",
-                  color: wm.isDark ? "#FFFFFF" : "#0B0D12",
-                }}
-              >
-                {brand.name}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between text-[11.5px] relative z-20">
-              <span style={{ color: wm.isDark ? "rgba(255,255,255,0.75)" : "var(--muted)" }}>
-                Wordmark
-              </span>
-              <span style={{ color: wm.isDark ? "rgba(255,255,255,0.65)" : "var(--muted)" }}>
-                DM Sans 600
-              </span>
+              {hasStandaloneWordmark ? (
+                <BrandWordmark brand={brand} variant={wm.variant} size={136} />
+              ) : fullCustom ? (
+                <BrandLockup brand={brand} variant={wm.variant} size={148} />
+              ) : (
+                <BrandWordmark brand={brand} variant={wm.variant} size={110} />
+              )}
             </div>
           </div>
         </div>

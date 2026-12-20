@@ -34,13 +34,13 @@ export function CoverSection({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".hero-stagger",
-        { opacity: 0, y: 14 },
+        { opacity: 0, y: 22 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: "power2.out",
+          duration: 1.15,
+          stagger: 0.16,
+          ease: "power3.out",
         }
       );
     }, heroRef);
@@ -137,7 +137,7 @@ export function CoverSection({
             className="cursor-pointer transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
             aria-label={`Ir para construção de ${brand.name}`}
           >
-            <BrandLockup brand={brand} variant="on-brand" size={34} />
+            <BrandLockup brand={brand} variant="on-brand" size={56} />
           </button>
 
           <div

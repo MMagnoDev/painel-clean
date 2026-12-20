@@ -15,9 +15,7 @@ import { createDefaultCommercialProposal } from "@/repositories/seed-presentatio
 import {
   getSupabaseClient,
   isSupabaseConfigured,
-  testSupabaseConnection,
 } from "@/lib/supabase/client";
-import { SupabaseConnectModal } from "@/features/dashboard/SupabaseConnectModal";
 import { BrandLockup, BrandSymbol } from "@/components/brand/BrandMark";
 
 const STATUS_LABEL: Record<PresentationStatus, string> = {
@@ -57,8 +55,6 @@ export default function DashboardPage() {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [supabaseModalOpen, setSupabaseModalOpen] = useState(false);
-  const [supabaseConnected, setSupabaseConnected] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
@@ -69,11 +65,10 @@ export default function DashboardPage() {
       const data = await presentationRepository.list();
       setItems(data);
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Não foi possível carregar as apresentações."
-      );
+      if (process.env.NODE_ENV !== "production") {
+        console.error(err);
+      }
+      setErrorMsg("Não foi possível carregar as apresentações.");
     } finally {
       setLoading(false);
     }
@@ -82,7 +77,6 @@ export default function DashboardPage() {
   useEffect(() => {
     loadList();
     if (isSupabaseConfigured()) {
-      testSupabaseConnection().then((res) => setSupabaseConnected(res.ok));
       getSupabaseClient()
         .auth.getUser()
         .then(({ data }) => {
@@ -160,9 +154,10 @@ export default function DashboardPage() {
       router.push("/login");
       router.refresh();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Falha ao encerrar a sessão."
-      );
+      if (process.env.NODE_ENV !== "production") {
+        console.error(err);
+      }
+      setErrorMsg("Falha ao encerrar a sessão.");
       setSigningOut(false);
     }
   };
@@ -205,11 +200,10 @@ export default function DashboardPage() {
       });
       router.push(`/editor/${created.id}`);
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Não foi possível criar a apresentação."
-      );
+      if (process.env.NODE_ENV !== "production") {
+        console.error(err);
+      }
+      setErrorMsg("Não foi possível criar a apresentação.");
     } finally {
       setCreating(false);
     }
@@ -229,11 +223,10 @@ export default function DashboardPage() {
       await presentationRepository.duplicate(id);
       await loadList();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Não foi possível duplicar a apresentação."
-      );
+      if (process.env.NODE_ENV !== "production") {
+        console.error(err);
+      }
+      setErrorMsg("Não foi possível duplicar a apresentação.");
     }
   };
 
@@ -248,11 +241,10 @@ export default function DashboardPage() {
       await presentationRepository.remove(item.id);
       await loadList();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Não foi possível excluir a apresentação."
-      );
+      if (process.env.NODE_ENV !== "production") {
+        console.error(err);
+      }
+      setErrorMsg("Não foi possível excluir a apresentação.");
     }
   };
 
@@ -333,16 +325,6 @@ export default function DashboardPage() {
                 }}
               >
                 <span>{userInitial}</span>
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-0.5 -right-0.5 w-[9px] h-[9px] rounded-full ring-2"
-                  style={{
-                    backgroundColor: supabaseConnected
-                      ? "var(--success)"
-                      : "var(--muted)",
-                    boxShadow: "0 0 0 2px var(--shell-bg)",
-                  }}
-                />
               </button>
 
               {accountMenuOpen && (
@@ -385,35 +367,6 @@ export default function DashboardPage() {
                     <span>Vitrine demo</span>
                     <span className="text-[11px] opacity-45">↗</span>
                   </Link>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setAccountMenuOpen(false);
-                      setSupabaseModalOpen(true);
-                    }}
-                    className="w-full px-3 h-8.5 rounded-lg text-[12.5px] font-medium flex items-center justify-between text-left cursor-pointer hover:bg-[var(--surface-recessed)] transition-colors"
-                    style={{ color: "var(--ink)" }}
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{
-                          backgroundColor: supabaseConnected
-                            ? "var(--success)"
-                            : "var(--muted)",
-                        }}
-                      />
-                      <span>Supabase</span>
-                    </span>
-                    <span
-                      className="text-[11px]"
-                      style={{ color: "var(--muted)" }}
-                    >
-                      {supabaseConnected ? "Conectado" : "Configurar"}
-                    </span>
-                  </button>
 
                   {userEmail && (
                     <>
@@ -710,7 +663,7 @@ export default function DashboardPage() {
                     />
 
                     <div className="relative z-10 transition-transform duration-500 ease-[var(--ease)] group-hover:scale-[1.03]">
-                      <BrandLockup brand={item.brand} variant="on-brand" size={38} />
+                      <BrandLockup brand={item.brand} variant="on-brand" size={58} />
                     </div>
 
                     <span className="absolute bottom-3.5 right-3.5 z-10 px-2.5 py-1 rounded-full text-[11px] font-medium text-white bg-black/28 backdrop-blur-md border border-white/15 inline-flex items-center gap-1 opacity-0 translate-y-1 transition-all duration-300 ease-[var(--ease)] group-hover:opacity-100 group-hover:translate-y-0">
@@ -1078,17 +1031,6 @@ export default function DashboardPage() {
           </div>
         )}
       </main>
-
-      <SupabaseConnectModal
-        open={supabaseModalOpen}
-        onClose={() => setSupabaseModalOpen(false)}
-        onStatusChange={(connected) => {
-          setSupabaseConnected(connected);
-          if (connected) {
-            loadList();
-          }
-        }}
-      />
     </div>
   );
 }

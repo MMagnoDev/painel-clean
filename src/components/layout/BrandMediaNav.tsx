@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { getPortalChapters } from "@/lib/brandmedia-data";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { BrandIdentity } from "@/domain/brand";
 import type { PresentationSectionVisibility } from "@/domain/presentation";
 import { BrandSymbol } from "@/components/brand/BrandMark";
@@ -52,6 +53,25 @@ export function BrandMediaNav({
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let active = true;
+    getSupabaseClient()
+      .auth.getUser()
+      .then(({ data }) => {
+        if (!active) return;
+        setIsAuthenticated(Boolean(data.user));
+      })
+      .catch(() => {
+        if (!active) return;
+        setIsAuthenticated(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const switcherRef = useRef<HTMLDivElement>(null);
@@ -386,24 +406,26 @@ export function BrandMediaNav({
         </nav>
       </div>
 
-      {/* Bottom: Quick Nav (Painel/Editar) + Recessed Light/Dark Segmented Switch + Clean Footer */}
+      {/* Bottom: Quick Nav (only for authenticated team) + Recessed Light/Dark Segmented Switch + Clean Footer */}
       <div className="pt-3 mt-4 space-y-2.5">
-        <div className={presentationId ? "grid grid-cols-2 gap-1.5" : "flex"}>
-          <Link
-            href="/dashboard"
-            className="btn-bm-secondary flex-1 h-8 px-3"
-          >
-            Painel
-          </Link>
-          {presentationId && (
+        {isAuthenticated && (
+          <div className={presentationId ? "grid grid-cols-2 gap-1.5" : "flex"}>
             <Link
-              href={`/editor/${presentationId}`}
-              className="btn-bm-dark flex-1 h-8 px-3"
+              href="/dashboard"
+              className="btn-bm-secondary flex-1 h-8 px-3"
             >
-              Editar
+              Painel
             </Link>
-          )}
-        </div>
+            {presentationId && (
+              <Link
+                href={`/editor/${presentationId}`}
+                className="btn-bm-dark flex-1 h-8 px-3"
+              >
+                Editar
+              </Link>
+            )}
+          </div>
+        )}
 
         <div
           className="grid grid-cols-2 p-[3px] rounded-[10px]"

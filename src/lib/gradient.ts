@@ -80,3 +80,14 @@ export function getContrastRatio(hex1: string, hex2: string): number {
   const l2 = lum(hex2);
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
+
+/**
+ * Perceptual foreground selector (YIQ perceived brightness).
+ * Returns true when white (#FFFFFF) provides cleaner visual contrast
+ * than dark ink (#0B0D12) — especially on saturated greens, blues, and oranges.
+ */
+export function shouldUseLightForeground(hex: string): boolean {
+  const [r, g, b] = hexToRgb(hex);
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  return yiq < 168;
+}

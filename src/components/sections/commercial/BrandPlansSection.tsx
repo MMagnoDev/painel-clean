@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import type { BrandIdentity } from "@/domain/brand";
 import type { CommercialProposal } from "@/domain/commercial";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
+import { isExternalHttpUrl, sanitizeSafeHref } from "@/lib/security";
 
 interface BrandPlansSectionProps {
   brand: BrandIdentity;
@@ -231,14 +232,23 @@ export function BrandPlansSection({ brand, clientName, proposal }: BrandPlansSec
                 {copiedSummary ? "Resumo copiado" : "Copiar resumo da proposta"}
               </button>
 
-              {proposal.contactCtaLabel && (
-                <a
-                  href={proposal.contactCtaUrl || "#brand-kit"}
-                  className="btn-bm-primary px-6 h-10 cursor-pointer"
-                >
-                  {proposal.contactCtaLabel}
-                </a>
-              )}
+              {proposal.contactCtaLabel && (() => {
+                const safeHref = sanitizeSafeHref(
+                  proposal.contactCtaUrl,
+                  "#brand-kit"
+                );
+                const isExternal = isExternalHttpUrl(safeHref);
+                return (
+                  <a
+                    href={safeHref}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
+                    className="btn-bm-primary px-6 h-10 cursor-pointer"
+                  >
+                    {proposal.contactCtaLabel}
+                  </a>
+                );
+              })()}
             </div>
           </div>
         )}

@@ -3,28 +3,65 @@
 import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { GrainGradient } from "@paper-design/shaders-react";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { mapAuthErrorMessage, sanitizeRedirectPath } from "@/lib/security";
 
 type AuthMode = "signin" | "signup";
 
-function sanitizeNextPath(raw: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
-    return "/dashboard";
-  }
-  return raw;
+interface FieldBoxProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: string;
+  autoComplete?: string;
+  required?: boolean;
+  minLength?: number;
+  placeholder?: string;
+}
+
+function FieldBox({
+  label,
+  value,
+  onChange,
+  type = "text",
+  autoComplete,
+  required,
+  minLength,
+  placeholder,
+}: FieldBoxProps) {
+  return (
+    <label className="flex h-[52px] items-center justify-between gap-4 rounded-[10px] border border-black/15 bg-white px-4 transition-all focus-within:border-[#111216] focus-within:ring-2 focus-within:ring-black/5">
+      <input
+        type={type}
+        value={value}
+        required={required}
+        minLength={minLength}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        aria-label={label}
+        onChange={(e) => onChange(e.target.value)}
+        className="min-w-0 flex-1 bg-transparent text-[15px] text-[#111216] outline-none placeholder:text-black/30"
+      />
+      <span className="shrink-0 text-[13px] font-medium text-black/45 select-none">
+        {label}
+      </span>
+    </label>
+  );
 }
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = useMemo(
-    () => sanitizeNextPath(searchParams.get("next")),
+    () => sanitizeRedirectPath(searchParams.get("next"), "/dashboard"),
     [searchParams]
   );
   const callbackError = searchParams.get("error");
 
   const [mode, setMode] = useState<AuthMode>("signin");
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -35,13 +72,19 @@ function LoginForm() {
   );
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
+  const switchMode = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setErrorMsg(null);
+    setInfoMsg(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
 
     if (!isSupabaseConfigured()) {
-      setErrorMsg("Supabase não está configurado neste ambiente (.env).");
+      setErrorMsg("Serviço de autenticação não configurado neste ambiente.");
       return;
     }
 
@@ -55,7 +98,7 @@ function LoginForm() {
           password,
         });
         if (error) {
-          setErrorMsg(error.message);
+          setErrorMsg(mapAuthErrorMessage(error.message));
           return;
         }
         router.push(nextPath);
@@ -63,12 +106,13 @@ function LoginForm() {
         return;
       }
 
+      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
           data: {
-            full_name: fullName.trim(),
+            full_name: fullName,
           },
           emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
             nextPath
@@ -77,7 +121,7 @@ function LoginForm() {
       });
 
       if (error) {
-        setErrorMsg(error.message);
+        setErrorMsg(mapAuthErrorMessage(error.message));
         return;
       }
 
@@ -91,202 +135,221 @@ function LoginForm() {
         "Conta criada! Enviamos um e-mail de confirmação para o seu endereço. Confirme o link para acessar o painel."
       );
       setPassword("");
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Erro inesperado ao autenticar."
-      );
+    } catch {
+      setErrorMsg("Não foi possível autenticar. Tente novamente.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-6 py-12"
-      style={{ backgroundColor: "var(--shell-bg)", color: "var(--ink)" }}
-    >
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <div
-            className="text-[11.5px] font-medium uppercase tracking-[0.08em]"
-            style={{ color: "var(--muted)" }}
-          >
-            BrandMedia · Equipe Comercial
-          </div>
-          <h1
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(1.75rem, 3vw, 2.125rem)",
-              fontWeight: 500,
-              letterSpacing: "-0.035em",
-              lineHeight: 1.1,
-            }}
-          >
-            {mode === "signin" ? "Acessar painel" : "Criar conta"}
-          </h1>
-          <p className="text-[13.5px]" style={{ color: "var(--muted)" }}>
-            Entre com sua conta da equipe para criar, editar e publicar apresentações comerciais.
-          </p>
-        </div>
-
-        <div
-          className="rounded-2xl border p-7 sm:p-8 space-y-6"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--rule)",
-            boxShadow: "var(--shadow-subtle)",
-          }}
-        >
-          {/* Mode Switch */}
-          <div
-            className="grid grid-cols-2 p-1 rounded-full border"
-            style={{
-              backgroundColor: "var(--surface-2)",
-              borderColor: "var(--rule)",
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setMode("signin");
-                setErrorMsg(null);
-                setInfoMsg(null);
-              }}
-              className="h-9 rounded-full text-[13px] font-medium cursor-pointer bm-state-transition"
-              style={{
-                backgroundColor: mode === "signin" ? "var(--ink)" : "transparent",
-                color: mode === "signin" ? "var(--surface)" : "var(--muted)",
-              }}
+    <section className="min-h-screen bg-[#F5F5F7] p-3 text-[#111216] antialiased [font-synthesis:none]">
+      <div className="grid min-h-[calc(100vh-1.5rem)] gap-3 lg:grid-cols-[0.94fr_1.06fr]">
+        {/* Left Panel: Light-Mode Auth Card */}
+        <div className="flex items-center rounded-2xl border border-black/10 bg-white px-6 py-12 sm:px-10 lg:px-14 xl:px-20">
+          <div className="mx-auto w-full max-w-[480px]">
+            {/* Subtle Brand Mark */}
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5 mb-10 text-[#111216] hover:opacity-80 transition-opacity"
             >
-              Entrar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("signup");
-                setErrorMsg(null);
-                setInfoMsg(null);
-              }}
-              className="h-9 rounded-full text-[13px] font-medium cursor-pointer bm-state-transition"
-              style={{
-                backgroundColor: mode === "signup" ? "var(--ink)" : "transparent",
-                color: mode === "signup" ? "var(--surface)" : "var(--muted)",
-              }}
-            >
-              Criar conta
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === "signup" && (
-              <label className="block space-y-2">
-                <span
-                  className="text-[12px] font-medium"
-                  style={{ color: "var(--ink-2)" }}
-                >
-                  Nome completo
+              <span
+                className="w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: "#111216",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14)",
+                }}
+              >
+                <span className="text-[11px] font-semibold tracking-[-0.04em] text-white">
+                  BM
                 </span>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Seu nome"
-                  autoComplete="name"
-                  className="bm-input"
-                />
-              </label>
-            )}
-
-            <label className="block space-y-2">
-              <span
-                className="text-[12px] font-medium"
-                style={{ color: "var(--ink-2)" }}
-              >
-                E-mail
               </span>
-              <input
+              <span className="text-[13.5px] font-semibold tracking-[-0.02em]">
+                BrandMedia
+              </span>
+            </Link>
+
+            {/* Heading */}
+            <div>
+              <h1
+                className="text-3xl font-medium tracking-[-0.04em] sm:text-4xl lg:text-[42px] lg:leading-[1.06]"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                {mode === "signin" ? "Entrar no painel" : "Criar sua conta"}
+              </h1>
+              <p className="mt-2.5 text-[15px] leading-snug text-black/55 sm:text-[17px]">
+                Crie, personalize e compartilhe apresentações de marca.
+              </p>
+            </div>
+
+            {/* Clean Mode Switcher */}
+            <div className="mt-8 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => switchMode("signin")}
+                className={`h-11 rounded-[10px] border text-[14px] font-medium transition-colors cursor-pointer ${
+                  mode === "signin"
+                    ? "border-[#111216] bg-[#111216] text-white"
+                    : "border-black/15 bg-white text-[#111216] hover:bg-black/[0.03]"
+                }`}
+              >
+                Entrar
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode("signup")}
+                className={`h-11 rounded-[10px] border text-[14px] font-medium transition-colors cursor-pointer ${
+                  mode === "signup"
+                    ? "border-[#111216] bg-[#111216] text-white"
+                    : "border-black/15 bg-white text-[#111216] hover:bg-black/[0.03]"
+                }`}
+              >
+                Criar conta
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+              {mode === "signup" && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FieldBox
+                    label="Nome"
+                    value={firstName}
+                    onChange={setFirstName}
+                    autoComplete="given-name"
+                    required
+                    placeholder="Seu nome"
+                  />
+                  <FieldBox
+                    label="Sobrenome"
+                    value={lastName}
+                    onChange={setLastName}
+                    autoComplete="family-name"
+                    placeholder="Opcional"
+                  />
+                </div>
+              )}
+
+              <FieldBox
+                label="E-mail"
                 type="email"
-                required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="voce@empresa.com"
+                onChange={setEmail}
                 autoComplete="email"
-                className="bm-input"
+                required
+                placeholder="voce@empresa.com"
               />
-            </label>
 
-            <label className="block space-y-2">
-              <span
-                className="text-[12px] font-medium"
-                style={{ color: "var(--ink-2)" }}
-              >
-                Senha
-              </span>
-              <input
+              <FieldBox
+                label="Senha"
                 type="password"
+                value={password}
+                onChange={setPassword}
+                autoComplete={
+                  mode === "signin" ? "current-password" : "new-password"
+                }
                 required
                 minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === "signup" ? "Mínimo de 6 caracteres" : "••••••••"}
-                autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                className="bm-input"
+                placeholder={
+                  mode === "signup" ? "Mínimo 6 caracteres" : "••••••••"
+                }
               />
-            </label>
 
-            {errorMsg && (
-              <div
-                className="rounded-xl px-4 py-3 text-[12.5px] border"
-                style={{
-                  borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)",
-                  backgroundColor: "color-mix(in srgb, var(--danger) 7%, transparent)",
-                  color: "var(--danger)",
-                }}
+              {errorMsg && (
+                <div
+                  className="rounded-[10px] border px-4 py-3 text-[13px]"
+                  style={{
+                    borderColor:
+                      "color-mix(in srgb, var(--danger) 35%, transparent)",
+                    backgroundColor:
+                      "color-mix(in srgb, var(--danger) 7%, transparent)",
+                    color: "var(--danger)",
+                  }}
+                >
+                  {errorMsg}
+                </div>
+              )}
+
+              {infoMsg && (
+                <div
+                  className="rounded-[10px] border px-4 py-3 text-[13px]"
+                  style={{
+                    borderColor:
+                      "color-mix(in srgb, var(--success) 35%, transparent)",
+                    backgroundColor:
+                      "color-mix(in srgb, var(--success) 7%, transparent)",
+                    color: "var(--success)",
+                  }}
+                >
+                  {infoMsg}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="mt-6 flex h-12 w-full items-center justify-center rounded-[10px] border border-[#111216] bg-[#111216] text-[15px] font-medium text-white transition-colors hover:bg-black/85 cursor-pointer disabled:opacity-60"
               >
-                {errorMsg}
-              </div>
-            )}
+                {submitting
+                  ? mode === "signin"
+                    ? "Entrando..."
+                    : "Criando conta..."
+                  : mode === "signin"
+                    ? "Entrar no painel"
+                    : "Criar conta"}
+              </button>
+            </form>
 
-            {infoMsg && (
-              <div
-                className="rounded-xl px-4 py-3 text-[12.5px] border"
-                style={{
-                  borderColor: "color-mix(in srgb, var(--success) 35%, transparent)",
-                  backgroundColor: "color-mix(in srgb, var(--success) 7%, transparent)",
-                  color: "var(--success)",
-                }}
+            {/* Mobile link back to showcase */}
+            <div className="mt-6 text-center lg:hidden">
+              <Link
+                href="/"
+                className="text-[13px] font-medium text-black/55 hover:text-[#111216] underline underline-offset-4 transition-colors"
               >
-                {infoMsg}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn-bm-primary w-full h-10 mt-2 cursor-pointer disabled:opacity-60"
-            >
-              {submitting
-                ? mode === "signin"
-                  ? "Entrando..."
-                  : "Criando conta..."
-                : mode === "signin"
-                  ? "Entrar no painel"
-                  : "Criar conta"}
-            </button>
-          </form>
+                Ver vitrine demo ↗
+              </Link>
+            </div>
+          </div>
         </div>
 
-        <div className="text-center">
-          <Link
-            href="/"
-            className="btn-bm-secondary h-9 px-5 inline-flex items-center"
-          >
-            Ver vitrine demo
-          </Link>
+        {/* Right Panel: Light-Mode GrainGradient Showcase */}
+        <div className="relative hidden lg:flex overflow-hidden rounded-2xl border border-black/10 bg-[#F7F7F9] p-10 xl:p-14 text-[#111216]">
+          <GrainGradient
+            speed={0.8}
+            scale={1}
+            rotation={0}
+            offsetX={0}
+            offsetY={0}
+            softness={0.55}
+            intensity={0.42}
+            noise={0.2}
+            shape="corners"
+            colors={["#FFFFFF", "#FC7819", "#FDBA74", "#FFFFFF"]}
+            colorBack="#F7F7F9"
+            className="absolute inset-0"
+          />
+
+          <div className="relative z-10 flex h-full w-full flex-col justify-between">
+            <h2
+              className="max-w-[520px] pt-6 text-5xl font-medium tracking-[-0.045em] text-[#111216] xl:text-[64px] xl:leading-[0.98]"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Pense rápido,
+              <br />
+              Apresente melhor
+            </h2>
+
+            <Link
+              href="/"
+              className="inline-flex h-11 w-fit items-center gap-2.5 rounded-[10px] border border-black/15 bg-white/75 px-5 text-[14px] font-medium text-[#111216] backdrop-blur-md transition-colors hover:border-black/30 hover:bg-white"
+            >
+              <span>Ver vitrine demo</span>
+              <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 

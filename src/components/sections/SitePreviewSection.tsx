@@ -41,7 +41,7 @@ export function SitePreviewSection({ brand }: { brand: BrandIdentity }) {
 
         <div className="p-8 sm:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5">
-            <BrandLockup brand={brand} variant="primary" size={32} />
+            <BrandLockup brand={brand} variant="primary" size={52} />
             <h3 className="text-2xl sm:text-3xl" style={{ color: "var(--ink)" }}>
               {brand.siteHeadline}
             </h3>

@@ -100,7 +100,10 @@ export class SupabasePresentationRepository implements PresentationRepository {
       .order("updated_at", { ascending: false });
 
     if (error) {
-      throw new Error(`Erro ao listar apresentações: ${error.message}`);
+      if (process.env.NODE_ENV !== "production") {
+        console.error("list presentations error:", error.message);
+      }
+      throw new Error("Não foi possível listar as apresentações.");
     }
 
     return (data as PresentationRow[]).map(fromRow);
@@ -116,7 +119,10 @@ export class SupabasePresentationRepository implements PresentationRepository {
       .maybeSingle();
 
     if (error) {
-      throw new Error(`Erro ao buscar apresentação: ${error.message}`);
+      if (process.env.NODE_ENV !== "production") {
+        console.error("getById presentation error:", error.message);
+      }
+      throw new Error("Não foi possível carregar a apresentação.");
     }
 
     return data ? fromRow(data as PresentationRow) : null;
@@ -132,7 +138,10 @@ export class SupabasePresentationRepository implements PresentationRepository {
       .maybeSingle();
 
     if (error) {
-      throw new Error(`Erro ao buscar apresentação por slug: ${error.message}`);
+      if (process.env.NODE_ENV !== "production") {
+        console.error("getBySlug presentation error:", error.message);
+      }
+      throw new Error("Não foi possível carregar a apresentação.");
     }
 
     return data ? fromRow(data as PresentationRow) : null;
@@ -157,7 +166,10 @@ export class SupabasePresentationRepository implements PresentationRepository {
       .single();
 
     if (error) {
-      throw new Error(`Erro ao salvar apresentação: ${error.message}`);
+      if (process.env.NODE_ENV !== "production") {
+        console.error("save presentation error:", error.message);
+      }
+      throw new Error("Não foi possível salvar a apresentação.");
     }
 
     return fromRow(data as PresentationRow);
@@ -193,7 +205,10 @@ export class SupabasePresentationRepository implements PresentationRepository {
       .eq("id", id);
 
     if (error) {
-      throw new Error(`Erro ao excluir apresentação: ${error.message}`);
+      if (process.env.NODE_ENV !== "production") {
+        console.error("remove presentation error:", error.message);
+      }
+      throw new Error("Não foi possível excluir a apresentação.");
     }
   }
 }

@@ -12,7 +12,7 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
       darkCard: false,
       node: (
         <div style={{ transform: "scaleX(1.42) scaleY(0.74)" }}>
-          <BrandLockup brand={brand} variant="primary" size={28} />
+          <BrandLockup brand={brand} variant="primary" size={76} />
         </div>
       ),
     },
@@ -21,7 +21,7 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
       darkCard: false,
       node: (
         <div style={{ transform: "rotate(-15deg)" }}>
-          <BrandLockup brand={brand} variant="primary" size={28} />
+          <BrandLockup brand={brand} variant="primary" size={76} />
         </div>
       ),
     },
@@ -30,24 +30,24 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
       darkCard: false,
       node: (
         <div style={{ opacity: 0.48, filter: "contrast(0.6)" }}>
-          <BrandLockup brand={brand} variant="primary" size={28} customFg="#6B7280" />
+          <BrandLockup brand={brand} variant="primary" size={76} customFg="#6B7280" />
         </div>
       ),
     },
     {
       label: "Não recolorir",
       darkCard: false,
-      node: <BrandLockup brand={brand} variant="primary" size={28} customFg="#DC2626" />,
+      node: <BrandLockup brand={brand} variant="primary" size={76} customFg="#DC2626" />,
     },
     {
       label: "Não preencher o centro",
       darkCard: false,
       node: (
         <div
-          className="w-11 h-11 rounded-full flex items-center justify-center"
+          className="w-24 h-24 rounded-full flex items-center justify-center p-3 overflow-hidden"
           style={{ backgroundColor: brand.colors[0]?.hex ?? "#2B7DE9" }}
         >
-          <BrandSymbol brand={brand} variant="on-brand" size={24} />
+          <BrandSymbol brand={brand} variant="on-brand" size={56} className="max-w-full max-h-full" />
         </div>
       ),
     },
@@ -56,7 +56,7 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
       darkCard: false,
       node: (
         <div style={{ filter: "hue-rotate(120deg) saturate(1.8)" }}>
-          <BrandSymbol brand={brand} variant="primary" size={38} />
+          <BrandSymbol brand={brand} variant="primary" size={78} />
         </div>
       ),
     },
@@ -64,8 +64,8 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
       label: "Não adicionar brilho ou sombra",
       darkCard: false,
       node: (
-        <div style={{ filter: "drop-shadow(0 0 10px rgba(37, 99, 235, 0.75))" }}>
-          <BrandLockup brand={brand} variant="primary" size={28} />
+        <div style={{ filter: "drop-shadow(0 0 12px rgba(37, 99, 235, 0.75))" }}>
+          <BrandLockup brand={brand} variant="primary" size={76} />
         </div>
       ),
     },
@@ -74,7 +74,7 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
       darkCard: true,
       node: (
         <div
-          className="w-full h-full flex items-center justify-center p-4"
+          className="w-full h-full flex items-center justify-center p-6"
           style={{
             background:
               "linear-gradient(135deg, #1d4ed8 0%, #3b82f6 45%, #f59e0b 100%)",
@@ -82,7 +82,7 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
               "repeating-linear-gradient(35deg, rgba(255,255,255,0.22) 0 4px, transparent 4px 12px), linear-gradient(135deg, #1d4ed8 0%, #0284c7 60%, #f59e0b 100%)",
           }}
         >
-          <BrandLockup brand={brand} variant="on-brand" size={26} />
+          <BrandLockup brand={brand} variant="on-brand" size={76} />
         </div>
       ),
     },

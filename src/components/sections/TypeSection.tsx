@@ -2,16 +2,19 @@
 
 import React from "react";
 import { BrandIdentity } from "@/lib/brandmedia-data";
+import { getBrandFont } from "@/lib/brand-fonts";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 
 export function TypeSection({ brand }: { brand: BrandIdentity }) {
+  const brandFont = getBrandFont(brand.fontFamily);
+
   return (
     <BrandMediaSection
       id="tipografia"
       number="08"
       label="Tipografia"
       title="Três níveis, sempre iguais."
-      subtitle="Título arquitetural em DM Sans Medium (500) com tracking apertado; rótulos discretos e corpo limpo para leitura contínua."
+      subtitle={`Display em ${brandFont.label} (${brandFont.displayWeight}) para a identidade de ${brand.name}; rótulos discretos e corpo limpo para leitura contínua.`}
       dark
     >
       <div
@@ -20,22 +23,25 @@ export function TypeSection({ brand }: { brand: BrandIdentity }) {
       >
         <div className="lg:col-span-6">
           <div className="bm-label mb-3" style={{ color: "rgba(255,255,255,0.65)" }}>
-            Display · DM Sans 500
+            Display · {brandFont.label} {brandFont.displayWeight}
           </div>
           <div
             style={{
-              fontFamily: "var(--font-display)",
-              fontWeight: 500,
+              fontFamily: brandFont.cssFamily,
+              fontWeight: brandFont.displayWeight,
               fontSize: "clamp(3rem, 6vw, 5rem)",
               lineHeight: 0.94,
-              letterSpacing: "-0.04em",
+              letterSpacing: "-0.03em",
             }}
           >
             Aa Bb Cc
           </div>
         </div>
 
-        <div className="lg:col-span-6 space-y-2 text-sm" style={{ color: "rgba(255,255,255,0.78)" }}>
+        <div
+          className="lg:col-span-6 space-y-2 text-sm"
+          style={{ color: "rgba(255,255,255,0.78)", fontFamily: brandFont.cssFamily }}
+        >
           <div className="break-words">ABCDEFGHIJKLMNOPQRSTUVWXYZ</div>
           <div className="break-words">abcdefghijklmnopqrstuvwxyz</div>
           <div className="tabular-nums text-white">0123456789 · {brand.name}</div>
@@ -47,7 +53,10 @@ export function TypeSection({ brand }: { brand: BrandIdentity }) {
           <div className="bm-label mb-3" style={{ color: "rgba(255,255,255,0.6)" }}>
             Nível 01 · Título
           </div>
-          <div className="text-2xl font-extrabold" style={{ fontFamily: "var(--font-display)" }}>
+          <div
+            className="text-2xl"
+            style={{ fontFamily: brandFont.cssFamily, fontWeight: brandFont.displayWeight }}
+          >
             {brand.name} em escala.
           </div>
         </div>

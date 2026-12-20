@@ -18,6 +18,8 @@ export interface CustomLogoAsset {
   imageUrl?: string;
   /** Storage object path inside the `brand-assets` bucket */
   storagePath?: string;
+  /** When true (or omitted), the uploaded logo already includes the brand name and should not repeat text beside it */
+  includesWordmark?: boolean;
 }
 
 export interface BrandIdentity {
@@ -27,6 +29,12 @@ export interface BrandIdentity {
   motion: MotionStyle;
   symbolKey: SymbolKey;
   customLogo?: CustomLogoAsset;
+  /** Optional standalone symbol/icon asset for compact spaces (sidebar, favicon, app icon) */
+  symbolLogo?: CustomLogoAsset;
+  /** Optional standalone wordmark/typography asset (brand name without the icon) */
+  wordmarkLogo?: CustomLogoAsset;
+  /** Optional Google Font ID from `BRAND_FONTS` for the client's brand typography */
+  fontFamily?: string;
   sector: string;
   tagline: string;
   concept: string;
@@ -44,4 +52,11 @@ export interface NicheGroup {
   id: string;
   label: string;
   brands: [BrandIdentity, BrandIdentity];
+}
+
+export function isFullCustomLogo(brand: BrandIdentity): boolean {
+  const hasAsset = Boolean(
+    brand.customLogo?.svgMarkup || brand.customLogo?.imageUrl
+  );
+  return hasAsset && brand.customLogo?.includesWordmark !== false;
 }
