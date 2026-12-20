@@ -6,6 +6,14 @@ import Lenis from "lenis";
 let activeLenis: Lenis | null = null;
 let wakeLenisLoop: (() => void) | null = null;
 
+export function pauseSmoothScroll() {
+  activeLenis?.stop();
+}
+
+export function resumeSmoothScroll() {
+  activeLenis?.start();
+}
+
 export function scrollToSection(sectionId: string) {
   const target = document.getElementById(sectionId);
   if (!target) return;

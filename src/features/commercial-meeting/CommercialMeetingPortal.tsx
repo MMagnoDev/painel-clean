@@ -18,6 +18,12 @@ import {
 } from "./meeting-data";
 import { WorkoutAppDemo } from "./WorkoutAppDemo";
 import { DemoOverlayModal } from "./DemoOverlayModal";
+import {
+  AdvisoryTiersAndFaqSection,
+  BeforeAfterSection,
+  ComparisonSection,
+  ScaleSimulatorSection,
+} from "./PersuasionSections";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,6 +33,12 @@ const CHAPTERS = [
     label: "Abertura",
     count: 1,
     thumb: "/brands/subba/01_SUBBA_Tablet.webp",
+  },
+  {
+    id: "cenario",
+    label: "Cenário",
+    count: 1,
+    thumb: "/brands/subba/04_SUBBA_Selo_em_vidro.webp",
   },
   {
     id: "assessoria",
@@ -47,10 +59,22 @@ const CHAPTERS = [
     thumb: "/brands/subba/08_SUBBA_Assinatura_no_celular.webp",
   },
   {
+    id: "escala",
+    label: "Escala",
+    count: 1,
+    thumb: "/brands/subba/07_SUBBA_Peca_de_luz.webp",
+  },
+  {
     id: "metodo",
     label: "Processo",
     count: 4,
     thumb: "/brands/subba/12_SUBBA_Sinalizacao_de_recepcao.webp",
+  },
+  {
+    id: "investimento",
+    label: "Investimento",
+    count: 3,
+    thumb: "/brands/subba/10_SUBBA_Perfil_digital.webp",
   },
 ];
 
@@ -78,26 +102,25 @@ const SEGMENT_LENSES: SegmentLens[] = [
   {
     id: "personal",
     label: "Personal Trainer",
-    headline: "Sua marca no bolso de cada aluno, com escala real a distância.",
-    subline:
-      "Unimos identidade visual, site direto para orçamento e um aplicativo com o seu nome para acompanhar treinos, tutoriais e evolução sem depender de presença física.",
+    headline: "Sua marca no bolso de cada aluno.",
+    subline: "Identidade, site direto e app próprio para escalar a distância.",
     primaryDemo: "app-treino",
     primaryDemoLabel: "Abrir App de Treino",
     highlights: [
       {
         index: "01",
-        title: "Identidade & Presença",
-        detail: "Posicionamento premium no Instagram e site focado em conversão.",
+        title: "Identidade e presença",
+        detail: "Instagram e site prontos para converter.",
       },
       {
         index: "02",
         title: "App com a sua marca",
-        detail: "Treino do dia, histórico, execução e tempo gasto por exercício.",
+        detail: "Treino, execução e tempo por exercício.",
       },
       {
         index: "03",
-        title: "Acompanhamento remoto",
-        detail: "Mais alunos atendidos mantendo atenção individual.",
+        title: "Escala remota",
+        detail: "Mais alunos sem perder proximidade.",
       },
     ],
     image: "/brands/subba/08_SUBBA_Assinatura_no_celular.webp",
@@ -105,26 +128,25 @@ const SEGMENT_LENSES: SegmentLens[] = [
   {
     id: "clinica",
     label: "Clínicas & Saúde",
-    headline: "Confiança imediata antes mesmo da primeira consulta.",
-    subline:
-      "Sistema visual calmo e preciso, ensaio editorial coerente e jornada digital simples que transforma buscas e indicações em agendamentos.",
+    headline: "Confiança antes da primeira consulta.",
+    subline: "Visual calmo, ensaio coerente e agendamento em um clique.",
     primaryDemo: "sites",
     primaryDemoLabel: "Ver jornada de Site",
     highlights: [
       {
         index: "01",
         title: "Autoridade visual",
-        detail: "Identidade minimalista aplicada do consultório ao digital.",
+        detail: "Consistência do consultório ao digital.",
       },
       {
         index: "02",
-        title: "Site de alta clareza",
-        detail: "Procedimentos bem explicados com agendamento em um clique.",
+        title: "Site objetivo",
+        detail: "Procedimentos claros e contato imediato.",
       },
       {
         index: "03",
-        title: "Retorno organizado",
-        detail: "CRM para não perder nenhum paciente no WhatsApp.",
+        title: "Retorno ativo",
+        detail: "Nenhum paciente perdido no WhatsApp.",
       },
     ],
     image: "/brands/subba/04_SUBBA_Selo_em_vidro.webp",
@@ -132,26 +154,25 @@ const SEGMENT_LENSES: SegmentLens[] = [
   {
     id: "servicos",
     label: "Empresas & Serviços",
-    headline: "Um único sistema conectando marca, vendas e entrega.",
-    subline:
-      "Da percepção de valor ao controle de cada orçamento no funil, tudo estruturado para a equipe vender com mais segurança e previsibilidade.",
+    headline: "Marca, vendas e entrega no mesmo sistema.",
+    subline: "Do posicionamento ao controle de cada orçamento no funil.",
     primaryDemo: "identidade",
     primaryDemoLabel: "Explorar Brand Portal",
     highlights: [
       {
         index: "01",
         title: "Brand Portal vivo",
-        detail: "Logo, paleta, tipografia e aplicações prontas para o time.",
+        detail: "Guia e arquivos prontos para o time.",
       },
       {
         index: "02",
         title: "Site comercial",
-        detail: "Portfólio centralizado para facilitar o pedido de orçamento.",
+        detail: "Portfólio centralizado para orçamentos.",
       },
       {
         index: "03",
-        title: "CRM & Gestão",
-        detail: "Funil comercial claro e prazos visíveis em cada etapa.",
+        title: "CRM e gestão",
+        detail: "Funil claro e prazos visíveis.",
       },
     ],
     image: "/brands/subba/01_SUBBA_Tablet.webp",
@@ -159,26 +180,25 @@ const SEGMENT_LENSES: SegmentLens[] = [
   {
     id: "outro",
     label: "Projetos sob medida",
-    headline: "Direção criativa e tecnologia desenhadas para a sua rotina.",
-    subline:
-      "Adaptamos identidade, conteúdo com IA, site e ferramentas próprias exatamente ao momento e ao objetivo do seu negócio.",
+    headline: "Criatividade e tecnologia para a sua rotina.",
+    subline: "Sistema visual, conteúdo IA e ferramentas feitas para o seu momento.",
     primaryDemo: "fotos-ia",
     primaryDemoLabel: "Ver direção visual",
     highlights: [
       {
         index: "01",
-        title: "Diagnóstico real",
-        detail: "Começamos entendendo o que realmente destrava o crescimento.",
+        title: "Diagnóstico direto",
+        detail: "Foco no que destrava crescimento.",
       },
       {
         index: "02",
         title: "Direção contínua",
-        detail: "Ensaios com IA, campanhas e evolução constante da marca.",
+        detail: "Ensaios IA e campanhas alinhadas.",
       },
       {
         index: "03",
-        title: "Entrega previsível",
-        detail: "Cronograma transparente do primeiro dia ao lançamento.",
+        title: "Prazo visível",
+        detail: "Cronograma claro do início ao lançamento.",
       },
     ],
     image: "/brands/subba/11_SUBBA_Simbolo_entre_maos.webp",
@@ -227,6 +247,29 @@ export function CommercialMeetingPortal({
     window.addEventListener("resize", updatePill);
     return () => window.removeEventListener("resize", updatePill);
   }, [selectedProfile]);
+
+  useEffect(() => {
+    const ids = CHAPTERS.map((c) => c.id);
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -558,7 +601,7 @@ export function CommercialMeetingPortal({
 
                   <div className="lg:col-span-5 space-y-6 cm-hero-stagger">
                     <p className="text-[14px] sm:text-[15px] max-w-[380px] leading-[1.55] text-white/88">
-                      {CLEAN_OPENING.proposito}
+                      Marca, presença digital e tecnologia em uma única assessoria.
                     </p>
 
                     <div className="grid grid-cols-3 gap-3">
@@ -587,11 +630,14 @@ export function CommercialMeetingPortal({
               </div>
             </section>
 
-            {/* 02 · A ASSESSORIA (ONE SERENE SEGMENT LENS, ZERO CLUTTER) */}
+            {/* 02 · CENÁRIO ATUAL VS ASSESSORIA CLEAN */}
+            <BeforeAfterSection />
+
+            {/* 03 · A ASSESSORIA (ONE SERENE SEGMENT LENS, ZERO CLUTTER) */}
             <BrandMediaSection
               id="assessoria"
-              title="A assessoria na prática"
-              subtitle="Escolha o perfil para visualizar como marca, presença digital e tecnologia se conectam."
+              title="Assessoria"
+              subtitle="Escolha o perfil."
             >
               <div className="cm-reveal space-y-5">
                 {/* Single Refined Segmented Control with Gliding Pill */}
@@ -724,14 +770,14 @@ export function CommercialMeetingPortal({
             {/* 03 · PORTFÓLIO DE ENTREGAS (BORDERLESS VISUAL GALLERY) */}
             <ChapterBanner
               title="Portfólio"
-              thesis="Cada frente da assessoria em uso real. Clique em qualquer cena para demonstrar ao vivo e voltar sem perder o ritmo."
+              thesis="Seis frentes em uso real."
               imageUrl="/brands/subba/03_SUBBA_Cartaz_de_campanha.webp"
             />
 
             <BrandMediaSection
               id="demonstracoes"
-              title="Seis frentes, um sistema"
-              subtitle="Abra qualquer entrega em tela cheia durante a apresentação."
+              title="Portfólio"
+              subtitle="Clique para explorar."
             >
               <div className="cm-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {DEMO_MODULES.map((mod) => (
@@ -760,16 +806,13 @@ export function CommercialMeetingPortal({
                       className="absolute inset-0 transition-opacity duration-500"
                       style={{
                         background:
-                          "linear-gradient(180deg, rgba(10,11,14,0.08) 0%, rgba(10,11,14,0.16) 45%, rgba(10,11,14,0.82) 100%)",
+                          "linear-gradient(180deg, rgba(10,11,14,0.06) 0%, rgba(10,11,14,0.14) 50%, rgba(10,11,14,0.78) 100%)",
                       }}
                     />
 
                     <figcaption className="absolute inset-x-0 bottom-0 p-5 text-white">
                       <div className="text-[16px] font-medium tracking-[-0.02em] leading-snug">
                         {mod.title}
-                      </div>
-                      <div className="text-[12px] text-white/65 mt-0.5 line-clamp-1">
-                        {mod.deliverable}
                       </div>
                     </figcaption>
                   </figure>
@@ -780,15 +823,15 @@ export function CommercialMeetingPortal({
             {/* 04 · DEMONSTRAÇÃO PRINCIPAL: APP DE TREINO */}
             <ChapterBanner
               title="Aplicativo"
-              thesis="Personalize com a marca e as cores do cliente ao vivo. Treino do dia, tutoriais e acompanhamento a distância."
+              thesis="Sua marca no bolso do aluno."
               imageUrl="/brands/subba/08_SUBBA_Assinatura_no_celular.webp"
               dark
             />
 
             <BrandMediaSection
               id="app-treino"
-              title="App de treino ao vivo"
-              subtitle="Demonstração interativa para mostrar na prática como o personal acompanha cada aluno a distância."
+              title="App ao vivo"
+              subtitle="Personalize nome e cor na hora."
               dark
             >
               <div className="cm-reveal">
@@ -799,11 +842,15 @@ export function CommercialMeetingPortal({
               </div>
             </BrandMediaSection>
 
-            {/* 05 · PROCESSO & ENCERRAMENTO */}
+            {/* 05 · SIMULADOR DE ESCALA & COMPARATIVO */}
+            <ScaleSimulatorSection />
+            <ComparisonSection />
+
+            {/* 06 · PROCESSO DE ENTREGA */}
             <BrandMediaSection
               id="metodo"
-              title="Processo de entrega"
-              subtitle="Quatro etapas claras, responsáveis definidos e acompanhamento contínuo."
+              title="Processo"
+              subtitle="Quatro etapas claras."
             >
               <div
                 className="cm-reveal rounded-2xl px-7 sm:px-10 divide-y"
@@ -841,6 +888,14 @@ export function CommercialMeetingPortal({
                 ))}
               </div>
             </BrandMediaSection>
+
+            {/* 07 · FORMATOS DA ASSESSORIA & FAQ */}
+            <AdvisoryTiersAndFaqSection
+              contactUrl={
+                presentation.commercial.contactCtaUrl || "https://wa.me/5521981940538"
+              }
+              accentHex={accentHex}
+            />
 
             {/* Full-Bleed Photographic Closing Card */}
             <div

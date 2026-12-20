@@ -4,6 +4,10 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DEMO_MODULES, type DemoModuleId } from "./meeting-data";
 import { WorkoutAppDemo } from "./WorkoutAppDemo";
+import {
+  pauseSmoothScroll,
+  resumeSmoothScroll,
+} from "@/components/layout/LenisProvider";
 
 interface DemoOverlayModalProps {
   demoId: DemoModuleId | null;
@@ -64,11 +68,19 @@ export function DemoOverlayModal({
 
   useEffect(() => {
     if (!renderedDemoId) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    pauseSmoothScroll();
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") requestClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      resumeSmoothScroll();
+    };
   }, [renderedDemoId, requestClose]);
 
   if (!renderedDemoId) return null;
@@ -78,6 +90,7 @@ export function DemoOverlayModal({
 
   return (
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
       role="dialog"
       aria-modal="true"
@@ -135,7 +148,8 @@ export function DemoOverlayModal({
 
         {/* Scrollable Demo Content */}
         <div
-          className="p-6 sm:p-8 overflow-y-auto space-y-5 cm-panel-swap"
+          data-lenis-prevent
+          className="p-6 sm:p-8 overflow-y-auto overscroll-contain space-y-5 cm-panel-swap"
           style={{ animationDelay: isClosing ? "0ms" : "60ms" }}
         >
           {renderedDemoId === "app-treino" && (
@@ -147,63 +161,130 @@ export function DemoOverlayModal({
 
           {renderedDemoId === "identidade" && (
             <div className="space-y-4">
+              {/* Top Brand System Overview */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+                <div
+                  className="lg:col-span-6 rounded-2xl p-7 sm:p-8 flex flex-col justify-between gap-7 text-white"
+                  style={{ backgroundColor: "#0D0E12" }}
+                >
+                  <div className="space-y-3">
+                    <h4
+                      className="font-medium tracking-[-0.035em] leading-[1.08] text-white"
+                      style={{ fontSize: "clamp(1.45rem, 2.4vw, 1.95rem)" }}
+                    >
+                      Da essência ao sistema completo de marca.
+                    </h4>
+                    <p className="text-[13.5px] leading-[1.55] text-white/65">
+                      Logo, universo visual, regras de uso e aplicações reais sob uma mesma direção.
+                    </p>
+                  </div>
+
+                  <div className="space-y-5 pt-5 border-t border-white/10">
+                    <div className="flex items-center justify-between gap-4">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/brands/subba/logo-horizontal.svg"
+                        alt="SUBBA Marketing"
+                        className="h-7 w-auto object-contain"
+                      />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/brands/subba/simbolo.svg"
+                        alt="Símbolo SUBBA"
+                        className="h-7 w-auto object-contain"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {["#2A120B", "#7C2D18", "#DB4F27", "#F49A6C"].map((hex) => (
+                        <span
+                          key={hex}
+                          className="h-2.5 rounded-full"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className="lg:col-span-6 rounded-2xl px-6 sm:px-7 flex flex-col justify-center divide-y"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    boxShadow: "var(--shadow-subtle)",
+                    borderColor: "var(--rule)",
+                  }}
+                >
+                  {[
+                    { title: "Estratégia e posicionamento", detail: "Território, propósito e diferencial" },
+                    { title: "Criação da logo", detail: "Símbolo, assinatura, grade e versões" },
+                    { title: "Sistema cromático", detail: "Paleta com hierarquia e contraste" },
+                    { title: "Tipografia e voz", detail: "Escala editorial e tom verbal" },
+                    { title: "Grafismos e aplicações", detail: "Digital, papelaria, peças e sinalização" },
+                    { title: "Brand Portal vivo", detail: "Manual interativo e kit vetorial" },
+                  ].map((row) => (
+                    <div
+                      key={row.title}
+                      className="py-3.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4"
+                      style={{ borderColor: "var(--rule)" }}
+                    >
+                      <span
+                        className="text-[13.5px] font-medium tracking-[-0.015em]"
+                        style={{ color: "var(--ink)" }}
+                      >
+                        {row.title}
+                      </span>
+                      <span
+                        className="text-[12.5px] sm:text-right"
+                        style={{ color: "var(--muted)" }}
+                      >
+                        {row.detail}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Real Applications Gallery */}
               <figure className="group relative rounded-2xl overflow-hidden aspect-[21/9] bg-black/10">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/brands/subba/01_SUBBA_Tablet.webp"
-                  alt="Assinatura digital"
+                  alt="Assinatura digital SUBBA Marketing"
                   className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.03]"
                 />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, rgba(10,11,14,0) 40%, rgba(10,11,14,0.72) 100%)",
-                  }}
-                />
-                <figcaption className="absolute bottom-5 left-6 text-white text-[15px] font-medium tracking-[-0.015em]">
-                  Assinatura digital
-                </figcaption>
               </figure>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 {[
-                  { src: "/brands/subba/03_SUBBA_Cartaz_de_campanha.webp", label: "Campanha e grafismo" },
-                  { src: "/brands/subba/12_SUBBA_Sinalizacao_de_recepcao.webp", label: "Sinalização física" },
+                  { src: "/brands/subba/03_SUBBA_Cartaz_de_campanha.webp", alt: "Campanha e grafismo" },
+                  { src: "/brands/subba/04_SUBBA_Selo_em_vidro.webp", alt: "Selo em vidro" },
+                  { src: "/brands/subba/12_SUBBA_Sinalizacao_de_recepcao.webp", alt: "Sinalização física" },
                 ].map((img) => (
-                  <figure key={img.src} className="group relative rounded-2xl overflow-hidden aspect-[16/10] bg-black/10">
+                  <figure
+                    key={img.src}
+                    className="group relative rounded-2xl overflow-hidden aspect-[4/3] bg-black/10"
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={img.src}
-                      alt={img.label}
+                      alt={img.alt}
                       className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.04]"
                     />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(10,11,14,0) 45%, rgba(10,11,14,0.72) 100%)",
-                      }}
-                    />
-                    <figcaption className="absolute bottom-4 left-5 text-white text-[14px] font-medium tracking-[-0.015em]">
-                      {img.label}
-                    </figcaption>
                   </figure>
                 ))}
               </div>
 
+              {/* Quiet Footer Bar */}
               <div
-                className="rounded-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="rounded-2xl px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 style={{
                   backgroundColor: "var(--surface)",
                   boxShadow: "var(--shadow-subtle)",
                 }}
               >
-                <p className="text-[13.5px] leading-[1.5]" style={{ color: "var(--muted)" }}>
-                  SUBBA Marketing: sistema completo de identidade, tipografia, paleta e aplicações reais.
-                </p>
+                <span className="text-[13.5px]" style={{ color: "var(--muted)" }}>
+                  Caso completo SUBBA Marketing
+                </span>
                 <Link
                   href="/p/subba-marketing"
                   target="_blank"
@@ -213,7 +294,7 @@ export function DemoOverlayModal({
                     color: "var(--surface)",
                   }}
                 >
-                  Abrir Brand Portal
+                  Explorar Brand Portal
                 </Link>
               </div>
             </div>

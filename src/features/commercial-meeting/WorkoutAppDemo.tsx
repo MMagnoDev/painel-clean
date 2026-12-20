@@ -392,20 +392,17 @@ export function WorkoutAppDemo({
 
         {/* Commercial Value Card for the Personal Trainer */}
         <div
-          className="rounded-2xl p-6 space-y-3"
+          className="rounded-2xl p-6 space-y-2"
           style={{
             backgroundColor: "var(--surface)",
             boxShadow: "var(--shadow-subtle)",
           }}
         >
-          <div className="text-[11px] font-medium uppercase tracking-[0.1em]" style={{ color: "var(--muted)" }}>
-            Por que isso escala a operação
-          </div>
           <h4 className="text-[16px] font-medium tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
-            Acompanhamento a distância com a sua própria marca
+            Acompanhamento a distância
           </h4>
           <p className="text-[13px] leading-[1.55]" style={{ color: "var(--muted)" }}>
-            Com o app personalizado, o personal acompanha treinos concluídos, cargas e exatamente onde o aluno trava ou passa mais tempo, permitindo atender mais alunos com qualidade sem precisar estar presencialmente em cada sessão.
+            Mais alunos atendidos com sua marca, sem depender de presença física.
           </p>
         </div>
       </div>

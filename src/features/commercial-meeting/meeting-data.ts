@@ -136,10 +136,10 @@ export const CLEAN_OPENING = {
     },
   ],
   etapasProcesso: [
-    { step: "01", title: "Diagnóstico & Direção", timeline: "Semana 1", detail: "Levantamento do momento atual, posicionamento e prioridades." },
-    { step: "02", title: "Identidade & Sistema", timeline: "Semanas 2–3", detail: "Criação visual, aplicações e aprovação no portal de marca." },
-    { step: "03", title: "Site, Conteúdo & Fluxo", timeline: "Semanas 4–5", detail: "Estrutura comercial no ar, ensaio visual e organização de contatos." },
-    { step: "04", title: "Tecnologia & Acompanhamento", timeline: "Contínuo", detail: "Ativação de app/CRM e evolução mensal da assessoria." },
+    { step: "01", title: "Diagnóstico", timeline: "Semana 1", detail: "Momento atual, posicionamento e prioridades." },
+    { step: "02", title: "Identidade", timeline: "Semanas 2–3", detail: "Identidade visual e Brand Portal." },
+    { step: "03", title: "Site e conteúdo", timeline: "Semanas 4–5", detail: "Site comercial, ensaio IA e CRM." },
+    { step: "04", title: "Tecnologia", timeline: "Contínuo", detail: "Aplicativo no ar e evolução contínua." },
   ],
   roteiroVendedor: [
     "Apresente brevemente a Clean Design, o time e por que a assessoria vai além de uma entrega isolada.",

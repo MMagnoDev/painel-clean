@@ -4,6 +4,10 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { BrandIdentity, BrandMockupItem } from "@/domain/brand";
 import { sanitizeSafeImageUrl } from "@/lib/security";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
+import {
+  pauseSmoothScroll,
+  resumeSmoothScroll,
+} from "@/components/layout/LenisProvider";
 
 export function BrandMockupsSection({ brand }: { brand: BrandIdentity }) {
   const mockups = (brand.mockups ?? []).filter((item) =>
@@ -56,11 +60,19 @@ export function BrandMockupsSection({ brand }: { brand: BrandIdentity }) {
 
   useEffect(() => {
     if (!renderedMockup) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    pauseSmoothScroll();
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") requestClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      resumeSmoothScroll();
+    };
   }, [renderedMockup, requestClose]);
 
   if (mockups.length === 0) return null;
@@ -172,6 +184,7 @@ export function BrandMockupsSection({ brand }: { brand: BrandIdentity }) {
         if (!safeUrl) return null;
         return (
           <div
+            data-lenis-prevent
             className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
             role="dialog"
             aria-modal="true"
