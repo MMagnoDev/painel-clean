@@ -1,4 +1,4 @@
-/* Clenimo by Claw Design — Craft Design Tokens */
+/* BrandMedia — Craft Design Tokens */
 
 :root {
   /* === SHELL & SUPERFÍCIES (Light — referência Orbelo/Axion) === */
@@ -29,9 +29,9 @@
   --grad: linear-gradient(135deg, #1b5ec7 0%, #3a86e8 48%, #d7b26d 100%);
 
   /* === TIPOGRAFIA (Medium 500 arquitetural, fiel à referência) === */
-  --font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Hedvig Letters Serif", ui-serif, Georgia, serif;
-  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-hedvig-serif), "Hedvig Letters Serif", ui-serif, Georgia, serif;
+  --font-body: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
   --text-xs: 0.75rem;      /* 12px */
   --text-sm: 0.875rem;     /* 14px */
@@ -40,7 +40,13 @@
   --text-xl: 1.375rem;     /* 22px */
   --text-2xl: 1.75rem;     /* 28px */
   --text-3xl: 2.25rem;     /* 36px */
-  --text-hero: clamp(3.5rem, 6.8vw, 6.25rem);
+  --text-page-title: clamp(1.75rem, 2.6vw, 2.25rem);
+  --text-card-title: 1.125rem;
+  --text-label: 0.75rem;
+  --text-btn: 0.8125rem;
+  --text-section: clamp(2.25rem, 3.6vw, 3.25rem);
+  --text-section-sub: clamp(0.875rem, 1.05vw, 0.96875rem);
+  --text-hero: clamp(4.25rem, 7.6vw, 7.25rem);
 
   --leading-tight: 0.96;
   --leading-snug: 1.25;
@@ -52,6 +58,7 @@
   /* === ESPAÇAMENTO & RAIOS === */
   --sidebar-width: 252px;
   --container-max: 1080px;
+  --space-card: 1.75rem;
   --space-section: clamp(4.5rem, 7.5vw, 6.5rem);
   --rule-hair: 1px;
   --radius-sm: 6px;

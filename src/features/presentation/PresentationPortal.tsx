@@ -1,0 +1,267 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { getPortalChapters, NICHES } from "@/lib/brandmedia-data";
+import { buildBrandGradient, GradientStyle } from "@/lib/gradient";
+import {
+  DEFAULT_SECTION_VISIBILITY,
+  type Presentation,
+} from "@/domain/presentation";
+import { createDefaultCommercialProposal } from "@/repositories/seed-presentations";
+import { BrandMediaNav } from "@/components/layout/BrandMediaNav";
+import { LenisProvider, scrollToSection } from "@/components/layout/LenisProvider";
+import { CoverSection } from "@/components/sections/CoverSection";
+import { ConstructionSection } from "@/components/sections/ConstructionSection";
+import { MotionStageSection } from "@/components/sections/MotionStageSection";
+import { VersionsSection } from "@/components/sections/VersionsSection";
+import { PlaygroundPanel } from "@/components/sections/PlaygroundPanel";
+import { ClearspaceAndMinSection } from "@/components/sections/ClearspaceAndMinSection";
+import { ColorsGradientSection } from "@/components/sections/ColorsGradientSection";
+import { TypeSection } from "@/components/sections/TypeSection";
+import { SitePreviewSection } from "@/components/sections/SitePreviewSection";
+import { VoiceBlockSection } from "@/components/sections/VoiceBlockSection";
+import { InUseSection } from "@/components/sections/InUseSection";
+import { MisuseSection } from "@/components/sections/MisuseSection";
+import { KitAndFooterSection } from "@/components/sections/KitAndFooterSection";
+import { DiagnosisSection } from "@/components/sections/commercial/DiagnosisSection";
+import { MentorshipSection } from "@/components/sections/commercial/MentorshipSection";
+import { BrandPlansSection } from "@/components/sections/commercial/BrandPlansSection";
+
+const MemoCoverSection = React.memo(CoverSection);
+const MemoConstructionSection = React.memo(ConstructionSection);
+const MemoMotionStageSection = React.memo(MotionStageSection);
+const MemoVersionsSection = React.memo(VersionsSection);
+const MemoPlaygroundPanel = React.memo(PlaygroundPanel);
+const MemoClearspaceAndMinSection = React.memo(ClearspaceAndMinSection);
+const MemoColorsGradientSection = React.memo(ColorsGradientSection);
+const MemoTypeSection = React.memo(TypeSection);
+const MemoSitePreviewSection = React.memo(SitePreviewSection);
+const MemoVoiceBlockSection = React.memo(VoiceBlockSection);
+const MemoInUseSection = React.memo(InUseSection);
+const MemoMisuseSection = React.memo(MisuseSection);
+const MemoDiagnosisSection = React.memo(DiagnosisSection);
+const MemoMentorshipSection = React.memo(MentorshipSection);
+const MemoBrandPlansSection = React.memo(BrandPlansSection);
+const MemoKitAndFooterSection = React.memo(KitAndFooterSection);
+
+interface PresentationPortalProps {
+  presentation?: Presentation;
+}
+
+export function PresentationPortal({ presentation }: PresentationPortalProps) {
+  const [nicheId, setNicheId] = useState(presentation?.nicheId ?? NICHES[0].id);
+  const [brandId, setBrandId] = useState(
+    presentation?.brand.id ?? NICHES[0].brands[0].id
+  );
+  const [gradStyle, setGradStyle] = useState<GradientStyle>("suave");
+  const [gradAngle, setGradAngle] = useState(135);
+  const [themeMode, setThemeMode] = useState<"light" | "dark">("light");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const activeNiche = useMemo(
+    () => NICHES.find((n) => n.id === nicheId) ?? NICHES[0],
+    [nicheId]
+  );
+
+  const activeBrand = useMemo(() => {
+    if (presentation) return presentation.brand;
+    return activeNiche.brands.find((b) => b.id === brandId) ?? activeNiche.brands[0];
+  }, [presentation, activeNiche, brandId]);
+
+  const activeNicheLabel = presentation?.nicheLabel ?? activeNiche.label;
+
+  const visibility = useMemo(
+    () => presentation?.visibility ?? DEFAULT_SECTION_VISIBILITY,
+    [presentation]
+  );
+
+  const commercial = useMemo(
+    () => presentation?.commercial ?? createDefaultCommercialProposal(activeBrand),
+    [presentation, activeBrand]
+  );
+
+  const chaptersCount = useMemo(
+    () => getPortalChapters(activeBrand, visibility).length,
+    [activeBrand, visibility]
+  );
+
+  const primaryHex = activeBrand.colors[0]?.hex ?? "#2B7DE9";
+  const accentHex = activeBrand.colors[1]?.hex ?? "#E5B869";
+
+  const gradCss = useMemo(
+    () => buildBrandGradient(primaryHex, accentHex, gradStyle, gradAngle),
+    [primaryHex, accentHex, gradStyle, gradAngle]
+  );
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", themeMode);
+  }, [themeMode]);
+
+  const animateStageTransition = useCallback(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    gsap.fromTo(
+      el,
+      { opacity: 0.9, y: 8 },
+      { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }
+    );
+  }, []);
+
+  const handleSelectNiche = useCallback(
+    (nextNicheId: string) => {
+      if (presentation) return;
+      setNicheId(nextNicheId);
+      const nextNiche = NICHES.find((n) => n.id === nextNicheId);
+      if (nextNiche) {
+        setBrandId(nextNiche.brands[0].id);
+      }
+      animateStageTransition();
+    },
+    [presentation, animateStageTransition]
+  );
+
+  const handleSelectBrand = useCallback(
+    (nextBrandId: string) => {
+      if (presentation) return;
+      setBrandId(nextBrandId);
+      animateStageTransition();
+    },
+    [presentation, animateStageTransition]
+  );
+
+  const handleToggleSidebar = useCallback(() => {
+    setSidebarCollapsed((c) => !c);
+  }, []);
+
+  const handleNavigateSection = useCallback((sectionId: string) => {
+    scrollToSection(sectionId);
+  }, []);
+
+  const stageStyle = useMemo(
+    () =>
+      ({
+        "--brand": primaryHex,
+        "--brand-accent": accentHex,
+        "--brand-soft": activeBrand.soft,
+        "--brand-ink": activeBrand.ink,
+        "--grad": gradCss,
+      }) as React.CSSProperties,
+    [primaryHex, accentHex, activeBrand.soft, activeBrand.ink, gradCss]
+  );
+
+  return (
+    <LenisProvider>
+      <div className="min-h-screen" style={stageStyle}>
+        <BrandMediaNav
+          nicheId={activeNiche.id}
+          brandId={activeBrand.id}
+          onSelectNiche={handleSelectNiche}
+          onSelectBrand={handleSelectBrand}
+          activeBrand={activeBrand}
+          visibility={visibility}
+          clientCompanyName={presentation?.client.companyName}
+          presentationId={presentation?.id}
+          allowBrandSwitch={!presentation}
+          themeMode={themeMode}
+          onToggleTheme={setThemeMode}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={handleToggleSidebar}
+          onNavigateSection={handleNavigateSection}
+        />
+
+        <main
+          className={`pt-14 lg:pt-3 p-2 sm:p-3 stage-main ${
+            sidebarCollapsed ? "is-expanded" : ""
+          }`}
+        >
+          <div
+            ref={stageRef}
+            className="overflow-clip"
+            style={{
+              borderRadius: "var(--radius-stage)",
+              backgroundColor: "var(--surface)",
+              boxShadow: "var(--shadow-stage)",
+            }}
+          >
+            <MemoCoverSection
+              brand={activeBrand}
+              nicheLabel={activeNicheLabel}
+              client={presentation?.client}
+              chaptersCount={chaptersCount}
+            />
+
+            {visibility.construction && <MemoConstructionSection brand={activeBrand} />}
+            {visibility.motion && <MemoMotionStageSection brand={activeBrand} />}
+            {visibility.versions && <MemoVersionsSection brand={activeBrand} />}
+            {visibility.playground && <MemoPlaygroundPanel brand={activeBrand} />}
+            {visibility.clearspace && <MemoClearspaceAndMinSection brand={activeBrand} />}
+
+            {visibility.colors && (
+              <MemoColorsGradientSection
+                brand={activeBrand}
+                gradStyle={gradStyle}
+                gradAngle={gradAngle}
+                gradCss={gradCss}
+                onChangeGradStyle={setGradStyle}
+                onChangeGradAngle={setGradAngle}
+              />
+            )}
+
+            {visibility.typography && <MemoTypeSection brand={activeBrand} />}
+            {visibility.sitePreview && <MemoSitePreviewSection brand={activeBrand} />}
+            {visibility.voice && <MemoVoiceBlockSection brand={activeBrand} />}
+
+            {visibility.inUse && (
+              <MemoInUseSection
+                brand={activeBrand}
+                sectionNumber={activeBrand.site ? "10" : "09"}
+              />
+            )}
+
+            {visibility.misuse && (
+              <MemoMisuseSection
+                brand={activeBrand}
+                sectionNumber={activeBrand.site ? "11" : "10"}
+              />
+            )}
+
+            {visibility.diagnosis && (
+              <MemoDiagnosisSection
+                brand={activeBrand}
+                diagnosis={commercial.diagnosis}
+              />
+            )}
+
+            {visibility.mentorship && (
+              <MemoMentorshipSection
+                title={commercial.mentorshipTitle}
+                subtitle={commercial.mentorshipSubtitle}
+                phases={commercial.mentorshipPhases}
+              />
+            )}
+
+            {visibility.plans && (
+              <MemoBrandPlansSection
+                brand={activeBrand}
+                clientName={presentation?.client.companyName}
+                proposal={commercial}
+              />
+            )}
+
+            {visibility.brandKit && (
+              <MemoKitAndFooterSection
+                brand={activeBrand}
+                sectionNumber={activeBrand.site ? "12" : "11"}
+                gradCss={gradCss}
+              />
+            )}
+          </div>
+        </main>
+      </div>
+    </LenisProvider>
+  );
+}

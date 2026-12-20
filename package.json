@@ -1,19 +1,19 @@
 {
-  "name": "kanto-brand-guidelines",
+  "name": "brandmedia",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "lint": "eslint ."
   },
   "dependencies": {
-    "framer-motion": "^15.0.3",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
     "gsap": "^3.12.7",
     "jszip": "^3.10.1",
     "lenis": "^1.1.20",
-    "motion-dom": "^15.0.3",
     "next": "^15.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

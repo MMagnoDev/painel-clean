@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
+import { DM_Sans, Hedvig_Letters_Serif } from "next/font/google";
 import "./globals.css";
 
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const hedvigSerif = Hedvig_Letters_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-hedvig-serif",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Brand Guidelines — Portal de Identidade Visual",
+  title: "BrandMedia — Apresentações de Identidade Visual & Marca",
   description:
-    "Portal interativo de brand guidelines com navegação por capítulos, busca, modo claro/escuro, construção em SVG, motion e playground.",
+    "Portal interativo para apresentações comerciais de identidade visual, mentoria e plano de marca.",
 };
 
 export default function RootLayout({
@@ -13,15 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Hedvig+Letters+Serif:opsz@12..24&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="pt-BR" className={`${dmSans.variable} ${hedvigSerif.variable}`}>
       <body>{children}</body>
     </html>
   );
