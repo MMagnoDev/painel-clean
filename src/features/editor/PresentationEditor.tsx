@@ -7,6 +7,7 @@ import type {
   Presentation,
   PresentationSectionVisibility,
   PresentationStatus,
+  PresentationType,
 } from "@/domain/presentation";
 import { presentationRepository } from "@/repositories";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
@@ -17,8 +18,9 @@ import {
   getBrandFontStylesheetUrl,
 } from "@/lib/brand-fonts";
 import { BrandLockup, BrandSymbol } from "@/components/brand/BrandMark";
+import { MockupsEditorTab } from "./MockupsEditorTab";
 
-type EditorTab = "cliente" | "marca" | "estrategia" | "planos";
+type EditorTab = "cliente" | "marca" | "imagens" | "estrategia" | "planos";
 
 const SYMBOL_OPTIONS: { key: SymbolKey; label: string }[] = [
   { key: "kanto", label: "Kanto (Geométrico)" },
@@ -272,6 +274,7 @@ export function PresentationEditor({
   const tabs: { id: EditorTab; label: string }[] = [
     { id: "cliente", label: "Cliente e capa" },
     { id: "marca", label: "Marca, logo e cores" },
+    { id: "imagens", label: "Imagens e mockups" },
     { id: "estrategia", label: "Diagnóstico e mentoria" },
     { id: "planos", label: "Planos e visibilidade" },
   ];
@@ -388,6 +391,7 @@ export function PresentationEditor({
           })}
         </nav>
 
+        <div key={activeTab} className="cm-panel-swap">
         {/* Tab 1: Cliente e Capa */}
         {activeTab === "cliente" && (
           <section className="rounded-2xl border p-7 sm:p-9 space-y-7" style={cardStyle}>
@@ -524,6 +528,25 @@ export function PresentationEditor({
 
               <label className="block space-y-2">
                 <span className="text-[12px] font-medium" style={{ color: "var(--ink-2)" }}>
+                  Tipo de apresentação
+                </span>
+                <select
+                  value={draft.presentationType ?? "branding"}
+                  onChange={(e) =>
+                    setDraft((p) => ({
+                      ...p,
+                      presentationType: e.target.value as PresentationType,
+                    }))
+                  }
+                  className="bm-input"
+                >
+                  <option value="branding">Identidade Visual & Branding</option>
+                  <option value="commercial">Reunião Comercial · Assessoria</option>
+                </select>
+              </label>
+
+              <label className="block space-y-2">
+                <span className="text-[12px] font-medium" style={{ color: "var(--ink-2)" }}>
                   Status comercial
                 </span>
                 <select
@@ -550,6 +573,20 @@ export function PresentationEditor({
         )}
 
         {/* Tab 2: Marca, Logo e Cores */}
+        {activeTab === "imagens" && (
+          <MockupsEditorTab
+            presentationId={draft.id}
+            mockups={draft.brand.mockups ?? []}
+            onChange={(nextMockups) =>
+              setDraft((prev) => ({
+                ...prev,
+                brand: { ...prev.brand, mockups: nextMockups },
+              }))
+            }
+            cardStyle={cardStyle}
+          />
+        )}
+
         {activeTab === "marca" && (
           <div className="space-y-6">
             <section className="rounded-2xl border p-7 sm:p-9 space-y-7" style={cardStyle}>
@@ -1274,6 +1311,7 @@ export function PresentationEditor({
             </section>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

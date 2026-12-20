@@ -28,6 +28,7 @@ export interface BrandMockupItem {
   title: string;
   description: string;
   imageUrl: string;
+  storagePath?: string;
   featured?: boolean;
 }
 

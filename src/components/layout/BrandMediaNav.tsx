@@ -22,6 +22,8 @@ interface BrandMediaNavProps {
   clientCompanyName?: string;
   presentationId?: string;
   allowBrandSwitch?: boolean;
+  onOpenLiveEditor?: () => void;
+  liveEditorOpen?: boolean;
   themeMode: "light" | "dark";
   onToggleTheme: (mode: "light" | "dark") => void;
   sidebarCollapsed: boolean;
@@ -39,6 +41,8 @@ export function BrandMediaNav({
   clientCompanyName,
   presentationId,
   allowBrandSwitch = true,
+  onOpenLiveEditor,
+  liveEditorOpen = false,
   themeMode,
   onToggleTheme,
   sidebarCollapsed,
@@ -435,14 +439,23 @@ export function BrandMediaNav({
             >
               Painel
             </Link>
-            {presentationId && (
-              <Link
-                href={`/editor/${presentationId}`}
-                className="btn-bm-dark flex-1 h-8 px-3"
-              >
-                Editar
-              </Link>
-            )}
+            {presentationId &&
+              (onOpenLiveEditor ? (
+                <button
+                  type="button"
+                  onClick={onOpenLiveEditor}
+                  className="btn-bm-dark flex-1 h-8 px-3 cursor-pointer"
+                >
+                  {liveEditorOpen ? "Fechar edição" : "Editar"}
+                </button>
+              ) : (
+                <Link
+                  href={`/editor/${presentationId}`}
+                  className="btn-bm-dark flex-1 h-8 px-3"
+                >
+                  Editar
+                </Link>
+              ))}
           </div>
         )}
 

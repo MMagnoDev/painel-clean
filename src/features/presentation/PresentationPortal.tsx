@@ -10,6 +10,8 @@ import {
   type Presentation,
 } from "@/domain/presentation";
 import { createDefaultCommercialProposal } from "@/repositories/seed-presentations";
+import { presentationRepository } from "@/repositories";
+import { LiveEditorDrawer } from "./LiveEditorDrawer";
 import { BrandMediaNav } from "@/components/layout/BrandMediaNav";
 import { LenisProvider, scrollToSection } from "@/components/layout/LenisProvider";
 import { CoverSection } from "@/components/sections/CoverSection";
@@ -54,6 +56,14 @@ interface PresentationPortalProps {
 }
 
 export function PresentationPortal({ presentation }: PresentationPortalProps) {
+  const [livePresentation, setLivePresentation] = useState<Presentation | undefined>(
+    presentation
+  );
+  const [liveEditorOpen, setLiveEditorOpen] = useState(false);
+  const [savingLive, setSavingLive] = useState(false);
+  const [savedLiveFeedback, setSavedLiveFeedback] = useState(false);
+  const [saveLiveError, setSaveLiveError] = useState<string | null>(null);
+
   const [nicheId, setNicheId] = useState(presentation?.nicheId ?? NICHES[0].id);
   const [brandId, setBrandId] = useState(
     presentation?.brand.id ?? NICHES[0].brands[0].id
@@ -64,15 +74,19 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    setLivePresentation(presentation);
+  }, [presentation?.id, presentation]);
+
   const activeNiche = useMemo(
     () => NICHES.find((n) => n.id === nicheId) ?? NICHES[0],
     [nicheId]
   );
 
   const activeBrand = useMemo(() => {
-    if (presentation) return presentation.brand;
+    if (livePresentation) return livePresentation.brand;
     return activeNiche.brands.find((b) => b.id === brandId) ?? activeNiche.brands[0];
-  }, [presentation, activeNiche, brandId]);
+  }, [livePresentation, activeNiche, brandId]);
 
   const brandFont = useMemo(
     () => getBrandFont(activeBrand.fontFamily),
@@ -91,17 +105,36 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
     document.head.appendChild(link);
   }, [activeBrand.fontFamily, brandFont.id]);
 
-  const activeNicheLabel = presentation?.nicheLabel ?? activeNiche.label;
+  const activeNicheLabel = livePresentation?.nicheLabel ?? activeNiche.label;
 
   const visibility = useMemo(
-    () => presentation?.visibility ?? DEFAULT_SECTION_VISIBILITY,
-    [presentation]
+    () => livePresentation?.visibility ?? DEFAULT_SECTION_VISIBILITY,
+    [livePresentation]
   );
 
   const commercial = useMemo(
-    () => presentation?.commercial ?? createDefaultCommercialProposal(activeBrand),
-    [presentation, activeBrand]
+    () => livePresentation?.commercial ?? createDefaultCommercialProposal(activeBrand),
+    [livePresentation, activeBrand]
   );
+
+  const handleSaveLive = useCallback(async (next: Presentation) => {
+    setSavingLive(true);
+    setSaveLiveError(null);
+    try {
+      const saved = await presentationRepository.save(next);
+      setLivePresentation(saved);
+      setSavedLiveFeedback(true);
+      setTimeout(() => setSavedLiveFeedback(false), 1800);
+    } catch (err) {
+      setSaveLiveError(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível salvar as alterações."
+      );
+    } finally {
+      setSavingLive(false);
+    }
+  }, []);
 
   const chaptersCount = useMemo(
     () => getPortalChapters(activeBrand, visibility).length,
@@ -185,9 +218,13 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
           onSelectBrand={handleSelectBrand}
           activeBrand={activeBrand}
           visibility={visibility}
-          clientCompanyName={presentation?.client.companyName}
-          presentationId={presentation?.id}
-          allowBrandSwitch={!presentation}
+          clientCompanyName={livePresentation?.client.companyName}
+          presentationId={livePresentation?.id}
+          allowBrandSwitch={!livePresentation}
+          liveEditorOpen={liveEditorOpen}
+          onOpenLiveEditor={
+            livePresentation ? () => setLiveEditorOpen((v) => !v) : undefined
+          }
           themeMode={themeMode}
           onToggleTheme={setThemeMode}
           sidebarCollapsed={sidebarCollapsed}
@@ -212,7 +249,7 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
             <MemoCoverSection
               brand={activeBrand}
               nicheLabel={activeNicheLabel}
-              client={presentation?.client}
+              client={livePresentation?.client}
               chaptersCount={chaptersCount}
             />
 
@@ -313,7 +350,7 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
             {visibility.plans && (
               <MemoBrandPlansSection
                 brand={activeBrand}
-                clientName={presentation?.client.companyName}
+                clientName={livePresentation?.client.companyName}
                 proposal={commercial}
               />
             )}
@@ -341,6 +378,19 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
             )}
           </div>
         </main>
+
+        {livePresentation && (
+          <LiveEditorDrawer
+            open={liveEditorOpen}
+            presentation={livePresentation}
+            onChange={setLivePresentation}
+            onSave={handleSaveLive}
+            saving={savingLive}
+            savedFeedback={savedLiveFeedback}
+            saveError={saveLiveError}
+            onClose={() => setLiveEditorOpen(false)}
+          />
+        )}
       </div>
     </LenisProvider>
   );
