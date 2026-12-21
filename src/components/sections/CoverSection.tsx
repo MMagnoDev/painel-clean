@@ -150,10 +150,8 @@ export function CoverSection({
         }}
       />
 
-      {/* Optimized Interactive Halftone Canvas (only on gradient covers without photography) */}
-      {!heroPhotoUrl && (
-        <InteractiveHalftoneCanvas accentHex={brand.colors[1]?.hex ?? "#F8B952"} />
-      )}
+      {/* Optimized Interactive Halftone Canvas (pauses when idle or scrolled out of view) */}
+      <InteractiveHalftoneCanvas accentHex={brand.colors[1]?.hex ?? "#F8B952"} />
 
       {/* Inner Content Container with pure CSS scroll parallax */}
       <div className="relative z-10 flex-1 flex flex-col justify-between hero-parallax">
