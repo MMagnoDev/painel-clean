@@ -13,10 +13,19 @@ export function BrandMockupsSection({ brand }: { brand: BrandIdentity }) {
   const mockups = (brand.mockups ?? []).filter((item) =>
     Boolean(sanitizeSafeImageUrl(item.imageUrl))
   );
+  const [portraitMap, setPortraitMap] = useState<Record<string, boolean>>({});
   const [activeMockup, setActiveMockup] = useState<BrandMockupItem | null>(null);
   const [renderedMockup, setRenderedMockup] = useState<BrandMockupItem | null>(null);
   const [isClosing, setIsClosing] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
+
+  const recordOrientation = useCallback((id: string, img: HTMLImageElement | null) => {
+    if (!img || !img.complete || img.naturalWidth === 0 || img.naturalHeight === 0) return;
+    const isPortrait = img.naturalHeight > img.naturalWidth;
+    setPortraitMap((prev) =>
+      prev[id] === isPortrait ? prev : { ...prev, [id]: isPortrait }
+    );
+  }, []);
 
   useEffect(() => {
     if (closeTimerRef.current) {
@@ -77,15 +86,15 @@ export function BrandMockupsSection({ brand }: { brand: BrandIdentity }) {
 
   if (mockups.length === 0) return null;
 
-  // Split into editorial rhythm:
-  // 1) Top 2-column tall borderless pair (OOH / hero scenes)
-  // 2) Middle 4-column vertical portrait strip (pure photography atmosphere)
-  // 3) Remaining 2-column editorial scenes
-  const heroPair = mockups.slice(0, 2);
-  const portraitStrip = mockups.slice(2, 6);
-  const closingPairs = mockups.slice(6);
+  const landscapeItems = mockups.filter((item) => !portraitMap[item.id]);
+  const portraitItems = mockups.filter((item) => Boolean(portraitMap[item.id]));
+  const hasLeadingSpan = landscapeItems.length % 2 === 1;
+  const portraitGridCols =
+    portraitItems.length >= 4 && portraitItems.length % 4 === 0
+      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
 
-  const renderCard = (item: BrandMockupItem, aspectClass: string, minimalLabelOnly = false) => {
+  const renderCard = (item: BrandMockupItem, wrapperClass = "") => {
     const safeUrl = sanitizeSafeImageUrl(item.imageUrl);
     if (!safeUrl) return null;
 
@@ -101,42 +110,33 @@ export function BrandMockupsSection({ brand }: { brand: BrandIdentity }) {
             setActiveMockup(item);
           }
         }}
-        className={`group relative rounded-2xl overflow-hidden cursor-pointer bg-black/5 ${aspectClass}`}
+        className={`group cursor-pointer flex flex-col ${wrapperClass}`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={safeUrl}
-          alt={`${item.title} (${brand.name})`}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.035]"
-        />
+        <div className="rounded-2xl overflow-hidden bg-black/[0.04]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={(el) => recordOrientation(item.id, el)}
+            onLoad={(e) => recordOrientation(item.id, e.currentTarget)}
+            src={safeUrl}
+            alt={`${item.title} (${brand.name})`}
+            loading="lazy"
+            className="w-full h-auto block transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.02]"
+          />
+        </div>
 
-        {/* Subtle bottom legibility vignette */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-28 pointer-events-none transition-opacity duration-300"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(10,8,7,0.62) 100%)",
-          }}
-        />
-
-        {/* Minimal bottom-left label (Settle / Axion style, zero heavy chrome) */}
-        <figcaption className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-3">
-          {minimalLabelOnly ? (
-            <span className="text-[12px] font-medium tracking-[-0.01em] text-white/95">
-              {item.tag}
-            </span>
-          ) : (
-            <div>
-              <div className="text-[10.5px] font-medium uppercase tracking-[0.1em] text-white/70">
-                {item.tag}
-              </div>
-              <div className="text-[15px] sm:text-[16px] font-medium tracking-[-0.02em] text-white leading-snug mt-0.5">
-                {item.title}
-              </div>
-            </div>
-          )}
+        <figcaption className="pt-2.5 px-0.5 flex items-baseline justify-between gap-3">
+          <span
+            className="text-[13.5px] font-medium tracking-[-0.015em] leading-snug"
+            style={{ color: "var(--ink)" }}
+          >
+            {item.title}
+          </span>
+          <span
+            className="text-[11px] uppercase tracking-[0.08em] shrink-0"
+            style={{ color: "var(--muted)" }}
+          >
+            {item.tag}
+          </span>
         </figcaption>
       </figure>
     );
@@ -147,32 +147,20 @@ export function BrandMockupsSection({ brand }: { brand: BrandIdentity }) {
       <BrandMediaSection
         id="mockups"
         title="Direção visual & aplicações"
-        subtitle={`Fotografia, peças digitais e presença ambiental de ${brand.name}. Clique em qualquer cena para ampliar.`}
+        subtitle={`Fotografia, peças digitais e presença ambiental de ${brand.name}.`}
       >
-        <div className="space-y-3.5">
-          {/* 1. 2-Column Tall Borderless Pair */}
-          {heroPair.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {heroPair.map((item) => renderCard(item, "aspect-[4/3] sm:aspect-[5/4]"))}
-            </div>
-          )}
-
-          {/* 2. 4-Column Vertical Portrait Strip (Pure visual atmosphere) */}
-          {portraitStrip.length > 0 && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-              {portraitStrip.map((item) => renderCard(item, "aspect-[3/4]", true))}
-            </div>
-          )}
-
-          {/* 3. Closing 2-Column Editorial Scenes */}
-          {closingPairs.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {closingPairs.map((item) =>
-                renderCard(
-                  item,
-                  item.featured ? "md:col-span-2 aspect-[16/9]" : "aspect-[16/10]"
-                )
+        <div className="space-y-6">
+          {landscapeItems.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+              {landscapeItems.map((item, idx) =>
+                renderCard(item, hasLeadingSpan && idx === 0 ? "md:col-span-2" : "")
               )}
+            </div>
+          )}
+
+          {portraitItems.length > 0 && (
+            <div className={`grid ${portraitGridCols} gap-5 items-start`}>
+              {portraitItems.map((item) => renderCard(item))}
             </div>
           )}
         </div>

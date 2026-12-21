@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { BrandIdentity, getPortalChapters } from "@/lib/brandmedia-data";
+import { BrandIdentity } from "@/lib/brandmedia-data";
 import { sanitizeSafeImageUrl } from "@/lib/security";
 import type { PresentationClient } from "@/domain/presentation";
 import { BrandLockup } from "@/components/brand/BrandMark";
@@ -13,7 +13,6 @@ export function CoverSection({
   brand,
   nicheLabel,
   client,
-  chaptersCount,
 }: {
   brand: BrandIdentity;
   nicheLabel: string;
@@ -151,8 +150,10 @@ export function CoverSection({
         }}
       />
 
-      {/* Optimized Interactive Halftone Canvas (pauses when idle or scrolled out of view) */}
-      <InteractiveHalftoneCanvas accentHex={brand.colors[1]?.hex ?? "#F8B952"} />
+      {/* Optimized Interactive Halftone Canvas (only on gradient covers without photography) */}
+      {!heroPhotoUrl && (
+        <InteractiveHalftoneCanvas accentHex={brand.colors[1]?.hex ?? "#F8B952"} />
+      )}
 
       {/* Inner Content Container with pure CSS scroll parallax */}
       <div className="relative z-10 flex-1 flex flex-col justify-between hero-parallax">
@@ -168,28 +169,23 @@ export function CoverSection({
           </button>
 
           <div
-            className="flex items-center gap-6 text-[12px] tracking-[-0.01em]"
-            style={{ color: "rgba(255,255,255,0.85)" }}
+            className="flex items-center gap-3 text-[12px] tracking-[-0.01em]"
+            style={{ color: "rgba(255,255,255,0.82)" }}
           >
             {client ? (
-              <>
-                <span className="hidden sm:inline opacity-90">
-                  Preparado para <strong className="font-semibold text-white">{client.companyName}</strong>
-                </span>
-                <span className="hidden md:inline opacity-75">{client.presenterName}</span>
-                <span>{client.dateLabel}</span>
-              </>
+              <span>
+                Preparado para{" "}
+                <strong className="font-semibold text-white">{client.companyName}</strong>
+                {" · "}
+                {client.dateLabel}
+              </span>
             ) : (
-              <>
-                <span className="hidden sm:inline opacity-75">{nicheLabel} · Exemplo</span>
-                <span className="tabular-nums">Versão 1.0</span>
-                <span>Dezembro 2026</span>
-              </>
+              <span>{nicheLabel} · Dezembro 2026</span>
             )}
           </div>
         </div>
 
-        {/* Bottom row: Architectural Medium 500 "Brand guidelines" left + Summary & 3 interactive Stats right */}
+        {/* Bottom row: Architectural Medium 500 "Brand guidelines" left + quiet tagline right */}
         <div className="mt-auto pt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-7 pb-1 hero-stagger">
             <h1
@@ -207,39 +203,13 @@ export function CoverSection({
             </h1>
           </div>
 
-          <div className="lg:col-span-5 space-y-6 hero-stagger">
+          <div className="lg:col-span-5 lg:justify-self-end lg:text-right hero-stagger">
             <p
-              className="text-[14px] sm:text-[15px] max-w-[360px] leading-[1.5]"
-              style={{ color: "rgba(255,255,255,0.9)" }}
+              className="text-[15px] sm:text-[16px] max-w-[340px] leading-[1.5] lg:ml-auto"
+              style={{ color: "rgba(255,255,255,0.82)" }}
             >
-              Logo, cores, tipografia, gráficos e produto para {brand.name}. {brand.tagline}
+              {brand.tagline}
             </p>
-
-            <div className="grid grid-cols-3 gap-3">
-              {[
-                {
-                  value: String(chaptersCount ?? getPortalChapters(brand).length),
-                  label: "capítulos",
-                  target: "construcao",
-                },
-                { value: String(brand.colors.length), label: "cores", target: "cores" },
-                { value: "1", label: "família", target: "tipografia" },
-              ].map((stat) => (
-                <button
-                  key={stat.label}
-                  type="button"
-                  onClick={() => scrollToTarget(stat.target)}
-                  className="text-left p-2 -m-2 rounded-xl cursor-pointer transition-[background-color,transform] duration-200 hover:bg-white/10 hover:-translate-y-0.5 active:scale-[0.97]"
-                >
-                  <div className="text-[22px] font-medium tabular-nums tracking-[-0.02em] leading-none">
-                    {stat.value}
-                  </div>
-                  <div className="text-[11.5px] mt-1.5" style={{ color: "rgba(255,255,255,0.78)" }}>
-                    {stat.label}
-                  </div>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </div>
