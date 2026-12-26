@@ -7,35 +7,27 @@ interface InteractiveHalftoneCanvasProps {
 }
 
 interface GridPoint {
-  baseX: number;
-  baseY: number;
+  bx: number;
+  by: number;
   x: number;
   y: number;
   vx: number;
   vy: number;
-  scale: number;
-  vScale: number;
-  baseScale: number;
+  s: number;
+  vs: number;
+  bs: number;
   rot: number;
-  vRot: number;
+  vrot: number;
   energy: number;
-  baseAlpha: number;
-  bucket: 0 | 1 | 2;
+  tier: 0 | 1;
   active: boolean;
 }
 
-function parseHexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace("#", "").trim();
-  const full =
-    clean.length === 3
-      ? clean
-          .split("")
-          .map((c) => c + c)
-          .join("")
-      : clean;
-  const num = parseInt(full, 16);
-  if (!Number.isFinite(num)) return [248, 185, 82];
-  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+function parseHexRgb(hex: string): [number, number, number] {
+  const c = hex.replace("#", "").trim();
+  const full = c.length === 3 ? c.split("").map((ch) => ch + ch).join("") : c;
+  const n = parseInt(full, 16);
+  return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [248, 185, 82];
 }
 
 export function InteractiveHalftoneCanvas({
@@ -45,53 +37,34 @@ export function InteractiveHalftoneCanvas({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) return;
+    const parent = canvas?.parentElement;
+    const ctx = canvas?.getContext("2d", { alpha: true });
+    if (!canvas || !parent || !ctx) return;
 
-    const parent = canvas.parentElement;
-    if (!parent) return;
-
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let reducedMotion = motionQuery.matches;
-
-    const [ar, ag, ab] = parseHexToRgb(accentHex);
-    const activeMidAccent = `rgba(${ar},${ag},${ab},0.56)`;
-    const activeCoreAccent = `rgba(${ar},${ag},${ab},0.92)`;
+    const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reduced = motionMq.matches;
+    const [ar, ag, ab] = parseHexRgb(accentHex);
+    const activeAccent = `rgba(${ar},${ag},${ab},0.85)`;
 
     let width = 0;
     let height = 0;
-    let dpr = 1;
     let points: GridPoint[] = [];
     let rafId = 0;
     let lastTime = 0;
     let isVisible = true;
-    let isTabVisible = !document.hidden;
     let cachedRect: DOMRect | null = null;
+    const ptr = { x: -9999, y: -9999, active: false };
 
-    const pointer = {
-      x: -9999,
-      y: -9999,
-      vx: 0,
-      vy: 0,
-      lastX: -9999,
-      lastY: -9999,
-      active: false,
-    };
-
-    // Pre-allocated buckets for zero per-frame GC pressure
-    const restBucket0: GridPoint[] = [];
-    const restBucket1: GridPoint[] = [];
-    const restBucket2: GridPoint[] = [];
-    const activeSoftWhite: GridPoint[] = [];
-    const activeTintMid: GridPoint[] = [];
-    const activeTintCore: GridPoint[] = [];
+    const rest0: GridPoint[] = [];
+    const rest1: GridPoint[] = [];
+    const actWhite: GridPoint[] = [];
+    const actAccent: GridPoint[] = [];
 
     const buildGrid = () => {
       const rect = parent.getBoundingClientRect();
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = width * height > 900_000 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -99,389 +72,222 @@ export function InteractiveHalftoneCanvas({
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Refined architectural pitch that breathes over photographic & gradient covers
-      const spacing = width < 640 ? 30 : 28;
-      const nextPoints: GridPoint[] = [];
-
-      for (let y = spacing * 0.5; y < height; y += spacing) {
-        for (let x = spacing * 0.5; x < width; x += spacing) {
+      const step = width < 640 ? 32 : 30;
+      const next: GridPoint[] = [];
+      for (let y = step * 0.5; y < height; y += step) {
+        for (let x = step * 0.5; x < width; x += step) {
           const nx = x / width;
           const ny = y / height;
-
-          // Diagonal studio band with organic sine drift
-          const waveCenter =
-            0.64 - nx * 0.36 + Math.sin(nx * Math.PI * 1.35) * 0.075;
-          const distFromWave = Math.abs(ny - waveCenter);
-          const band = Math.max(0, 1 - distFromWave / 0.42);
-
-          // Gentle typographic breathing zones (top-right meta + bottom-left H1)
-          const topRightFade =
-            nx > 0.62 && ny < 0.16
-              ? Math.max(0.28, 1 - ((nx - 0.62) / 0.38) * ((0.16 - ny) / 0.16) * 0.72)
-              : 1;
-          const bottomLeftFade =
-            nx < 0.52 && ny > 0.68
-              ? Math.max(0.32, 1 - ((0.52 - nx) / 0.52) * ((ny - 0.68) / 0.32) * 0.68)
-              : 1;
-
-          const baseAlpha =
-            Math.pow(band, 1.65) * 0.27 * topRightFade * bottomLeftFade;
-
-          if (baseAlpha > 0.022) {
-            const baseScale = 0.78 + baseAlpha * 1.15;
-            const bucket: 0 | 1 | 2 =
-              baseAlpha < 0.09 ? 0 : baseAlpha < 0.17 ? 1 : 2;
-            nextPoints.push({
-              baseX: x,
-              baseY: y,
-              x,
-              y,
-              vx: 0,
-              vy: 0,
-              scale: baseScale,
-              vScale: 0,
-              baseScale,
-              rot: 0,
-              vRot: 0,
-              energy: 0,
-              baseAlpha,
-              bucket,
+          const wave = 0.64 - nx * 0.36 + Math.sin(nx * Math.PI * 1.35) * 0.07;
+          const band = Math.max(0, 1 - Math.abs(ny - wave) / 0.4);
+          const fadeTR = nx > 0.64 && ny < 0.16 ? 0.3 : 1;
+          const fadeBL = nx < 0.5 && ny > 0.7 ? 0.35 : 1;
+          const alpha = Math.pow(band, 1.7) * 0.24 * fadeTR * fadeBL;
+          if (alpha > 0.025) {
+            const bs = 0.78 + alpha * 1.1;
+            next.push({
+              bx: x, by: y, x, y, vx: 0, vy: 0,
+              s: bs, vs: 0, bs, rot: 0, vrot: 0, energy: 0,
+              tier: alpha < 0.12 ? 0 : 1,
               active: false,
             });
           }
         }
       }
-      points = nextPoints;
+      points = next;
     };
 
-    const drawFrame = (now: number) => {
+    const draw = (now: number) => {
       rafId = 0;
-      if (!isVisible || !isTabVisible) return;
+      if (!isVisible || document.hidden) return;
 
-      const dt = lastTime
-        ? Math.min(Math.max((now - lastTime) / 1000, 0.004), 0.033)
-        : 0.016;
+      const dt = lastTime ? Math.min(Math.max((now - lastTime) / 1000, 0.004), 0.033) : 0.016;
       lastTime = now;
-
-      // Decay pointer wake smoothly
-      pointer.vx *= Math.pow(0.08, dt);
-      pointer.vy *= Math.pow(0.08, dt);
-
       ctx.clearRect(0, 0, width, height);
 
-      const px = pointer.x;
-      const py = pointer.y;
-      const isPointerActive = pointer.active && !reducedMotion;
-      const radius = 188;
-      const radiusSq = radius * radius;
-      let needsAnotherFrame = false;
+      const interacting = ptr.active && !reduced;
+      const radius = 176;
+      const rSq = radius * radius;
+      let keepRunning = false;
 
-      restBucket0.length = 0;
-      restBucket1.length = 0;
-      restBucket2.length = 0;
-      activeSoftWhite.length = 0;
-      activeTintMid.length = 0;
-      activeTintCore.length = 0;
-
-      // Spring constants: responsive under cursor, silky damped recovery on leave
-      const stiffnessActive = 195;
-      const dampingActive = 22.5; // ζ ≈ 0.80 (subtle magnetic tactility)
-      const stiffnessReturn = 140;
-      const dampingReturn = 21.5; // ζ ≈ 0.91 (weighty, clean settle)
+      rest0.length = 0;
+      rest1.length = 0;
+      actWhite.length = 0;
+      actAccent.length = 0;
 
       for (let i = 0; i < points.length; i++) {
-        const pt = points[i];
-        let targetX = pt.baseX;
-        let targetY = pt.baseY;
-        let targetScale = pt.baseScale;
-        let targetRot = 0;
-        let targetEnergy = 0;
-        let inRadius = false;
+        const p = points[i];
+        let tx = p.bx, ty = p.by, ts = p.bs, trot = 0, te = 0;
+        let inRange = false;
 
-        if (isPointerActive) {
-          const dx = pt.baseX - px;
-          const dy = pt.baseY - py;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < radiusSq) {
-            inRadius = true;
-            const dist = Math.sqrt(distSq);
-            const influence = 1 - dist / radius;
-            const eased = influence * influence * (3 - 2 * influence);
-            const push = eased * 11;
-            const invDist = dist > 0.001 ? 1 / dist : 0;
-
-            // Radial magnetic repulsion + subtle directional pointer wake
-            targetX = pt.baseX + dx * invDist * push + pointer.vx * eased * 0.045;
-            targetY = pt.baseY + dy * invDist * push + pointer.vy * eased * 0.045;
-            targetScale = pt.baseScale + eased * 1.18;
-            targetRot = eased * 0.785398; // 45deg precision turn
-            targetEnergy = eased;
+        if (interacting) {
+          const dx = p.bx - ptr.x;
+          const dy = p.by - ptr.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < rSq) {
+            inRange = true;
+            const d = Math.sqrt(dSq);
+            const u = 1 - d / radius;
+            const e = u * u * (3 - 2 * u);
+            const inv = d > 0.001 ? 1 / d : 0;
+            tx = p.bx + dx * inv * e * 10;
+            ty = p.by + dy * inv * e * 10;
+            ts = p.bs + e * 1.05;
+            trot = e * 0.785398;
+            te = e;
           }
         }
 
-        if (inRadius || pt.active) {
-          if (reducedMotion) {
-            pt.x = pt.baseX;
-            pt.y = pt.baseY;
-            pt.vx = 0;
-            pt.vy = 0;
-            pt.scale = pt.baseScale;
-            pt.vScale = 0;
-            pt.rot = 0;
-            pt.vRot = 0;
-            pt.energy = 0;
-            pt.active = false;
+        if (inRange || p.active) {
+          if (reduced) {
+            p.x = p.bx; p.y = p.by; p.vx = 0; p.vy = 0;
+            p.s = p.bs; p.vs = 0; p.rot = 0; p.vrot = 0; p.energy = 0; p.active = false;
           } else {
-            const k = inRadius ? stiffnessActive : stiffnessReturn;
-            const d = inRadius ? dampingActive : dampingReturn;
-
-            // Semi-implicit Euler spring integration (frame-rate independent)
-            const ax = (targetX - pt.x) * k - pt.vx * d;
-            const ay = (targetY - pt.y) * k - pt.vy * d;
-            pt.vx += ax * dt;
-            pt.vy += ay * dt;
-            pt.x += pt.vx * dt;
-            pt.y += pt.vy * dt;
-
-            const aScale = (targetScale - pt.scale) * k - pt.vScale * d;
-            pt.vScale += aScale * dt;
-            pt.scale += pt.vScale * dt;
-
-            const aRot = (targetRot - pt.rot) * k - pt.vRot * d;
-            pt.vRot += aRot * dt;
-            pt.rot += pt.vRot * dt;
-
-            // Smooth exponential energy blend for flicker-free color handoff
-            const energyRate = 1 - Math.exp(-(inRadius ? 12 : 7) * dt);
-            pt.energy += (targetEnergy - pt.energy) * energyRate;
+            const k = inRange ? 185 : 135;
+            const damp = inRange ? 22 : 21;
+            p.vx += ((tx - p.x) * k - p.vx * damp) * dt;
+            p.vy += ((ty - p.y) * k - p.vy * damp) * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vs += ((ts - p.s) * k - p.vs * damp) * dt;
+            p.s += p.vs * dt;
+            p.vrot += ((trot - p.rot) * k - p.vrot * damp) * dt;
+            p.rot += p.vrot * dt;
+            p.energy += (te - p.energy) * (1 - Math.exp(-(inRange ? 12 : 7) * dt));
 
             const settled =
-              !inRadius &&
-              Math.abs(pt.x - pt.baseX) < 0.08 &&
-              Math.abs(pt.y - pt.baseY) < 0.08 &&
-              Math.abs(pt.vx) < 0.25 &&
-              Math.abs(pt.vy) < 0.25 &&
-              Math.abs(pt.scale - pt.baseScale) < 0.01 &&
-              Math.abs(pt.vScale) < 0.04 &&
-              Math.abs(pt.rot) < 0.01 &&
-              pt.energy < 0.02;
+              !inRange &&
+              Math.abs(p.x - p.bx) < 0.08 && Math.abs(p.y - p.by) < 0.08 &&
+              Math.abs(p.vx) < 0.25 && Math.abs(p.vy) < 0.25 &&
+              Math.abs(p.s - p.bs) < 0.01 && Math.abs(p.rot) < 0.01 && p.energy < 0.02;
 
             if (settled) {
-              pt.x = pt.baseX;
-              pt.y = pt.baseY;
-              pt.vx = 0;
-              pt.vy = 0;
-              pt.scale = pt.baseScale;
-              pt.vScale = 0;
-              pt.rot = 0;
-              pt.vRot = 0;
-              pt.energy = 0;
-              pt.active = false;
+              p.x = p.bx; p.y = p.by; p.vx = 0; p.vy = 0;
+              p.s = p.bs; p.vs = 0; p.rot = 0; p.vrot = 0; p.energy = 0; p.active = false;
             } else {
-              pt.active = true;
-              needsAnotherFrame = true;
-              if (pt.energy > 0.56) {
-                activeTintCore.push(pt);
-              } else if (pt.energy > 0.24) {
-                activeTintMid.push(pt);
-              } else {
-                activeSoftWhite.push(pt);
-              }
+              p.active = true;
+              keepRunning = true;
+              (p.energy > 0.38 ? actAccent : actWhite).push(p);
               continue;
             }
           }
         }
-
-        if (pt.bucket === 0) restBucket0.push(pt);
-        else if (pt.bucket === 1) restBucket1.push(pt);
-        else restBucket2.push(pt);
+        (p.tier === 0 ? rest0 : rest1).push(p);
       }
 
       ctx.lineCap = "round";
       ctx.lineWidth = 1.05;
-
-      // 3 batched strokes for resting hairline crosses
-      const drawRestingBucket = (list: GridPoint[], strokeStyle: string) => {
-        if (list.length === 0) return;
-        ctx.strokeStyle = strokeStyle;
+      const strokeRest = (list: GridPoint[], color: string) => {
+        if (!list.length) return;
+        ctx.strokeStyle = color;
         ctx.beginPath();
         for (let i = 0; i < list.length; i++) {
-          const pt = list[i];
-          const arm = 2.45 * pt.baseScale;
-          ctx.moveTo(pt.baseX - arm, pt.baseY);
-          ctx.lineTo(pt.baseX + arm, pt.baseY);
-          ctx.moveTo(pt.baseX, pt.baseY - arm);
-          ctx.lineTo(pt.baseX, pt.baseY + arm);
+          const p = list[i];
+          const arm = 2.4 * p.bs;
+          ctx.moveTo(p.bx - arm, p.by); ctx.lineTo(p.bx + arm, p.by);
+          ctx.moveTo(p.bx, p.by - arm); ctx.lineTo(p.bx, p.by + arm);
         }
         ctx.stroke();
       };
+      strokeRest(rest0, "rgba(255,255,255,0.1)");
+      strokeRest(rest1, "rgba(255,255,255,0.22)");
 
-      drawRestingBucket(restBucket0, "rgba(255,255,255,0.08)");
-      drawRestingBucket(restBucket1, "rgba(255,255,255,0.16)");
-      drawRestingBucket(restBucket2, "rgba(255,255,255,0.25)");
-
-      // 3 smooth tonal buckets for active spring-driven crosses (zero abrupt ring)
-      const drawActiveBucket = (
-        list: GridPoint[],
-        strokeStyle: string,
-        lineW: number
-      ) => {
-        if (list.length === 0) return;
-        ctx.lineWidth = lineW;
-        ctx.strokeStyle = strokeStyle;
+      const strokeActive = (list: GridPoint[], color: string, lw: number) => {
+        if (!list.length) return;
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = color;
         ctx.beginPath();
         for (let i = 0; i < list.length; i++) {
-          const pt = list[i];
-          const arm = 2.6 * pt.scale;
-          const c = Math.cos(pt.rot) * arm;
-          const s = Math.sin(pt.rot) * arm;
-          ctx.moveTo(pt.x - c, pt.y - s);
-          ctx.lineTo(pt.x + c, pt.y + s);
-          ctx.moveTo(pt.x + s, pt.y - c);
-          ctx.lineTo(pt.x - s, pt.y + c);
+          const p = list[i];
+          const arm = 2.55 * p.s;
+          const c = Math.cos(p.rot) * arm;
+          const s = Math.sin(p.rot) * arm;
+          ctx.moveTo(p.x - c, p.y - s); ctx.lineTo(p.x + c, p.y + s);
+          ctx.moveTo(p.x + s, p.y - c); ctx.lineTo(p.x - s, p.y + c);
         }
         ctx.stroke();
       };
+      strokeActive(actWhite, "rgba(255,255,255,0.55)", 1.15);
+      strokeActive(actAccent, activeAccent, 1.3);
 
-      drawActiveBucket(activeSoftWhite, "rgba(255,255,255,0.52)", 1.15);
-      drawActiveBucket(activeTintMid, activeMidAccent, 1.25);
-      drawActiveBucket(activeTintCore, activeCoreAccent, 1.38);
-
-      if (needsAnotherFrame && !reducedMotion && isVisible && isTabVisible) {
-        rafId = requestAnimationFrame(drawFrame);
+      // Sleep rAF completely once all springs settle (0% idle CPU/GPU)
+      if (keepRunning && !reduced && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(draw);
       } else {
         lastTime = 0;
       }
     };
 
-    const scheduleFrame = () => {
-      if (!rafId && isVisible && isTabVisible && !reducedMotion) {
+    const wake = () => {
+      if (!rafId && isVisible && !document.hidden && !reduced) {
         lastTime = 0;
-        rafId = requestAnimationFrame(drawFrame);
+        rafId = requestAnimationFrame(draw);
       }
     };
 
-    const invalidateRect = () => {
-      cachedRect = null;
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      // Ignore touch to prevent sticky hover artifacts on mobile devices
+    const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
-      if (!cachedRect) {
-        cachedRect = parent.getBoundingClientRect();
-      }
-      const nextX = e.clientX - cachedRect.left;
-      const nextY = e.clientY - cachedRect.top;
-
-      if (pointer.active && pointer.lastX > -9000) {
-        const dx = Math.max(-80, Math.min(80, nextX - pointer.lastX));
-        const dy = Math.max(-80, Math.min(80, nextY - pointer.lastY));
-        pointer.vx = pointer.vx * 0.45 + dx * 4.5;
-        pointer.vy = pointer.vy * 0.45 + dy * 4.5;
-      }
-
-      pointer.x = nextX;
-      pointer.y = nextY;
-      pointer.lastX = nextX;
-      pointer.lastY = nextY;
-      pointer.active = true;
-      scheduleFrame();
+      if (!cachedRect) cachedRect = parent.getBoundingClientRect();
+      ptr.x = e.clientX - cachedRect.left;
+      ptr.y = e.clientY - cachedRect.top;
+      ptr.active = true;
+      wake();
     };
-
-    const onPointerLeave = () => {
-      pointer.active = false;
-      pointer.lastX = -9999;
-      pointer.lastY = -9999;
-      scheduleFrame();
+    const onLeave = () => {
+      ptr.active = false;
+      wake();
     };
-
-    const onMotionChange = (e: MediaQueryListEvent) => {
-      reducedMotion = e.matches;
-      if (reducedMotion) {
-        pointer.active = false;
-      }
-      drawFrame(performance.now());
+    const invalidate = () => { cachedRect = null; };
+    const onMotion = (e: MediaQueryListEvent) => {
+      reduced = e.matches;
+      if (reduced) ptr.active = false;
+      draw(performance.now());
     };
-
-    const onVisibilityChange = () => {
-      isTabVisible = !document.hidden;
-      if (!isTabVisible && rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-        lastTime = 0;
-      } else if (isTabVisible && isVisible) {
-        drawFrame(performance.now());
-      }
+    const onVis = () => {
+      if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = 0; lastTime = 0; }
     };
 
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
-        if (isVisible && isTabVisible) {
-          drawFrame(performance.now());
-        } else if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-          lastTime = 0;
-        }
+        if (!isVisible && rafId) { cancelAnimationFrame(rafId); rafId = 0; lastTime = 0; }
+        else if (isVisible) draw(performance.now());
       },
       { threshold: 0.01 }
     );
     io.observe(parent);
 
     buildGrid();
-    drawFrame(performance.now());
+    draw(performance.now());
 
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     const ro = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) return;
-      const nextW = entry.contentRect.width;
-      const nextH = entry.contentRect.height;
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (
-        Math.abs(nextW - width) < 2 &&
-        Math.abs(nextH - height) < 2 &&
-        nextDpr === dpr
-      ) {
-        return;
-      }
-
+      const r = entries[0]?.contentRect;
+      if (!r || (Math.abs(r.width - width) < 2 && Math.abs(r.height - height) < 2)) return;
       cachedRect = null;
       if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        resizeTimer = null;
-        buildGrid();
-        drawFrame(performance.now());
-      }, 100);
+      resizeTimer = setTimeout(() => { resizeTimer = null; buildGrid(); draw(performance.now()); }, 120);
     });
     ro.observe(parent);
 
-    motionQuery.addEventListener("change", onMotionChange);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("scroll", invalidateRect, { passive: true });
-    parent.addEventListener("pointermove", onPointerMove, { passive: true });
-    parent.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    motionMq.addEventListener("change", onMotion);
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("scroll", invalidate, { passive: true });
+    parent.addEventListener("pointermove", onMove, { passive: true });
+    parent.addEventListener("pointerleave", onLeave, { passive: true });
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       if (resizeTimer) clearTimeout(resizeTimer);
       io.disconnect();
       ro.disconnect();
-      motionQuery.removeEventListener("change", onMotionChange);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("scroll", invalidateRect);
-      parent.removeEventListener("pointermove", onPointerMove);
-      parent.removeEventListener("pointerleave", onPointerLeave);
+      motionMq.removeEventListener("change", onMotion);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("scroll", invalidate);
+      parent.removeEventListener("pointermove", onMove);
+      parent.removeEventListener("pointerleave", onLeave);
     };
   }, [accentHex]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="absolute inset-0 pointer-events-none"
-    />
-  );
+  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 pointer-events-none" />;
 }

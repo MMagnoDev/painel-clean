@@ -168,25 +168,23 @@ export function BrandMediaNav({
         {/* Header: Brand Tile + Popover Trigger + Expand Presentation Button */}
         <div
           ref={switcherRef}
-          className="relative flex items-center justify-between gap-2 mb-4 px-0.5"
+          className="relative flex items-center justify-between gap-2 mb-3.5 px-0.5"
         >
           {allowBrandSwitch ? (
             <button
               type="button"
               onClick={() => setSwitcherOpen((v) => !v)}
               aria-expanded={switcherOpen}
-              aria-haspopup="menu"
-              className="flex items-center gap-2.5 text-left cursor-pointer btn-press rounded-[11px] p-1 -m-1 hover:bg-[var(--surface-recessed)] min-w-0 flex-1"
+              className="flex items-center gap-2.5 text-left cursor-pointer btn-press rounded-lg p-1 -m-1 hover:bg-[var(--surface-recessed)] min-w-0"
             >
               <div
                 className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0"
                 style={{
                   backgroundColor: "#0B0C0F",
-                  boxShadow:
-                    "inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.16), 0 2px 6px rgba(0,0,0,0.22)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 1px 2px rgba(0,0,0,0.16)",
                 }}
               >
-                <BrandSymbol brand={activeBrand} variant="on-brand" size={19} />
+                <BrandSymbol brand={activeBrand} variant="on-brand" size={20} />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1">
@@ -211,7 +209,7 @@ export function BrandMediaNav({
                     <path
                       d="M3 4.5L6 7.5L9 4.5"
                       stroke="currentColor"
-                      strokeWidth="1.35"
+                      strokeWidth="1.3"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -226,16 +224,15 @@ export function BrandMediaNav({
               </div>
             </button>
           ) : (
-            <div className="flex items-center gap-2.5 text-left min-w-0 flex-1">
+            <div className="flex items-center gap-2.5 text-left min-w-0">
               <div
                 className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0"
                 style={{
                   backgroundColor: "#0B0C0F",
-                  boxShadow:
-                    "inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.16), 0 2px 6px rgba(0,0,0,0.22)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 1px 2px rgba(0,0,0,0.16)",
                 }}
               >
-                <BrandSymbol brand={activeBrand} variant="on-brand" size={19} />
+                <BrandSymbol brand={activeBrand} variant="on-brand" size={20} />
               </div>
               <div className="min-w-0">
                 <div
@@ -257,12 +254,12 @@ export function BrandMediaNav({
           <button
             type="button"
             onClick={onToggleSidebar}
-            title="Modo apresentação em tela cheia (F)"
+            title="Expandir apresentação (F)"
             aria-label="Expandir apresentação em tela cheia"
             className="hidden lg:flex w-7 h-7 rounded-lg items-center justify-center btn-press cursor-pointer hover:bg-[var(--surface-recessed)] hover:text-[var(--ink)] shrink-0"
             style={{ color: "var(--muted)" }}
           >
-            <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="M10 2.5H13.5V6M13.5 2.5L9.5 6.5M6 13.5H2.5V10M2.5 13.5L6.5 9.5"
                 stroke="currentColor"
@@ -284,8 +281,8 @@ export function BrandMediaNav({
           )}
         </div>
 
-        {/* Recessed Studio Search Input */}
-        <div className="relative mb-4">
+        {/* Recessed Search Input */}
+        <div className="relative mb-3.5">
           <svg
             width="13"
             height="13"
@@ -305,38 +302,22 @@ export function BrandMediaNav({
           </svg>
           <input
             ref={searchInputRef}
-            type="text"
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar capítulo"
+            placeholder="Buscar"
             aria-label="Buscar capítulos"
-            className="w-full h-[34px] pl-8.5 pr-8 text-[12px] rounded-[10px] border border-transparent transition-[background-color,border-color,box-shadow] duration-180 ease-[var(--ease-out)] focus:outline-none focus:bg-[var(--surface)] focus:border-[var(--rule-strong)]"
+            className="w-full h-[34px] pl-8 pr-7 text-[12px] rounded-[10px] border-0"
             style={{
               backgroundColor: "var(--surface-recessed)",
               color: "var(--ink)",
             }}
           />
-          {searchQuery ? (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Limpar busca"
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md inline-flex items-center justify-center cursor-pointer hover:bg-[var(--surface-recessed)]"
-              style={{ color: "var(--muted)" }}
-            >
-              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path
-                  d="M3 3L9 9M9 3L3 9"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          ) : (
+          {!searchQuery && (
             <span
               aria-hidden="true"
-              className="bm-kbd absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium pointer-events-none"
+              style={{ color: "var(--muted)", opacity: 0.65 }}
             >
               /
             </span>
@@ -345,131 +326,113 @@ export function BrandMediaNav({
 
         {/* Chapters List */}
         <nav aria-label="Capítulos" className="flex flex-col gap-0.5">
-          {filteredChapters.length === 0 ? (
-            <div
-              className="px-2.5 py-6 text-center text-[12px]"
-              style={{ color: "var(--muted)" }}
-            >
-              Nenhum capítulo encontrado
-            </div>
-          ) : (
-            filteredChapters.map((chapter) => {
-              const isExpanded = expandedChapter === chapter.id || searchQuery.trim().length > 0;
-              const firstSub = chapter.subItems[0]?.id ?? "capa";
-              return (
-                <div key={chapter.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectItem(chapter.id, firstSub)}
-                    aria-current={isExpanded ? "location" : undefined}
-                    className={`group w-full flex items-center justify-between gap-2 px-2 py-1.5 text-left rounded-[10px] cursor-pointer bm-state-transition ${
-                      isExpanded ? "" : "hover:bg-[var(--surface-recessed)]"
-                    }`}
-                    style={{
-                      backgroundColor: isExpanded ? "var(--surface-active)" : undefined,
-                      boxShadow: isExpanded ? "var(--shadow-subtle)" : "none",
-                    }}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className="w-6 h-6 rounded-[6px] shrink-0 relative overflow-hidden transition-transform duration-180 ease-[var(--ease-out)] group-hover:scale-[1.05]"
-                        style={{
-                          background: chapter.thumbGrad,
-                          boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.14), 0 1px 2px rgba(0,0,0,0.12)",
-                        }}
-                      >
-                        {(() => {
-                          const safeThumb = chapter.thumbImage
-                            ? sanitizeSafeImageUrl(chapter.thumbImage)
-                            : null;
-                          if (safeThumb) {
-                            return (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={safeThumb}
-                                alt=""
-                                loading="lazy"
-                                className="w-full h-full object-cover"
-                              />
-                            );
-                          }
-                          return (
-                            <span
-                              className="absolute inset-0"
-                              style={{
-                                background:
-                                  "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.38), transparent 65%)",
-                              }}
-                            />
-                          );
-                        })()}
-                      </span>
-                      <span
-                        className="text-[12.5px] truncate tracking-[-0.01em]"
-                        style={{
-                          color: isExpanded ? "var(--ink)" : "var(--ink-2)",
-                          fontWeight: isExpanded ? 600 : 500,
-                        }}
-                      >
-                        {chapter.title}
-                      </span>
-                    </div>
+          {filteredChapters.map((chapter) => {
+            const isExpanded = expandedChapter === chapter.id || searchQuery.trim().length > 0;
+            const firstSub = chapter.subItems[0]?.id ?? "capa";
+            return (
+              <div key={chapter.id}>
+                <button
+                  type="button"
+                  onClick={() => handleSelectItem(chapter.id, firstSub)}
+                  className={`group w-full flex items-center justify-between gap-2 px-2 py-1.5 text-left rounded-[10px] cursor-pointer bm-state-transition ${
+                    isExpanded ? "" : "hover:bg-[var(--surface-recessed)]"
+                  }`}
+                  style={{
+                    backgroundColor: isExpanded ? "var(--surface-active)" : undefined,
+                    boxShadow: isExpanded ? "var(--shadow-subtle)" : "none",
+                  }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className="text-[11px] tabular-nums pr-0.5"
+                      className="w-6 h-6 rounded-[6px] shrink-0 relative overflow-hidden"
                       style={{
-                        color: isExpanded ? "var(--ink-2)" : "var(--muted)",
-                        opacity: isExpanded ? 0.85 : 0.65,
+                        background: chapter.thumbGrad,
+                        boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.08)",
                       }}
                     >
-                      {chapter.count}
-                    </span>
-                  </button>
-
-                  {isExpanded && chapter.subItems.length > 0 && (
-                    <div
-                      className="ml-[19px] pl-3.5 my-1.5 flex flex-col gap-0.5 border-l"
-                      style={{ borderColor: "var(--rule-strong)" }}
-                    >
-                      {chapter.subItems.map((sub) => {
-                        const subActive = activeSubId === sub.id;
+                      {(() => {
+                        const safeThumb = chapter.thumbImage
+                          ? sanitizeSafeImageUrl(chapter.thumbImage)
+                          : null;
+                        if (safeThumb) {
+                          return (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={safeThumb}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-cover"
+                            />
+                          );
+                        }
                         return (
-                          <button
-                            key={`${chapter.id}-${sub.id}-${sub.label}`}
-                            type="button"
-                            onClick={() => handleSelectItem(chapter.id, sub.id)}
-                            aria-current={subActive ? "step" : undefined}
-                            className="text-left text-[11.5px] py-1.5 px-2 rounded-[7px] cursor-pointer btn-press flex items-center justify-between gap-2 hover:text-[var(--ink)] hover:bg-[var(--surface-recessed)]"
+                          <span
+                            className="absolute inset-0"
                             style={{
-                              color: subActive ? "var(--ink)" : "var(--muted)",
-                              fontWeight: subActive ? 500 : 400,
-                              backgroundColor: subActive ? "var(--surface-recessed)" : undefined,
+                              background:
+                                "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.38), transparent 65%)",
                             }}
-                          >
-                            <span className="truncate">{sub.label}</span>
-                            {subActive && (
-                              <span
-                                aria-hidden="true"
-                                className="w-1.5 h-1.5 rounded-full shrink-0"
-                                style={{ backgroundColor: "var(--brand)" }}
-                              />
-                            )}
-                          </button>
+                          />
                         );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
+                      })()}
+                    </span>
+                    <span
+                      className="text-[12.5px] truncate tracking-[-0.01em]"
+                      style={{
+                        color: isExpanded ? "var(--ink)" : "var(--ink-2)",
+                        fontWeight: isExpanded ? 600 : 500,
+                      }}
+                    >
+                      {chapter.title}
+                    </span>
+                  </div>
+                  <span
+                    className="text-[11px] tabular-nums pr-0.5"
+                    style={{ color: "var(--muted)", opacity: 0.65 }}
+                  >
+                    {chapter.count}
+                  </span>
+                </button>
+
+                {isExpanded && chapter.subItems.length > 0 && (
+                  <div
+                    className="ml-[19px] pl-[17px] my-1.5 flex flex-col gap-0.5 border-l"
+                    style={{ borderColor: "var(--rule-strong)" }}
+                  >
+                    {chapter.subItems.map((sub) => {
+                      const subActive = activeSubId === sub.id;
+                      return (
+                        <button
+                          key={`${chapter.id}-${sub.id}-${sub.label}`}
+                          type="button"
+                          onClick={() => handleSelectItem(chapter.id, sub.id)}
+                          className="text-left text-[11.5px] py-1 px-1.5 rounded-md cursor-pointer btn-press flex items-center justify-between hover:text-[var(--ink)] hover:bg-[var(--surface-recessed)]"
+                          style={{
+                            color: subActive ? "var(--ink)" : "var(--muted)",
+                            fontWeight: subActive ? 500 : 400,
+                          }}
+                        >
+                          <span>{sub.label}</span>
+                          {subActive && (
+                            <span
+                              className="w-1 h-1 rounded-full shrink-0"
+                              style={{ backgroundColor: "var(--brand)" }}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
       </div>
 
-      {/* Bottom: Quick Nav (authenticated) + Segmented Theme Switch + Studio Meta */}
-      <div
-        className="pt-3.5 mt-5 border-t space-y-2.5"
-        style={{ borderColor: "var(--rule)" }}
-      >
+      {/* Bottom: Quick Nav + Segmented Light/Dark Switch + Clean Footer */}
+      <div className="pt-3 mt-4 space-y-2.5">
         {isAuthenticated && (
           <div className={presentationId ? "grid grid-cols-2 gap-1.5" : "flex"}>
             <Link
@@ -499,18 +462,12 @@ export function BrandMediaNav({
         )}
 
         <div
-          role="group"
-          aria-label="Tema da interface"
           className="grid grid-cols-2 p-[3px] rounded-[10px]"
-          style={{
-            backgroundColor: "var(--surface-recessed)",
-            boxShadow: "inset 0 1px 2px rgba(0,0,0,0.04)",
-          }}
+          style={{ backgroundColor: "var(--surface-recessed)" }}
         >
           <button
             type="button"
             onClick={() => onToggleTheme("light")}
-            aria-pressed={themeMode === "light"}
             className="h-7 text-[11.5px] font-medium rounded-[7px] flex items-center justify-center gap-1.5 cursor-pointer bm-state-transition"
             style={{
               backgroundColor: themeMode === "light" ? "var(--surface)" : "transparent",
@@ -533,7 +490,6 @@ export function BrandMediaNav({
           <button
             type="button"
             onClick={() => onToggleTheme("dark")}
-            aria-pressed={themeMode === "dark"}
             className="h-7 text-[11.5px] font-medium rounded-[7px] flex items-center justify-center gap-1.5 cursor-pointer bm-state-transition"
             style={{
               backgroundColor: themeMode === "dark" ? "var(--surface)" : "transparent",
@@ -554,11 +510,11 @@ export function BrandMediaNav({
         </div>
 
         <div
-          className="flex items-center justify-between px-1 text-[10.5px] tabular-nums"
+          className="flex items-center justify-between px-1 text-[10.5px]"
           style={{ color: "var(--muted)" }}
         >
-          <span className="truncate">{activeBrand.name} · v1.0</span>
-          <span className="shrink-0">Dez 2026</span>
+          <span>{activeBrand.name} · v1.0</span>
+          <span>Dez 2026</span>
         </div>
       </div>
     </div>
@@ -566,27 +522,22 @@ export function BrandMediaNav({
 
   return (
     <>
-      {/* Mobile Translucent Header */}
+      {/* Mobile Header (clean solid surface, zero backdrop-filter cost) */}
       <header
         className="lg:hidden fixed top-0 left-0 right-0 z-50 border-b px-4 h-14 flex items-center justify-between"
         style={{
-          backgroundColor: "var(--surface-glass)",
+          backgroundColor: "var(--shell-bg)",
           borderColor: "var(--rule)",
-          backdropFilter: "blur(20px) saturate(180%)",
-          WebkitBackdropFilter: "blur(20px) saturate(180%)",
         }}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2.5">
           <div
-            className="w-7 h-7 rounded-[7px] flex items-center justify-center shrink-0"
-            style={{
-              backgroundColor: "#0B0C0F",
-              boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.12)",
-            }}
+            className="w-7 h-7 rounded-md flex items-center justify-center"
+            style={{ backgroundColor: "#0B0C0F" }}
           >
-            <BrandSymbol brand={activeBrand} variant="on-brand" size={15} />
+            <BrandSymbol brand={activeBrand} variant="on-brand" size={16} />
           </div>
-          <span className="text-[13.5px] font-semibold tracking-[-0.015em] truncate" style={{ color: "var(--ink)" }}>
+          <span className="text-sm font-semibold" style={{ color: "var(--ink)" }}>
             {activeBrand.name}
           </span>
         </div>
@@ -594,39 +545,19 @@ export function BrandMediaNav({
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Fechar menu" : "Abrir menu de capítulos"}
-          className="px-3 h-8 text-[12px] font-medium rounded-lg inline-flex items-center gap-1.5 btn-press cursor-pointer border"
+          className="px-3 h-8 text-xs font-medium rounded-lg btn-press cursor-pointer"
           style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--rule)",
+            backgroundColor: "var(--surface-recessed)",
             color: "var(--ink)",
           }}
         >
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            {mobileOpen ? (
-              <path
-                d="M4 4L12 12M12 4L4 12"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            ) : (
-              <path
-                d="M2.5 5H13.5M2.5 11H13.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            )}
-          </svg>
-          <span>{mobileOpen ? "Fechar" : "Menu"}</span>
+          {mobileOpen ? "Fechar" : "Menu"}
         </button>
       </header>
 
       {mobileOpen && (
         <div
-          className="lg:hidden fixed inset-0 top-14 z-40 p-4 overflow-y-auto cm-backdrop-in"
+          className="lg:hidden fixed inset-0 top-14 z-40 p-4 overflow-y-auto"
           style={{ backgroundColor: "var(--sidebar-bg)" }}
         >
           {SidebarBody}
@@ -636,7 +567,7 @@ export function BrandMediaNav({
       {/* Desktop Fixed Left Sidebar */}
       <aside
         aria-label="Navegação lateral"
-        className="hidden lg:block fixed top-0 left-0 bottom-0 z-40 px-3.5 py-4 overflow-y-auto transition-[transform,opacity] duration-220"
+        className="hidden lg:block fixed top-0 left-0 bottom-0 z-40 px-3.5 py-4 overflow-y-auto transition-[transform,opacity] duration-200"
         style={{
           width: "var(--sidebar-width)",
           backgroundColor: "var(--sidebar-bg)",

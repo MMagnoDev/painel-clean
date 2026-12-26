@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { getPortalChapters, NICHES } from "@/lib/brandmedia-data";
 import { buildBrandGradient, GradientStyle } from "@/lib/gradient";
 import { getBrandFont, getBrandFontStylesheetUrl } from "@/lib/brand-fonts";
@@ -72,7 +71,6 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
   const [gradAngle, setGradAngle] = useState(135);
   const [themeMode, setThemeMode] = useState<"light" | "dark">("light");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setLivePresentation(presentation);
@@ -153,24 +151,6 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
     document.documentElement.setAttribute("data-theme", themeMode);
   }, [themeMode]);
 
-  const animateStageTransition = useCallback(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-    gsap.fromTo(
-      el,
-      { opacity: 0.94, y: 10 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.42,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-      }
-    );
-  }, []);
-
   const handleSelectNiche = useCallback(
     (nextNicheId: string) => {
       if (presentation) return;
@@ -179,18 +159,16 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
       if (nextNiche) {
         setBrandId(nextNiche.brands[0].id);
       }
-      animateStageTransition();
     },
-    [presentation, animateStageTransition]
+    [presentation]
   );
 
   const handleSelectBrand = useCallback(
     (nextBrandId: string) => {
       if (presentation) return;
       setBrandId(nextBrandId);
-      animateStageTransition();
     },
-    [presentation, animateStageTransition]
+    [presentation]
   );
 
   const handleToggleSidebar = useCallback(() => {
@@ -239,16 +217,15 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
         />
 
         <main
-          className={`pt-16 lg:pt-3 p-2 sm:p-3 stage-main ${
+          className={`pt-14 lg:pt-3 p-2 sm:p-3 stage-main ${
             sidebarCollapsed ? "is-expanded" : ""
           }`}
         >
           <div
-            ref={stageRef}
             className="overflow-clip"
             style={{
               borderRadius: "var(--radius-stage)",
-              backgroundColor: "var(--stage-bg)",
+              backgroundColor: "var(--surface)",
               boxShadow: "var(--shadow-stage)",
             }}
           >

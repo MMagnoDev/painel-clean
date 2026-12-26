@@ -14,71 +14,29 @@ interface BrandMediaSectionProps {
 
 export function BrandMediaSection({
   id,
-  number,
-  label,
   title,
   subtitle,
   dark = false,
   children,
 }: BrandMediaSectionProps) {
-  const hasFolio = Boolean(number || label);
-
   return (
     <section
       id={id}
-      className="scroll-mt-6 border-t px-6 sm:px-10 lg:px-14 py-16 lg:py-22"
+      className="scroll-mt-6 px-8 sm:px-10 lg:px-12 py-14 lg:py-20"
       style={{
-        backgroundColor: dark ? "var(--surface-dark)" : "var(--stage-bg)",
-        borderColor: dark ? "rgba(255,255,255,0.08)" : "var(--rule)",
-        color: dark ? "#F4F5F8" : "var(--ink)",
+        backgroundColor: dark ? "var(--surface-dark)" : "var(--shell-bg)",
+        color: dark ? "#FFFFFF" : "var(--ink)",
         contain: "layout style",
       }}
     >
-      <div className="w-full section-reveal">
-        {hasFolio && (
-          <div className="mb-5 flex items-center gap-2.5">
-            {number && (
-              <span
-                className="bm-index"
-                style={{
-                  color: dark ? "rgba(255,255,255,0.52)" : "var(--muted)",
-                }}
-              >
-                {number}
-              </span>
-            )}
-            {number && label && (
-              <span
-                aria-hidden="true"
-                className="w-4 h-px"
-                style={{
-                  backgroundColor: dark
-                    ? "rgba(255,255,255,0.2)"
-                    : "var(--rule-strong)",
-                }}
-              />
-            )}
-            {label && (
-              <span
-                className="text-[11.5px] font-medium tracking-[0.01em]"
-                style={{
-                  color: dark ? "rgba(255,255,255,0.68)" : "var(--ink-2)",
-                }}
-              >
-                {label}
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="mb-10 lg:mb-12 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end section-header-parallax">
+      <div className="w-full">
+        <div className="mb-9 grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
           <div className="lg:col-span-6">
             <h2
-              className="section-heading-reveal"
               style={{
                 fontSize: "var(--text-section)",
                 fontWeight: 500,
-                letterSpacing: "-0.038em",
+                letterSpacing: "-0.04em",
                 lineHeight: 1.04,
                 color: dark ? "#FFFFFF" : "var(--ink)",
               }}
@@ -89,7 +47,7 @@ export function BrandMediaSection({
 
           {subtitle && (
             <p
-              className="lg:col-span-6 leading-[1.58] max-w-[46ch] lg:justify-self-end"
+              className="lg:col-span-6 leading-[1.55] max-w-lg lg:justify-self-end"
               style={{
                 fontSize: "var(--text-section-sub)",
                 color: dark ? "rgba(255,255,255,0.72)" : "var(--muted)",
@@ -100,7 +58,7 @@ export function BrandMediaSection({
           )}
         </div>
 
-        <div className="section-body-parallax">{children}</div>
+        <div>{children}</div>
       </div>
     </section>
   );

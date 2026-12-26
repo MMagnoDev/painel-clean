@@ -101,7 +101,7 @@ export function LiveEditorDrawer({
         setRenderedOpen(false);
         setIsClosing(false);
         closeTimerRef.current = null;
-      }, 200);
+      }, 170);
     }
   }, [open, renderedOpen]);
 
@@ -120,7 +120,7 @@ export function LiveEditorDrawer({
       setIsClosing(false);
       closeTimerRef.current = null;
       onClose();
-    }, 200);
+    }, 170);
   }, [isClosing, onClose]);
 
   useEffect(() => {
@@ -301,11 +301,11 @@ export function LiveEditorDrawer({
       data-lenis-prevent
       aria-label="Edição ao vivo"
       className={`fixed top-3 right-3 bottom-3 z-50 w-[420px] max-w-[calc(100vw-24px)] rounded-2xl border flex flex-col overflow-hidden ${
-        isClosing ? "bm-drawer-out" : "bm-drawer-in"
+        isClosing ? "cm-modal-out" : "cm-modal-in"
       }`}
       style={{
         backgroundColor: "var(--surface)",
-        borderColor: "var(--rule-strong)",
+        borderColor: "var(--rule)",
         color: "var(--ink)",
         boxShadow: "var(--shadow-popover)",
       }}
@@ -313,42 +313,30 @@ export function LiveEditorDrawer({
       {/* Header */}
       <div
         className="px-5 py-4 border-b flex items-center justify-between gap-3 shrink-0"
-        style={{
-          borderColor: "var(--rule)",
-          backgroundColor: "var(--surface)",
-        }}
+        style={{ borderColor: "var(--rule)" }}
       >
         <div className="min-w-0">
           <div className="text-[14.5px] font-semibold tracking-[-0.02em]">
             Edição ao vivo
           </div>
-          <div className="text-[11.5px] truncate mt-0.5" style={{ color: "var(--muted)" }}>
-            Alterações aplicadas em tempo real
+          <div className="text-[11px] truncate" style={{ color: "var(--muted)" }}>
+            Alterações aparecem na hora
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href={`/editor/${presentation.id}`}
-            className="h-7.5 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 border btn-press hover:bg-[var(--surface-recessed)]"
+            className="h-7 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center border transition-colors hover:bg-[var(--surface-recessed)]"
             style={{ borderColor: "var(--rule)", color: "var(--ink-2)" }}
           >
-            <span>Completo</span>
-            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
-                d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5"
-                stroke="currentColor"
-                strokeWidth="1.35"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            Completo
           </Link>
           <button
             type="button"
             onClick={requestClose}
             aria-label="Fechar edição ao vivo"
-            className="w-7.5 h-7.5 rounded-full flex items-center justify-center cursor-pointer btn-press hover:bg-[var(--surface-recessed)] hover:text-[var(--ink)]"
+            className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--surface-recessed)]"
             style={{ color: "var(--muted)" }}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -363,16 +351,11 @@ export function LiveEditorDrawer({
         </div>
       </div>
 
-      {/* Segmented Tabs */}
-      <div className="px-5 pt-3.5 pb-2 shrink-0">
+      {/* Tabs */}
+      <div className="px-5 pt-3 pb-2 shrink-0">
         <div
-          role="tablist"
-          aria-label="Categorias do editor"
-          className="grid grid-cols-4 p-[3px] rounded-xl"
-          style={{
-            backgroundColor: "var(--surface-recessed)",
-            boxShadow: "inset 0 1px 2px rgba(0,0,0,0.04)",
-          }}
+          className="grid grid-cols-4 p-0.5 rounded-xl"
+          style={{ backgroundColor: "var(--surface-recessed)" }}
         >
           {(
             [
@@ -387,10 +370,8 @@ export function LiveEditorDrawer({
               <button
                 key={t.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
                 onClick={() => setActiveTab(t.id)}
-                className="h-8 rounded-[9px] text-[11.5px] font-medium cursor-pointer bm-state-transition"
+                className="h-8 rounded-lg text-[11.5px] font-medium cursor-pointer transition-colors"
                 style={{
                   backgroundColor: active ? "var(--surface)" : "transparent",
                   color: active ? "var(--ink)" : "var(--muted)",
@@ -414,7 +395,6 @@ export function LiveEditorDrawer({
             className="rounded-xl px-3.5 py-2.5 text-[12px] border flex items-center justify-between gap-2"
             style={{
               borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)",
-              backgroundColor: "color-mix(in srgb, var(--danger) 7%, transparent)",
               color: "var(--danger)",
             }}
           >
@@ -422,7 +402,7 @@ export function LiveEditorDrawer({
             <button
               type="button"
               onClick={() => setUploadError(null)}
-              className="underline cursor-pointer shrink-0 font-medium"
+              className="underline cursor-pointer shrink-0"
             >
               OK
             </button>
@@ -430,11 +410,10 @@ export function LiveEditorDrawer({
         )}
 
         <div key={activeTab} className="space-y-4 cm-panel-swap">
-          {/* MARCA */}
           {activeTab === "marca" && (
             <>
               <label className="block space-y-1.5">
-                <span className="text-[11.5px] font-medium" style={{ color: "var(--ink-2)" }}>
+                <span className="text-[11.5px] font-medium" style={{ color: "var(--muted)" }}>
                   Empresa cliente
                 </span>
                 <input
@@ -451,7 +430,7 @@ export function LiveEditorDrawer({
               </label>
 
               <label className="block space-y-1.5">
-                <span className="text-[11.5px] font-medium" style={{ color: "var(--ink-2)" }}>
+                <span className="text-[11.5px] font-medium" style={{ color: "var(--muted)" }}>
                   Nome da marca
                 </span>
                 <input
@@ -468,7 +447,7 @@ export function LiveEditorDrawer({
               </label>
 
               <label className="block space-y-1.5">
-                <span className="text-[11.5px] font-medium" style={{ color: "var(--ink-2)" }}>
+                <span className="text-[11.5px] font-medium" style={{ color: "var(--muted)" }}>
                   Setor
                 </span>
                 <input
@@ -485,7 +464,7 @@ export function LiveEditorDrawer({
               </label>
 
               <label className="block space-y-1.5">
-                <span className="text-[11.5px] font-medium" style={{ color: "var(--ink-2)" }}>
+                <span className="text-[11.5px] font-medium" style={{ color: "var(--muted)" }}>
                   Tagline
                 </span>
                 <input
@@ -502,7 +481,7 @@ export function LiveEditorDrawer({
               </label>
 
               <label className="block space-y-1.5">
-                <span className="text-[11.5px] font-medium" style={{ color: "var(--ink-2)" }}>
+                <span className="text-[11.5px] font-medium" style={{ color: "var(--muted)" }}>
                   Conceito
                 </span>
                 <textarea
@@ -520,7 +499,7 @@ export function LiveEditorDrawer({
 
               <div className="grid grid-cols-2 gap-3">
                 <label className="block space-y-1.5">
-                  <span className="text-[11.5px] font-medium" style={{ color: "var(--ink-2)" }}>
+                  <span className="text-[11.5px] font-medium" style={{ color: "var(--muted)" }}>
                     Fonte
                   </span>
                   <select
@@ -542,7 +521,7 @@ export function LiveEditorDrawer({
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-[11.5px] font-medium" style={{ color: "var(--ink-2)" }}>
+                  <span className="text-[11.5px] font-medium" style={{ color: "var(--muted)" }}>
                     Motion
                   </span>
                   <select
@@ -565,8 +544,8 @@ export function LiveEditorDrawer({
 
               <div className="grid grid-cols-2 gap-2.5 pt-2">
                 <label
-                  className="h-9.5 px-3 rounded-xl border text-[12px] font-medium flex items-center justify-center gap-1.5 cursor-pointer btn-press hover:bg-[var(--surface-recessed)]"
-                  style={{ borderColor: "var(--rule-strong)", color: "var(--ink)" }}
+                  className="h-9 px-3 rounded-xl border text-[12px] font-medium flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--surface-recessed)]"
+                  style={{ borderColor: "var(--rule)" }}
                 >
                   <input
                     type="file"
@@ -577,8 +556,8 @@ export function LiveEditorDrawer({
                   <span>Trocar logo</span>
                 </label>
                 <label
-                  className="h-9.5 px-3 rounded-xl border text-[12px] font-medium flex items-center justify-center gap-1.5 cursor-pointer btn-press hover:bg-[var(--surface-recessed)]"
-                  style={{ borderColor: "var(--rule-strong)", color: "var(--ink)" }}
+                  className="h-9 px-3 rounded-xl border text-[12px] font-medium flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--surface-recessed)]"
+                  style={{ borderColor: "var(--rule)" }}
                 >
                   <input
                     type="file"
@@ -597,7 +576,6 @@ export function LiveEditorDrawer({
             </>
           )}
 
-          {/* CORES */}
           {activeTab === "cores" && (
             <div className="space-y-3">
               {brand.colors.map((c, idx) => (
@@ -610,68 +588,54 @@ export function LiveEditorDrawer({
                   }}
                 >
                   <div className="flex items-center gap-2.5">
-                    <label
-                      className="relative w-9 h-9 rounded-lg overflow-hidden shrink-0 cursor-pointer border"
-                      style={{
-                        backgroundColor: c.hex,
-                        borderColor: "var(--rule-strong)",
-                      }}
-                    >
-                      <input
-                        type="color"
-                        value={c.hex}
-                        onChange={(e) =>
-                          updateColor(idx, { hex: e.target.value.toUpperCase() })
-                        }
-                        aria-label={`Cor ${c.name}`}
-                        className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                      />
-                    </label>
+                    <input
+                      type="color"
+                      value={c.hex}
+                      onChange={(e) =>
+                        updateColor(idx, { hex: e.target.value.toUpperCase() })
+                      }
+                      aria-label={`Cor ${c.name}`}
+                      className="w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer shrink-0 p-0"
+                    />
                     <input
                       type="text"
                       value={c.name}
                       onChange={(e) => updateColor(idx, { name: e.target.value })}
                       className="bm-input h-9 flex-1"
                     />
-                    <div className="relative w-17 shrink-0">
-                      <input
-                        type="number"
-                        min={0}
-                        max={100}
-                        value={c.ratio}
-                        onChange={(e) =>
-                          updateColor(idx, { ratio: Number(e.target.value) || 0 })
-                        }
-                        aria-label="Proporção (%)"
-                        className="bm-input h-9 pr-5 text-center tabular-nums"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] pointer-events-none"
-                        style={{ color: "var(--muted)" }}
-                      >
-                        %
-                      </span>
-                    </div>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={c.ratio}
+                      onChange={(e) =>
+                        updateColor(idx, { ratio: Number(e.target.value) || 0 })
+                      }
+                      aria-label="Proporção"
+                      className="bm-input h-9 w-16 text-center tabular-nums"
+                    />
                   </div>
                   <input
                     type="text"
                     value={c.hex}
                     onChange={(e) => updateColor(idx, { hex: e.target.value })}
-                    className="bm-input h-8 text-[12px] font-mono uppercase tabular-nums"
+                    className="bm-input h-8 text-[12px] font-mono"
                   />
                 </div>
               ))}
             </div>
           )}
 
-          {/* IMAGENS */}
           {activeTab === "imagens" && (
             <div className="space-y-3.5">
               <label
-                className={`w-full h-10 rounded-xl text-[12.5px] font-medium flex items-center justify-center gap-2 cursor-pointer btn-bm-dark ${
+                className={`w-full h-10 rounded-xl text-[12.5px] font-medium flex items-center justify-center cursor-pointer ${
                   uploadStatus ? "opacity-60 pointer-events-none" : ""
                 }`}
+                style={{
+                  backgroundColor: "var(--ink)",
+                  color: "var(--surface)",
+                }}
               >
                 <input
                   type="file"
@@ -681,14 +645,6 @@ export function LiveEditorDrawer({
                   className="sr-only"
                   disabled={Boolean(uploadStatus)}
                 />
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path
-                    d="M8 3.25V12.75M3.25 8H12.75"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
                 <span>{uploadStatus ?? "Adicionar imagens (auto WebP)"}</span>
               </label>
 
@@ -710,18 +666,14 @@ export function LiveEditorDrawer({
                         }}
                       >
                         <div className="flex gap-3">
-                          <div
-                            className="w-20 h-14 rounded-lg overflow-hidden shrink-0 border"
-                            style={{
-                              backgroundColor: "var(--surface-recessed)",
-                              borderColor: "var(--rule)",
-                            }}
-                          >
+                          <div className="w-20 h-14 rounded-lg overflow-hidden bg-black/10 shrink-0">
                             {safeUrl && (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
                                 src={safeUrl}
                                 alt={item.title}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-cover"
                               />
                             )}
@@ -754,7 +706,7 @@ export function LiveEditorDrawer({
                             onClick={() =>
                               updateMockup(item.id, { featured: !item.featured })
                             }
-                            className="h-7 px-2.5 rounded-lg text-[11px] font-medium cursor-pointer btn-press"
+                            className="h-7 px-2.5 rounded-lg text-[11px] font-medium cursor-pointer"
                             style={{
                               backgroundColor: item.featured
                                 ? "var(--ink)"
@@ -765,56 +717,32 @@ export function LiveEditorDrawer({
                               border: "1px solid var(--rule)",
                             }}
                           >
-                            {item.featured ? "Capa ativa" : "Usar como capa"}
+                            {item.featured ? "Capa" : "Virar capa"}
                           </button>
                           <button
                             type="button"
                             onClick={() => moveMockup(idx, -1)}
                             disabled={idx === 0}
-                            aria-label="Mover imagem para cima"
-                            className="w-7 h-7 rounded-lg inline-flex items-center justify-center cursor-pointer disabled:opacity-35 border btn-press"
-                            style={{
-                              borderColor: "var(--rule)",
-                              backgroundColor: "var(--surface)",
-                              color: "var(--ink-2)",
-                            }}
+                            aria-label="Mover para cima"
+                            className="h-7 px-2 rounded-lg text-[11px] cursor-pointer disabled:opacity-35 border"
+                            style={{ borderColor: "var(--rule)", backgroundColor: "var(--surface)" }}
                           >
-                            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                              <path
-                                d="M3 7.5L6 4.5L9 7.5"
-                                stroke="currentColor"
-                                strokeWidth="1.4"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
+                            ↑
                           </button>
                           <button
                             type="button"
                             onClick={() => moveMockup(idx, 1)}
                             disabled={idx === mockups.length - 1}
-                            aria-label="Mover imagem para baixo"
-                            className="w-7 h-7 rounded-lg inline-flex items-center justify-center cursor-pointer disabled:opacity-35 border btn-press"
-                            style={{
-                              borderColor: "var(--rule)",
-                              backgroundColor: "var(--surface)",
-                              color: "var(--ink-2)",
-                            }}
+                            aria-label="Mover para baixo"
+                            className="h-7 px-2 rounded-lg text-[11px] cursor-pointer disabled:opacity-35 border"
+                            style={{ borderColor: "var(--rule)", backgroundColor: "var(--surface)" }}
                           >
-                            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                              <path
-                                d="M3 4.5L6 7.5L9 4.5"
-                                stroke="currentColor"
-                                strokeWidth="1.4"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
+                            ↓
                           </button>
                           <button
                             type="button"
                             onClick={() => removeMockup(item)}
-                            className="h-7 px-2.5 rounded-lg text-[11px] font-medium cursor-pointer ml-auto hover:bg-red-500/10 transition-colors"
+                            className="h-7 px-2.5 rounded-lg text-[11px] font-medium cursor-pointer ml-auto"
                             style={{ color: "var(--danger)" }}
                           >
                             Remover
@@ -828,11 +756,10 @@ export function LiveEditorDrawer({
             </div>
           )}
 
-          {/* SEÇÕES */}
           {activeTab === "secoes" && (
             <div className="space-y-4">
               <label className="block space-y-1.5">
-                <span className="text-[11.5px] font-medium" style={{ color: "var(--ink-2)" }}>
+                <span className="text-[11.5px] font-medium" style={{ color: "var(--muted)" }}>
                   Status comercial
                 </span>
                 <select
@@ -853,49 +780,30 @@ export function LiveEditorDrawer({
               </label>
 
               <div className="space-y-1.5">
-                {VISIBILITY_LABELS.map(({ key, label }) => {
-                  const enabled = Boolean(visibility[key]);
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      role="switch"
-                      aria-checked={enabled}
-                      onClick={() =>
+                {VISIBILITY_LABELS.map(({ key, label }) => (
+                  <label
+                    key={key}
+                    className="flex items-center justify-between px-3 py-2.5 rounded-xl border cursor-pointer text-[12.5px]"
+                    style={{
+                      borderColor: visibility[key] ? "var(--ink)" : "var(--rule)",
+                      backgroundColor: visibility[key]
+                        ? "var(--surface-2)"
+                        : "transparent",
+                    }}
+                  >
+                    <span>{label}</span>
+                    <input
+                      type="checkbox"
+                      checked={visibility[key]}
+                      onChange={(e) =>
                         onChange({
                           ...presentation,
-                          visibility: { ...visibility, [key]: !enabled },
+                          visibility: { ...visibility, [key]: e.target.checked },
                         })
                       }
-                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border cursor-pointer text-[12.5px] text-left bm-state-transition"
-                      style={{
-                        borderColor: enabled ? "var(--rule-strong)" : "var(--rule)",
-                        backgroundColor: enabled ? "var(--surface-2)" : "transparent",
-                        color: enabled ? "var(--ink)" : "var(--muted)",
-                      }}
-                    >
-                      <span className="font-medium">{label}</span>
-                      <span
-                        aria-hidden="true"
-                        className="relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors duration-180 ease-[var(--ease-out)]"
-                        style={{
-                          backgroundColor: enabled
-                            ? "var(--ink)"
-                            : "var(--surface-recessed)",
-                          boxShadow: "inset 0 0 0 1px var(--rule)",
-                        }}
-                      >
-                        <span
-                          className="pointer-events-none inline-block h-3.5 w-3.5 rounded-full transition-transform duration-180 ease-[var(--ease-out)] mt-[3px]"
-                          style={{
-                            backgroundColor: enabled ? "var(--surface)" : "var(--muted)",
-                            transform: enabled ? "translateX(19px)" : "translateX(3px)",
-                          }}
-                        />
-                      </span>
-                    </button>
-                  );
-                })}
+                    />
+                  </label>
+                ))}
               </div>
             </div>
           )}
@@ -907,36 +815,22 @@ export function LiveEditorDrawer({
         className="px-5 py-3.5 border-t flex items-center justify-between gap-3 shrink-0"
         style={{ borderColor: "var(--rule)", backgroundColor: "var(--surface)" }}
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            aria-hidden="true"
-            className="w-1.5 h-1.5 rounded-full shrink-0"
-            style={{
-              backgroundColor: saveError
-                ? "var(--danger)"
-                : savedFeedback
-                  ? "var(--success)"
-                  : "var(--muted)",
-              opacity: saveError || savedFeedback ? 1 : 0.45,
-            }}
-          />
-          <span
-            className="text-[11.5px] truncate"
-            style={{
-              color: saveError
-                ? "var(--danger)"
-                : savedFeedback
-                  ? "var(--success)"
-                  : "var(--muted)",
-            }}
-          >
-            {saveError
-              ? saveError
+        <span
+          className="text-[11.5px] truncate"
+          style={{
+            color: saveError
+              ? "var(--danger)"
               : savedFeedback
-                ? "Alterações salvas"
-                : "Prévia sincronizada"}
-          </span>
-        </div>
+                ? "var(--success)"
+                : "var(--muted)",
+          }}
+        >
+          {saveError
+            ? saveError
+            : savedFeedback
+              ? "Salvo no banco"
+              : "Edição em tempo real"}
+        </span>
 
         <button
           type="button"

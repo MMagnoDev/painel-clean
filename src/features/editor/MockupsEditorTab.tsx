@@ -149,7 +149,7 @@ export function MockupsEditorTab({
         </div>
 
         <label
-          className={`btn-bm-dark h-10 px-5 gap-2 shrink-0 cursor-pointer inline-flex items-center justify-center ${
+          className={`btn-bm-dark h-10 px-5 shrink-0 cursor-pointer inline-flex items-center justify-center ${
             busy ? "opacity-60 pointer-events-none" : ""
           }`}
         >
@@ -161,9 +161,6 @@ export function MockupsEditorTab({
             className="sr-only"
             disabled={busy}
           />
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M8 10.5V3.5M8 3.5L5.2 6.3M8 3.5L10.8 6.3M2.5 11.5V12.5C2.5 13.05 2.95 13.5 3.5 13.5H12.5C13.05 13.5 13.5 13.05 13.5 12.5V11.5" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
           <span>{uploadStatus ?? "Enviar imagens"}</span>
         </label>
       </div>
@@ -190,30 +187,16 @@ export function MockupsEditorTab({
 
       {mockups.length === 0 ? (
         <div
-          className="rounded-2xl border border-dashed p-12 text-center space-y-3 flex flex-col items-center"
+          className="rounded-2xl border border-dashed p-12 text-center space-y-3"
           style={{
             borderColor: "var(--rule-strong)",
             backgroundColor: "var(--surface-2)",
           }}
         >
-          <div
-            className="w-11 h-11 rounded-xl border flex items-center justify-center mb-1"
-            style={{
-              backgroundColor: "var(--surface)",
-              borderColor: "var(--rule)",
-              color: "var(--muted)",
-            }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="1.5" />
-              <circle cx="9" cy="10" r="1.5" fill="currentColor" />
-              <path d="M4 17l5-5 4 4 3-3 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
           <div className="text-[15px] font-medium" style={{ color: "var(--ink)" }}>
             Nenhuma imagem adicionada ainda
           </div>
-          <p className="text-[13px] max-w-md mx-auto leading-[1.55]" style={{ color: "var(--muted)" }}>
+          <p className="text-[13px] max-w-md mx-auto" style={{ color: "var(--muted)" }}>
             Envie a capa e os mockups do brand book em PNG, JPEG ou WebP. Você poderá definir a ordem, editar os títulos e escolher a imagem de destaque.
           </p>
         </div>
@@ -230,20 +213,18 @@ export function MockupsEditorTab({
                   backgroundColor: "var(--surface-2)",
                 }}
               >
-                {/* Thumbnail Preview */}
                 <div className="md:col-span-4 space-y-2.5">
                   <div
-                    className="relative rounded-xl overflow-hidden aspect-[16/10] bg-black/10 border"
+                    className="rounded-xl overflow-hidden aspect-[16/10] bg-black/10 border"
                     style={{ borderColor: "var(--rule)" }}
                   >
-                    <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md text-[10.5px] font-medium tabular-nums bg-black/65 text-white backdrop-blur-sm">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
                     {safeUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={safeUrl}
                         alt={item.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -257,15 +238,10 @@ export function MockupsEditorTab({
                     <button
                       type="button"
                       onClick={() => toggleFeatured(item.id)}
-                      aria-pressed={Boolean(item.featured)}
-                      className="h-8 px-3 rounded-lg text-[11.5px] font-medium cursor-pointer transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97]"
+                      className="h-8 px-3 rounded-lg text-[11.5px] font-medium cursor-pointer bm-state-transition"
                       style={{
-                        backgroundColor: item.featured
-                          ? "var(--ink)"
-                          : "var(--surface)",
-                        color: item.featured
-                          ? "var(--surface)"
-                          : "var(--ink-2)",
+                        backgroundColor: item.featured ? "var(--ink)" : "var(--surface)",
+                        color: item.featured ? "var(--surface)" : "var(--ink-2)",
                         border: "1px solid var(--rule)",
                       }}
                     >
@@ -276,44 +252,34 @@ export function MockupsEditorTab({
                       type="button"
                       onClick={() => moveItem(idx, -1)}
                       disabled={idx === 0}
-                      title="Mover para cima"
-                      aria-label="Mover imagem para cima"
-                      className="h-8 px-2.5 rounded-lg text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer transition-transform duration-150 active:scale-[0.95] disabled:opacity-35"
+                      className="h-8 px-2.5 rounded-lg text-[11.5px] font-medium cursor-pointer disabled:opacity-35"
                       style={{
                         backgroundColor: "var(--surface)",
                         color: "var(--ink-2)",
                         border: "1px solid var(--rule)",
                       }}
                     >
-                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M8 12.5V3.5M8 3.5L4.5 7M8 3.5L11.5 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                      <span>Subir</span>
+                      Subir
                     </button>
 
                     <button
                       type="button"
                       onClick={() => moveItem(idx, 1)}
                       disabled={idx === mockups.length - 1}
-                      title="Mover para baixo"
-                      aria-label="Mover imagem para baixo"
-                      className="h-8 px-2.5 rounded-lg text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer transition-transform duration-150 active:scale-[0.95] disabled:opacity-35"
+                      className="h-8 px-2.5 rounded-lg text-[11.5px] font-medium cursor-pointer disabled:opacity-35"
                       style={{
                         backgroundColor: "var(--surface)",
                         color: "var(--ink-2)",
                         border: "1px solid var(--rule)",
                       }}
                     >
-                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M8 3.5V12.5M8 12.5L4.5 9M8 12.5L11.5 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                      <span>Descer</span>
+                      Descer
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleRemove(item)}
-                      className="h-8 px-3 rounded-lg text-[11.5px] font-medium cursor-pointer ml-auto transition-opacity duration-150 hover:opacity-80 active:scale-[0.97]"
+                      className="h-8 px-3 rounded-lg text-[11.5px] font-medium cursor-pointer ml-auto"
                       style={{ color: "var(--danger)" }}
                     >
                       Remover
@@ -321,7 +287,6 @@ export function MockupsEditorTab({
                   </div>
                 </div>
 
-                {/* Editable Metadata */}
                 <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block space-y-1.5">
                     <span className="text-[12px] font-medium" style={{ color: "var(--ink-2)" }}>

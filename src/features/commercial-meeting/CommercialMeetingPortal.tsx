@@ -28,54 +28,14 @@ import {
 gsap.registerPlugin(ScrollTrigger);
 
 const CHAPTERS = [
-  {
-    id: "abertura",
-    label: "Abertura",
-    count: 1,
-    thumb: "/brands/subba/01_SUBBA_Tablet.webp",
-  },
-  {
-    id: "cenario",
-    label: "Cenário",
-    count: 1,
-    thumb: "/brands/subba/04_SUBBA_Selo_em_vidro.webp",
-  },
-  {
-    id: "assessoria",
-    label: "Assessoria",
-    count: 1,
-    thumb: "/brands/subba/11_SUBBA_Simbolo_entre_maos.webp",
-  },
-  {
-    id: "demonstracoes",
-    label: "Portfólio",
-    count: 6,
-    thumb: "/brands/subba/03_SUBBA_Cartaz_de_campanha.webp",
-  },
-  {
-    id: "app-treino",
-    label: "Aplicativo",
-    count: 1,
-    thumb: "/brands/subba/08_SUBBA_Assinatura_no_celular.webp",
-  },
-  {
-    id: "escala",
-    label: "Escala",
-    count: 1,
-    thumb: "/brands/subba/07_SUBBA_Peca_de_luz.webp",
-  },
-  {
-    id: "metodo",
-    label: "Processo",
-    count: 4,
-    thumb: "/brands/subba/12_SUBBA_Sinalizacao_de_recepcao.webp",
-  },
-  {
-    id: "investimento",
-    label: "Investimento",
-    count: 3,
-    thumb: "/brands/subba/10_SUBBA_Perfil_digital.webp",
-  },
+  { id: "abertura", label: "Abertura", count: 1, thumb: "/brands/subba/01_SUBBA_Tablet.webp" },
+  { id: "cenario", label: "Cenário", count: 1, thumb: "/brands/subba/04_SUBBA_Selo_em_vidro.webp" },
+  { id: "assessoria", label: "Assessoria", count: 1, thumb: "/brands/subba/11_SUBBA_Simbolo_entre_maos.webp" },
+  { id: "demonstracoes", label: "Portfólio", count: 6, thumb: "/brands/subba/03_SUBBA_Cartaz_de_campanha.webp" },
+  { id: "app-treino", label: "Aplicativo", count: 1, thumb: "/brands/subba/08_SUBBA_Assinatura_no_celular.webp" },
+  { id: "escala", label: "Escala", count: 1, thumb: "/brands/subba/07_SUBBA_Peca_de_luz.webp" },
+  { id: "metodo", label: "Processo", count: 4, thumb: "/brands/subba/12_SUBBA_Sinalizacao_de_recepcao.webp" },
+  { id: "investimento", label: "Investimento", count: 3, thumb: "/brands/subba/10_SUBBA_Perfil_digital.webp" },
 ];
 
 const DEMO_THUMBNAILS: Record<DemoModuleId, string> = {
@@ -107,21 +67,9 @@ const SEGMENT_LENSES: SegmentLens[] = [
     primaryDemo: "app-treino",
     primaryDemoLabel: "Abrir App de Treino",
     highlights: [
-      {
-        index: "01",
-        title: "Identidade e presença",
-        detail: "Instagram e site prontos para converter.",
-      },
-      {
-        index: "02",
-        title: "App com a sua marca",
-        detail: "Treino, execução e tempo por exercício.",
-      },
-      {
-        index: "03",
-        title: "Escala remota",
-        detail: "Mais alunos sem perder proximidade.",
-      },
+      { index: "01", title: "Identidade e presença", detail: "Instagram e site prontos para converter." },
+      { index: "02", title: "App com a sua marca", detail: "Treino, execução e tempo por exercício." },
+      { index: "03", title: "Escala remota", detail: "Mais alunos sem perder proximidade." },
     ],
     image: "/brands/subba/08_SUBBA_Assinatura_no_celular.webp",
   },
@@ -133,21 +81,9 @@ const SEGMENT_LENSES: SegmentLens[] = [
     primaryDemo: "sites",
     primaryDemoLabel: "Ver jornada de Site",
     highlights: [
-      {
-        index: "01",
-        title: "Autoridade visual",
-        detail: "Consistência do consultório ao digital.",
-      },
-      {
-        index: "02",
-        title: "Site objetivo",
-        detail: "Procedimentos claros e contato imediato.",
-      },
-      {
-        index: "03",
-        title: "Retorno ativo",
-        detail: "Nenhum paciente perdido no WhatsApp.",
-      },
+      { index: "01", title: "Autoridade visual", detail: "Consistência do consultório ao digital." },
+      { index: "02", title: "Site objetivo", detail: "Procedimentos claros e contato imediato." },
+      { index: "03", title: "Retorno ativo", detail: "Nenhum paciente perdido no WhatsApp." },
     ],
     image: "/brands/subba/04_SUBBA_Selo_em_vidro.webp",
   },
@@ -159,21 +95,9 @@ const SEGMENT_LENSES: SegmentLens[] = [
     primaryDemo: "identidade",
     primaryDemoLabel: "Explorar Brand Portal",
     highlights: [
-      {
-        index: "01",
-        title: "Brand Portal vivo",
-        detail: "Guia e arquivos prontos para o time.",
-      },
-      {
-        index: "02",
-        title: "Site comercial",
-        detail: "Portfólio centralizado para orçamentos.",
-      },
-      {
-        index: "03",
-        title: "CRM e gestão",
-        detail: "Funil claro e prazos visíveis.",
-      },
+      { index: "01", title: "Brand Portal vivo", detail: "Guia e arquivos prontos para o time." },
+      { index: "02", title: "Site comercial", detail: "Portfólio centralizado para orçamentos." },
+      { index: "03", title: "CRM e gestão", detail: "Funil claro e prazos visíveis." },
     ],
     image: "/brands/subba/01_SUBBA_Tablet.webp",
   },
@@ -185,21 +109,9 @@ const SEGMENT_LENSES: SegmentLens[] = [
     primaryDemo: "fotos-ia",
     primaryDemoLabel: "Ver direção visual",
     highlights: [
-      {
-        index: "01",
-        title: "Diagnóstico direto",
-        detail: "Foco no que destrava crescimento.",
-      },
-      {
-        index: "02",
-        title: "Direção contínua",
-        detail: "Ensaios IA e campanhas alinhadas.",
-      },
-      {
-        index: "03",
-        title: "Prazo visível",
-        detail: "Cronograma claro do início ao lançamento.",
-      },
+      { index: "01", title: "Diagnóstico direto", detail: "Foco no que destrava crescimento." },
+      { index: "02", title: "Direção contínua", detail: "Ensaios IA e campanhas alinhadas." },
+      { index: "03", title: "Prazo visível", detail: "Cronograma claro do início ao lançamento." },
     ],
     image: "/brands/subba/11_SUBBA_Simbolo_entre_maos.webp",
   },
@@ -279,18 +191,18 @@ export function CommercialMeetingPortal({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".cm-hero-stagger",
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.65, stagger: 0.08, ease: "power3.out" }
+        { opacity: 0.2, y: 12 },
+        { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: "power3.out" }
       );
 
       gsap.utils.toArray<HTMLElement>(".cm-reveal").forEach((node) => {
         gsap.fromTo(
           node,
-          { opacity: 0, y: 18 },
+          { opacity: 0, y: 16 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.65,
+            duration: 0.55,
             ease: "power3.out",
             scrollTrigger: {
               trigger: node,
@@ -353,7 +265,7 @@ export function CommercialMeetingPortal({
       <div
         ref={rootRef}
         data-theme={themeMode}
-        className="min-h-screen transition-colors duration-300"
+        className="min-h-screen transition-colors duration-200"
         style={{
           backgroundColor: "var(--shell-bg)",
           color: "var(--ink)",
@@ -371,7 +283,7 @@ export function CommercialMeetingPortal({
             transform: sidebarCollapsed ? "translateX(-100%)" : "translateX(0)",
             opacity: sidebarCollapsed ? 0 : 1,
             pointerEvents: sidebarCollapsed ? "none" : "auto",
-            transitionTimingFunction: "var(--ease-out)",
+            transitionTimingFunction: "var(--ease)",
           }}
         >
           <div>
@@ -433,7 +345,7 @@ export function CommercialMeetingPortal({
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className="w-6 h-6 rounded-[6px] shrink-0 overflow-hidden transition-transform duration-300 group-hover:scale-[1.08]"
+                        className="w-6 h-6 rounded-[6px] shrink-0 overflow-hidden"
                         style={{ boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.08)" }}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -441,6 +353,7 @@ export function CommercialMeetingPortal({
                           src={chap.thumb}
                           alt=""
                           loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       </span>
@@ -466,7 +379,7 @@ export function CommercialMeetingPortal({
             </nav>
           </div>
 
-          <div className="pt-3 mt-4 border-t space-y-2" style={{ borderColor: "var(--rule)" }}>
+          <div className="pt-3 mt-4 space-y-2">
             {isAuthenticated && (
               <div className="grid grid-cols-2 gap-1.5">
                 <Link href="/dashboard" className="btn-bm-secondary h-8 px-2.5">
@@ -489,11 +402,8 @@ export function CommercialMeetingPortal({
             )}
 
             <div
-              className="grid grid-cols-2 p-[3px] rounded-[10px] border"
-              style={{
-                backgroundColor: "var(--surface-recessed)",
-                borderColor: "var(--rule)",
-              }}
+              className="grid grid-cols-2 p-[3px] rounded-[10px]"
+              style={{ backgroundColor: "var(--surface-recessed)" }}
             >
               {(["light", "dark"] as const).map((mode) => (
                 <button
@@ -526,11 +436,11 @@ export function CommercialMeetingPortal({
           <button
             type="button"
             onClick={() => setSidebarCollapsed(false)}
-            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 h-9 px-4 rounded-full text-[12px] font-medium cursor-pointer backdrop-blur-md border border-white/15 transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
+            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 h-9 px-4 rounded-full text-[12px] font-medium cursor-pointer transition-transform hover:scale-[1.03]"
             style={{
-              backgroundColor: "rgba(14,16,21,0.88)",
+              backgroundColor: "rgba(14,16,21,0.9)",
               color: "#FFFFFF",
-              boxShadow: "0 12px 32px rgba(0,0,0,0.32)",
+              boxShadow: "0 12px 32px rgba(0,0,0,0.28)",
             }}
           >
             Mostrar menu (F)
@@ -544,11 +454,10 @@ export function CommercialMeetingPortal({
           }`}
         >
           <div
-            className="overflow-clip border"
+            className="overflow-clip"
             style={{
               borderRadius: "var(--radius-stage)",
               backgroundColor: "var(--surface)",
-              borderColor: "var(--rule)",
               boxShadow: "var(--shadow-stage)",
             }}
           >
@@ -572,16 +481,14 @@ export function CommercialMeetingPortal({
 
               <div className="relative z-10 flex-1 flex flex-col justify-between">
                 <div className="flex flex-wrap items-center justify-between gap-4 cm-hero-stagger">
-                  <div>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/brands/clean-design/logo-clean-white.svg"
-                      alt="Clean Design"
-                      className="h-9 sm:h-11 w-auto object-contain"
-                    />
-                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/brands/clean-design/logo-clean-white.svg"
+                    alt="Clean Design"
+                    className="h-9 sm:h-11 w-auto object-contain"
+                  />
 
-                  <div className="flex items-center gap-6 text-[12px] text-white/80 tabular-nums">
+                  <div className="flex items-center gap-6 text-[12px] text-white/80">
                     <span className="hidden sm:inline">Assessoria de Marca & Tecnologia</span>
                     <span>{presentation.client.dateLabel}</span>
                   </div>
@@ -619,7 +526,7 @@ export function CommercialMeetingPortal({
                           key={stat.label}
                           type="button"
                           onClick={() => handleNavigate(stat.target)}
-                          className="text-left p-2.5 -m-2 rounded-xl cursor-pointer transition-[background-color,transform] duration-200 ease-[var(--ease-out)] hover:bg-white/10 hover:-translate-y-0.5 active:scale-[0.97]"
+                          className="text-left p-2 -m-2 rounded-xl cursor-pointer transition-[background-color,transform] duration-200 hover:bg-white/10 hover:-translate-y-0.5"
                         >
                           <div className="text-[22px] font-medium tabular-nums tracking-[-0.02em] leading-none">
                             {stat.value}
@@ -635,17 +542,15 @@ export function CommercialMeetingPortal({
               </div>
             </section>
 
-            {/* 02 · CENÁRIO ATUAL VS ASSESSORIA CLEAN */}
             <BeforeAfterSection />
 
-            {/* 03 · A ASSESSORIA (ONE SERENE SEGMENT LENS, ZERO CLUTTER) */}
+            {/* 03 · A ASSESSORIA */}
             <BrandMediaSection
               id="assessoria"
               title="Assessoria"
               subtitle="Escolha o perfil."
             >
               <div className="cm-reveal space-y-5">
-                {/* Single Refined Segmented Control with Gliding Pill */}
                 <div
                   ref={segmentListRef}
                   className="relative inline-flex flex-wrap p-1 rounded-full gap-1 border"
@@ -665,7 +570,7 @@ export function CommercialMeetingPortal({
                       backgroundColor: "var(--ink)",
                       transform: `translate3d(${pillStyle.left}px, 0, 0)`,
                       transition: pillStyle.ready
-                        ? "transform 360ms cubic-bezier(0.23, 1, 0.32, 1), width 360ms cubic-bezier(0.23, 1, 0.32, 1)"
+                        ? "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), width 340ms cubic-bezier(0.22, 1, 0.36, 1)"
                         : "none",
                     }}
                   />
@@ -677,7 +582,7 @@ export function CommercialMeetingPortal({
                         type="button"
                         data-profile={lens.id}
                         onClick={() => setSelectedProfile(lens.id)}
-                        className="relative z-10 h-9 px-5 rounded-full text-[12.5px] font-medium cursor-pointer bg-transparent transition-colors duration-200 active:scale-[0.98]"
+                        className="relative z-10 h-9 px-5 rounded-full text-[12.5px] font-medium cursor-pointer bg-transparent transition-colors duration-200"
                         style={{
                           color: active ? "var(--surface)" : "var(--muted)",
                         }}
@@ -688,20 +593,21 @@ export function CommercialMeetingPortal({
                   })}
                 </div>
 
-                {/* Craft Asymmetric Editorial Card (Dark Visual Left + Clean 3-Row Outcome Right) */}
                 <div
                   key={activeLens.id}
                   className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch cm-panel-swap"
                 >
                   <div
-                    className="lg:col-span-7 relative rounded-2xl border border-white/10 overflow-hidden p-8 sm:p-11 flex flex-col justify-between min-h-[380px] text-white group"
+                    className="lg:col-span-7 relative rounded-2xl overflow-hidden p-8 sm:p-11 flex flex-col justify-between min-h-[380px] text-white group"
                     style={{ backgroundColor: "#0D0E12" }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={activeLens.image}
                       alt={activeLens.label}
-                      className="absolute inset-0 w-full h-full object-cover opacity-45 scale-[1.02] transition-transform duration-1000 ease-[var(--ease-out)] group-hover:scale-[1.05] pointer-events-none"
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 w-full h-full object-cover opacity-45 transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.03] pointer-events-none"
                     />
                     <div
                       aria-hidden="true"
@@ -712,8 +618,8 @@ export function CommercialMeetingPortal({
                       }}
                     />
 
-                    <div className="relative z-10 flex items-center text-[11.5px] text-white/70">
-                      <span>{activeLens.label}</span>
+                    <div className="relative z-10 text-[11.5px] text-white/65">
+                      {activeLens.label}
                     </div>
 
                     <div className="relative z-10 space-y-4 my-8 max-w-xl">
@@ -723,7 +629,7 @@ export function CommercialMeetingPortal({
                       >
                         {activeLens.headline}
                       </h3>
-                      <p className="text-[14px] leading-[1.6] text-white/78">
+                      <p className="text-[14px] leading-[1.6] text-white/75">
                         {activeLens.subline}
                       </p>
                     </div>
@@ -732,20 +638,19 @@ export function CommercialMeetingPortal({
                       <button
                         type="button"
                         onClick={() => setOpenDemoId(activeLens.primaryDemo)}
-                        className="h-10 px-5 rounded-full bg-white text-[#0D0E12] text-[12px] font-medium cursor-pointer transition-[background-color,transform] duration-200 hover:bg-white/92 hover:scale-[1.02] active:scale-[0.97]"
+                        className="h-10 px-5 rounded-full bg-white text-[#0D0E12] text-[12px] font-medium cursor-pointer transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
                       >
                         {activeLens.primaryDemoLabel}
                       </button>
                     </div>
                   </div>
 
-                  {/* Right: Quiet Architectural 3-Row Stack */}
                   <div
                     className="lg:col-span-5 rounded-2xl border px-7 sm:px-8 flex flex-col justify-center divide-y"
                     style={{
                       backgroundColor: "var(--surface)",
                       borderColor: "var(--rule)",
-                      boxShadow: "var(--shadow-card)",
+                      boxShadow: "var(--shadow-subtle)",
                     }}
                   >
                     {activeLens.highlights.map((item) => (
@@ -754,19 +659,11 @@ export function CommercialMeetingPortal({
                         className="py-6 space-y-1.5"
                         style={{ borderColor: "var(--rule)" }}
                       >
-                        <div className="flex items-baseline justify-between gap-3">
-                          <div
-                            className="text-[15.5px] font-medium tracking-[-0.02em]"
-                            style={{ color: "var(--ink)" }}
-                          >
-                            {item.title}
-                          </div>
-                          <span
-                            className="text-[11px] font-medium tabular-nums shrink-0"
-                            style={{ color: "var(--brand)" }}
-                          >
-                            {item.index}
-                          </span>
+                        <div
+                          className="text-[15.5px] font-medium tracking-[-0.02em]"
+                          style={{ color: "var(--ink)" }}
+                        >
+                          {item.title}
                         </div>
                         <p
                           className="text-[13px] leading-[1.55]"
@@ -781,7 +678,6 @@ export function CommercialMeetingPortal({
               </div>
             </BrandMediaSection>
 
-            {/* 03 · PORTFÓLIO DE ENTREGAS (BORDERLESS VISUAL GALLERY) */}
             <ChapterBanner
               title="Portfólio"
               thesis="Seis frentes em uso real."
@@ -794,7 +690,7 @@ export function CommercialMeetingPortal({
               subtitle="Clique para explorar."
             >
               <div className="cm-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {DEMO_MODULES.map((mod, idx) => (
+                {DEMO_MODULES.map((mod) => (
                   <figure
                     key={mod.id}
                     onClick={() => setOpenDemoId(mod.id)}
@@ -806,49 +702,35 @@ export function CommercialMeetingPortal({
                         setOpenDemoId(mod.id);
                       }
                     }}
-                    className="group relative rounded-2xl border overflow-hidden aspect-[4/3] cursor-pointer bg-black/10 transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-out)] hover:-translate-y-0.5 active:scale-[0.985]"
-                    style={{
-                      borderColor: "var(--rule)",
-                      boxShadow: "var(--shadow-card)",
-                    }}
+                    className="group relative rounded-2xl overflow-hidden aspect-[4/3] cursor-pointer bg-black/10"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={DEMO_THUMBNAILS[mod.id]}
                       alt={mod.title}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-500 ease-[var(--ease)] group-hover:scale-[1.03]"
                     />
                     <div
                       aria-hidden="true"
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(180deg, rgba(10,11,14,0.08) 0%, rgba(10,11,14,0.16) 50%, rgba(10,11,14,0.82) 100%)",
+                          "linear-gradient(180deg, rgba(10,11,14,0.06) 0%, rgba(10,11,14,0.14) 50%, rgba(10,11,14,0.78) 100%)",
                       }}
                     />
 
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-3.5 right-3.5 px-2.5 h-6 rounded-full text-[10.5px] font-medium text-white backdrop-blur-md border border-white/15 bg-black/45 opacity-0 translate-y-0.5 transition-[opacity,transform] duration-200 group-hover:opacity-100 group-hover:translate-y-0 inline-flex items-center gap-1"
-                    >
-                      Explorar
-                    </span>
-
-                    <figcaption className="absolute inset-x-0 bottom-0 p-5 text-white flex items-baseline justify-between gap-3">
+                    <figcaption className="absolute inset-x-0 bottom-0 p-5 text-white">
                       <div className="text-[16px] font-medium tracking-[-0.02em] leading-snug">
                         {mod.title}
                       </div>
-                      <span className="text-[11px] tabular-nums text-white/60 shrink-0">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
                     </figcaption>
                   </figure>
                 ))}
               </div>
             </BrandMediaSection>
 
-            {/* 04 · DEMONSTRAÇÃO PRINCIPAL: APP DE TREINO */}
             <ChapterBanner
               title="Aplicativo"
               thesis="Sua marca no bolso do aluno."
@@ -870,11 +752,9 @@ export function CommercialMeetingPortal({
               </div>
             </BrandMediaSection>
 
-            {/* 05 · SIMULADOR DE ESCALA & COMPARATIVO */}
             <ScaleSimulatorSection />
             <ComparisonSection />
 
-            {/* 06 · PROCESSO DE ENTREGA */}
             <BrandMediaSection
               id="metodo"
               title="Processo"
@@ -885,24 +765,17 @@ export function CommercialMeetingPortal({
                 style={{
                   backgroundColor: "var(--surface)",
                   borderColor: "var(--rule)",
-                  boxShadow: "var(--shadow-card)",
+                  boxShadow: "var(--shadow-subtle)",
                 }}
               >
-                {CLEAN_OPENING.etapasProcesso.map((etapa, idx) => (
+                {CLEAN_OPENING.etapasProcesso.map((etapa) => (
                   <div
                     key={etapa.step}
                     className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-baseline"
                     style={{ borderColor: "var(--rule)" }}
                   >
-                    <div
-                      className="md:col-span-2 flex items-center gap-2.5 text-[12px] tabular-nums"
-                      style={{ color: "var(--muted)" }}
-                    >
-                      <span className="font-medium" style={{ color: "var(--brand)" }}>
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span className="opacity-35">·</span>
-                      <span>{etapa.timeline}</span>
+                    <div className="md:col-span-2 text-[12px]" style={{ color: "var(--muted)" }}>
+                      {etapa.timeline}
                     </div>
                     <div
                       className="md:col-span-4 text-[17px] font-medium tracking-[-0.025em]"
@@ -911,7 +784,7 @@ export function CommercialMeetingPortal({
                       {etapa.title}
                     </div>
                     <p
-                      className="md:col-span-6 text-[13.5px] leading-[1.58]"
+                      className="md:col-span-6 text-[13.5px] leading-[1.55]"
                       style={{ color: "var(--muted)" }}
                     >
                       {etapa.detail}
@@ -921,7 +794,6 @@ export function CommercialMeetingPortal({
               </div>
             </BrandMediaSection>
 
-            {/* 07 · FORMATOS DA ASSESSORIA & FAQ */}
             <AdvisoryTiersAndFaqSection
               contactUrl={
                 presentation.commercial.contactCtaUrl || "https://wa.me/5521981940538"
@@ -932,22 +804,23 @@ export function CommercialMeetingPortal({
             {/* Full-Bleed Photographic Closing Card */}
             <div
               className="px-8 sm:px-10 lg:px-12 pb-12"
-              style={{ backgroundColor: "var(--stage-bg, var(--shell-bg))" }}
+              style={{ backgroundColor: "var(--shell-bg)" }}
             >
-              <div className="cm-reveal relative rounded-2xl border border-white/12 overflow-hidden min-h-[340px] flex flex-col justify-between p-8 sm:p-10 lg:p-12 text-white select-none group">
+              <div className="cm-reveal relative rounded-2xl overflow-hidden min-h-[340px] flex flex-col justify-between p-8 sm:p-10 lg:p-12 text-white select-none">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/brands/subba/12_SUBBA_Sinalizacao_de_recepcao.webp"
                   alt="Clean Design"
                   loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-[var(--ease-out)] group-hover:scale-[1.025] pointer-events-none"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                 />
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      "linear-gradient(180deg, rgba(10,12,12,0.52) 0%, rgba(10,12,12,0.46) 45%, rgba(10,12,12,0.88) 100%)",
+                      "linear-gradient(180deg, rgba(10,12,12,0.48) 0%, rgba(10,12,12,0.46) 45%, rgba(10,12,12,0.86) 100%)",
                   }}
                 />
                 <div className="relative z-10 max-w-2xl">
@@ -956,7 +829,7 @@ export function CommercialMeetingPortal({
                     style={{ fontSize: "clamp(2rem, 4.2vw, 3.5rem)" }}
                   >
                     <span className="text-white block">Clean Design.</span>
-                    <span className="text-white/60 block">Sua marca no próximo nível.</span>
+                    <span className="text-white/55 block">Sua marca no próximo nível.</span>
                   </h2>
                 </div>
                 <div className="relative z-10 mt-12 flex items-end justify-end">
@@ -964,7 +837,7 @@ export function CommercialMeetingPortal({
                     href={presentation.commercial.contactCtaUrl || "https://wa.me/5521981940538"}
                     target="_blank"
                     rel="noreferrer"
-                    className="h-10 px-6 rounded-full bg-white text-[#0B0D12] text-[12px] font-medium inline-flex items-center hover:bg-white/92 transition-[background-color,transform] duration-200 hover:scale-[1.02] active:scale-[0.97] shrink-0"
+                    className="h-10 px-6 rounded-full bg-white text-[#0B0D12] text-[12px] font-medium inline-flex items-center hover:bg-white/90 transition-[background-color,transform] duration-200 hover:scale-[1.02] shrink-0"
                   >
                     Montar proposta
                   </a>
@@ -977,11 +850,11 @@ export function CommercialMeetingPortal({
         {/* Discreet Floating Seller Roteiro Drawer (OFF by default) */}
         {sellerGuideOpen && (
           <div
-            className="fixed bottom-5 right-5 z-50 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl p-5 border text-white space-y-3 backdrop-blur-xl"
+            className="fixed bottom-5 right-5 z-50 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl p-5 border text-white space-y-3"
             style={{
-              backgroundColor: "rgba(13,14,18,0.92)",
+              backgroundColor: "rgba(13,14,18,0.95)",
               borderColor: "rgba(255,255,255,0.14)",
-              boxShadow: "0 20px 60px rgba(0,0,0,0.42)",
+              boxShadow: "0 20px 60px rgba(0,0,0,0.4)",
             }}
           >
             <div className="flex items-center justify-between gap-2">

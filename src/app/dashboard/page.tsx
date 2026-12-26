@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -26,13 +26,6 @@ const STATUS_LABEL: Record<PresentationStatus, string> = {
   approved: "Aprovada",
 };
 
-const STATUS_DOT_COLOR: Record<PresentationStatus, string> = {
-  draft: "var(--muted)",
-  ready: "var(--royal)",
-  presented: "#D97706",
-  approved: "var(--success)",
-};
-
 const FILTER_OPTIONS: { id: "all" | PresentationStatus; label: string }[] = [
   { id: "all", label: "Todas" },
   { id: "ready", label: "Prontas" },
@@ -42,26 +35,6 @@ const FILTER_OPTIONS: { id: "all" | PresentationStatus; label: string }[] = [
 ];
 
 type ViewMode = "grid" | "list";
-
-function ArrowUpRightIcon({ size = 12 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M4.75 11.25L11.25 4.75M11.25 4.75H6M11.25 4.75V10"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function getSectorLabel(item: Presentation): string {
   const company = item.client.companyName.trim().toLowerCase();
@@ -74,7 +47,6 @@ function getSectorLabel(item: Presentation): string {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<Presentation[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -132,30 +104,6 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    const isEditable = (target: EventTarget | null) => {
-      if (!(target instanceof HTMLElement)) return false;
-      const tag = target.tagName;
-      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "/" && !isEditable(e.target)) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-        return;
-      }
-      if (e.key === "Escape") {
-        setOpenMenuId(null);
-        setAccountMenuOpen(false);
-        setCreateMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  useEffect(() => {
     if (!openMenuId && !accountMenuOpen && !createMenuOpen) return;
 
     const handlePointerDown = (e: MouseEvent) => {
@@ -171,9 +119,19 @@ export default function DashboardPage() {
       }
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenMenuId(null);
+        setAccountMenuOpen(false);
+        setCreateMenuOpen(false);
+      }
+    };
+
     document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [openMenuId, accountMenuOpen, createMenuOpen]);
 
@@ -329,45 +287,37 @@ export default function DashboardPage() {
       className="min-h-screen"
       style={{ backgroundColor: "var(--shell-bg)", color: "var(--ink)" }}
     >
-      {/* Translucent Studio Top Bar */}
+      {/* Clean Minimal Top Bar (solid surface, zero backdrop-blur stall) */}
       <header
         className="sticky top-0 z-40 border-b"
         style={{
-          backgroundColor: "var(--surface-glass)",
+          backgroundColor: "var(--shell-bg)",
           borderColor: "var(--rule)",
-          backdropFilter: "blur(20px) saturate(180%)",
-          WebkitBackdropFilter: "blur(20px) saturate(180%)",
         }}
       >
         <div className="max-w-[1280px] mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-4">
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-2.5 min-w-0 hover:opacity-85 transition-opacity"
-          >
+          <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
             <span
-              className="w-7.5 h-7.5 rounded-[8px] flex items-center justify-center shrink-0"
+              className="w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0"
               style={{
                 backgroundColor: "var(--ink)",
                 color: "var(--surface)",
-                boxShadow:
-                  "inset 0 1px 0 rgba(255,255,255,0.16), 0 1px 3px rgba(0,0,0,0.16)",
               }}
             >
               <span className="text-[11px] font-semibold tracking-[-0.04em]">
                 BM
               </span>
             </span>
-            <span className="text-[14px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+            <span className="text-[13.5px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
               BrandMedia
             </span>
           </Link>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Theme Toggle */}
             <button
               type="button"
               onClick={handleToggleTheme}
-              title={themeMode === "light" ? "Ativar modo escuro" : "Ativar modo claro"}
+              title={themeMode === "light" ? "Modo escuro" : "Modo claro"}
               aria-label={themeMode === "light" ? "Ativar modo escuro" : "Ativar modo claro"}
               className="w-[34px] h-[34px] rounded-full border inline-flex items-center justify-center cursor-pointer btn-press hover:border-[var(--rule-strong)] hover:text-[var(--ink)]"
               style={{
@@ -376,7 +326,7 @@ export default function DashboardPage() {
                 color: "var(--muted)",
               }}
             >
-              <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 {themeMode === "light" ? (
                   <path
                     d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3Z"
@@ -388,7 +338,7 @@ export default function DashboardPage() {
                   <>
                     <circle cx="8" cy="8" r="2.8" stroke="currentColor" strokeWidth="1.4" />
                     <path
-                      d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6"
+                      d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5"
                       stroke="currentColor"
                       strokeWidth="1.3"
                       strokeLinecap="round"
@@ -398,7 +348,6 @@ export default function DashboardPage() {
               </svg>
             </button>
 
-            {/* Create Dropdown */}
             <div className="relative" data-create-menu-root>
               <button
                 type="button"
@@ -428,10 +377,10 @@ export default function DashboardPage() {
               {createMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-11 w-76 rounded-xl border p-1.5 z-50 space-y-1 origin-top-right bm-popover-in"
+                  className="absolute right-0 top-11 w-72 rounded-xl border p-1.5 z-50 space-y-1"
                   style={{
                     backgroundColor: "var(--surface)",
-                    borderColor: "var(--rule-strong)",
+                    borderColor: "var(--rule)",
                     boxShadow: "var(--shadow-popover)",
                   }}
                 >
@@ -439,65 +388,32 @@ export default function DashboardPage() {
                     type="button"
                     role="menuitem"
                     onClick={() => handleCreate("branding")}
-                    className="w-full p-2.5 rounded-lg text-left hover:bg-[var(--surface-recessed)] transition-colors cursor-pointer flex items-start gap-2.5"
+                    className="w-full p-2.5 rounded-lg text-left hover:bg-[var(--surface-recessed)] transition-colors cursor-pointer"
                   >
-                    <span
-                      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border"
-                      style={{
-                        backgroundColor: "var(--surface-2)",
-                        borderColor: "var(--rule)",
-                        color: "var(--ink)",
-                      }}
-                    >
-                      <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="2.25" y="2.25" width="5" height="5" rx="1.2" stroke="currentColor" strokeWidth="1.35" />
-                        <circle cx="11.25" cy="4.75" r="2.5" stroke="currentColor" strokeWidth="1.35" />
-                        <path d="M2.25 13.5L5.25 9.25L8.25 13.5H2.25Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-                        <rect x="9.5" y="9.25" width="4.25" height="4.25" rx="1" stroke="currentColor" strokeWidth="1.3" />
-                      </svg>
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[12.5px] font-medium" style={{ color: "var(--ink)" }}>
-                        Identidade Visual & Branding
-                      </span>
-                      <span className="block text-[11px] mt-0.5 leading-snug" style={{ color: "var(--muted)" }}>
-                        Brand portal com logo, paleta, tipografia e mockups
-                      </span>
-                    </span>
+                    <div className="text-[12.5px] font-medium" style={{ color: "var(--ink)" }}>
+                      Identidade Visual & Branding
+                    </div>
+                    <div className="text-[11px] mt-0.5" style={{ color: "var(--muted)" }}>
+                      Brand portal com logo, paleta, tipografia e mockups
+                    </div>
                   </button>
                   <button
                     type="button"
                     role="menuitem"
                     onClick={() => handleCreate("commercial")}
-                    className="w-full p-2.5 rounded-lg text-left hover:bg-[var(--surface-recessed)] transition-colors cursor-pointer flex items-start gap-2.5"
+                    className="w-full p-2.5 rounded-lg text-left hover:bg-[var(--surface-recessed)] transition-colors cursor-pointer"
                   >
-                    <span
-                      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border"
-                      style={{
-                        backgroundColor: "var(--surface-2)",
-                        borderColor: "var(--rule)",
-                        color: "var(--ink)",
-                      }}
-                    >
-                      <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <rect x="2" y="2.75" width="12" height="8.5" rx="1.5" stroke="currentColor" strokeWidth="1.35" />
-                        <path d="M5.5 13.5H10.5M8 11.25V13.5" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
-                      </svg>
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[12.5px] font-medium" style={{ color: "var(--ink)" }}>
-                        Reunião Comercial · Assessoria
-                      </span>
-                      <span className="block text-[11px] mt-0.5 leading-snug" style={{ color: "var(--muted)" }}>
-                        Diagnóstico ao vivo, falas, demonstrações e App de Treino
-                      </span>
-                    </span>
+                    <div className="text-[12.5px] font-medium" style={{ color: "var(--ink)" }}>
+                      Reunião Comercial · Assessoria
+                    </div>
+                    <div className="text-[11px] mt-0.5" style={{ color: "var(--muted)" }}>
+                      Diagnóstico ao vivo, falas, demonstrações e App de Treino
+                    </div>
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Account & Workspace Menu */}
             <div className="relative" data-account-menu-root>
               <button
                 type="button"
@@ -518,10 +434,10 @@ export default function DashboardPage() {
               {accountMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-11 w-60 rounded-xl border p-1.5 z-50 origin-top-right bm-popover-in"
+                  className="absolute right-0 top-11 w-60 rounded-xl border p-1.5 z-50"
                   style={{
                     backgroundColor: "var(--surface)",
-                    borderColor: "var(--rule-strong)",
+                    borderColor: "var(--rule)",
                     boxShadow: "var(--shadow-popover)",
                   }}
                 >
@@ -553,9 +469,7 @@ export default function DashboardPage() {
                     style={{ color: "var(--ink)" }}
                   >
                     <span>Vitrine demo</span>
-                    <span className="opacity-55">
-                      <ArrowUpRightIcon size={12} />
-                    </span>
+                    <span className="text-[11px] opacity-45">↗</span>
                   </Link>
 
                   {userEmail && (
@@ -584,10 +498,8 @@ export default function DashboardPage() {
       </header>
 
       <main className="max-w-[1280px] mx-auto px-6 sm:px-10 pt-10 pb-20 space-y-8">
-        {/* Error Banner */}
         {errorMsg && (
           <div
-            role="alert"
             className="rounded-xl px-4 py-3 text-[13px] border flex items-center justify-between gap-4"
             style={{
               borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)",
@@ -606,24 +518,24 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Calm Header + Search + Segmented View Toggle */}
+        {/* Calm Header + Search + View Toggle */}
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h1
               style={{
                 fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.65rem, 2.4vw, 2.05rem)",
+                fontSize: "clamp(1.6rem, 2.4vw, 2rem)",
                 fontWeight: 500,
-                letterSpacing: "-0.036em",
-                lineHeight: 1.06,
+                letterSpacing: "-0.035em",
+                lineHeight: 1.08,
                 color: "var(--ink)",
               }}
             >
               Apresentações
             </h1>
 
-            <div className="flex items-center gap-2.5">
-              <div className="relative flex-1 sm:w-68">
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 sm:w-64">
                 <svg
                   width="13.5"
                   height="13.5"
@@ -642,24 +554,22 @@ export default function DashboardPage() {
                   />
                 </svg>
                 <input
-                  ref={searchInputRef}
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Buscar empresa ou marca"
-                  aria-label="Buscar apresentações"
-                  className="w-full h-9 pl-9 pr-8 rounded-[10px] text-[13px] border border-transparent transition-[background-color,border-color,box-shadow] duration-180 ease-[var(--ease-out)] focus:outline-none focus:bg-[var(--surface)] focus:border-[var(--rule-strong)]"
+                  placeholder="Buscar..."
+                  className="w-full h-9 pl-9 pr-7 rounded-[10px] text-[13px] border border-transparent transition-[background-color,border-color] duration-150 focus:outline-none focus:bg-[var(--surface)] focus:border-[var(--rule-strong)]"
                   style={{
                     backgroundColor: "var(--surface-recessed)",
                     color: "var(--ink)",
                   }}
                 />
-                {search ? (
+                {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
                     aria-label="Limpar busca"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md inline-flex items-center justify-center cursor-pointer hover:bg-[var(--surface-recessed)]"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full inline-flex items-center justify-center cursor-pointer hover:bg-black/5"
                     style={{ color: "var(--muted)" }}
                   >
                     <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -671,38 +581,23 @@ export default function DashboardPage() {
                       />
                     </svg>
                   </button>
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="bm-kbd absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"
-                  >
-                    /
-                  </span>
                 )}
               </div>
 
-              <div
-                className="flex items-center p-[3px] rounded-[10px] shrink-0"
-                role="group"
-                aria-label="Modo de visualização"
-                style={{
-                  backgroundColor: "var(--surface-recessed)",
-                }}
-              >
+              <div className="flex items-center gap-0.5 shrink-0" role="group" aria-label="Modo de visualização">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
                   title="Grade"
                   aria-label="Visualização em grade"
                   aria-pressed={viewMode === "grid"}
-                  className="w-7.5 h-7.5 rounded-[7px] inline-flex items-center justify-center cursor-pointer bm-state-transition"
+                  className="w-8 h-8 rounded-lg inline-flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--surface-recessed)]"
                   style={{
-                    backgroundColor: viewMode === "grid" ? "var(--surface)" : "transparent",
                     color: viewMode === "grid" ? "var(--ink)" : "var(--muted)",
-                    boxShadow: viewMode === "grid" ? "var(--shadow-subtle)" : "none",
+                    opacity: viewMode === "grid" ? 1 : 0.65,
                   }}
                 >
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <rect x="2.2" y="2.2" width="4.8" height="4.8" rx="1.2" stroke="currentColor" strokeWidth="1.35" />
                     <rect x="9" y="2.2" width="4.8" height="4.8" rx="1.2" stroke="currentColor" strokeWidth="1.35" />
                     <rect x="2.2" y="9" width="4.8" height="4.8" rx="1.2" stroke="currentColor" strokeWidth="1.35" />
@@ -715,14 +610,13 @@ export default function DashboardPage() {
                   title="Lista"
                   aria-label="Visualização em lista"
                   aria-pressed={viewMode === "list"}
-                  className="w-7.5 h-7.5 rounded-[7px] inline-flex items-center justify-center cursor-pointer bm-state-transition"
+                  className="w-8 h-8 rounded-lg inline-flex items-center justify-center cursor-pointer transition-colors hover:bg-[var(--surface-recessed)]"
                   style={{
-                    backgroundColor: viewMode === "list" ? "var(--surface)" : "transparent",
                     color: viewMode === "list" ? "var(--ink)" : "var(--muted)",
-                    boxShadow: viewMode === "list" ? "var(--shadow-subtle)" : "none",
+                    opacity: viewMode === "list" ? 1 : 0.65,
                   }}
                 >
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M2.5 4H13.5M2.5 8H13.5M2.5 12H13.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
                   </svg>
                 </button>
@@ -748,14 +642,14 @@ export default function DashboardPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setStatusFilter(opt.id)}
-                  className="relative pb-3 text-[13px] font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition-colors hover:text-[var(--ink)]"
+                  className="relative pb-3 text-[13px] font-medium whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   style={{
                     color: active ? "var(--ink)" : "var(--muted)",
                   }}
                 >
                   <span>{opt.label}</span>
                   {showCount && !loading && (
-                    <span className="text-[11.5px] tabular-nums opacity-65">
+                    <span className="text-[11.5px] tabular-nums opacity-55">
                       {count}
                     </span>
                   )}
@@ -795,7 +689,6 @@ export default function DashboardPage() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          /* Minimal Empty State */
           <div className="py-24 text-center space-y-3">
             <h2
               className="text-[16px] font-medium"
@@ -833,7 +726,7 @@ export default function DashboardPage() {
             </div>
           </div>
         ) : viewMode === "grid" ? (
-          /* Curated Gallery Grid */
+          /* Frameless Gallery Grid */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-9">
             {filtered.map((item) => {
               const primaryHex = item.brand.colors[0]?.hex ?? "#1D4ED8";
@@ -849,40 +742,23 @@ export default function DashboardPage() {
                     isMenuOpen ? "z-30" : "z-0"
                   }`}
                 >
-                  {/* Cover Artwork Plate */}
                   <Link
                     href={`/p/${item.slug}`}
-                    className="aspect-[16/10] rounded-2xl relative overflow-hidden flex items-center justify-center transition-[transform,box-shadow] duration-240 ease-[var(--ease-out)] group-hover:-translate-y-1 active:scale-[0.992]"
+                    className="aspect-[16/10] rounded-2xl relative overflow-hidden flex items-center justify-center transition-transform duration-200 ease-[var(--ease-out)] group-hover:-translate-y-0.5"
                     style={{
                       background: grad,
-                      boxShadow:
-                        "inset 0 0 0 1px rgba(255,255,255,0.14), 0 1px 2px rgba(14,16,21,0.06), 0 12px 28px -16px rgba(14,16,21,0.3)",
+                      boxShadow: "0 1px 2px rgba(14,16,21,0.06), 0 10px 24px -16px rgba(14,16,21,0.28)",
                     }}
                   >
                     <span
                       aria-hidden="true"
                       className="halftone-wave absolute inset-0 opacity-28 pointer-events-none"
                     />
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          "radial-gradient(circle at 20% 14%, rgba(255,255,255,0.22), transparent 54%)",
-                      }}
-                    />
-
-                    <div className="relative z-10 transition-transform duration-240 ease-[var(--ease-out)] group-hover:scale-[1.03]">
+                    <div className="relative z-10 transition-transform duration-200 ease-[var(--ease-out)] group-hover:scale-[1.03]">
                       <BrandLockup brand={item.brand} variant="on-brand" size={56} />
                     </div>
-
-                    <span className="absolute bottom-3.5 right-3.5 z-10 px-2.5 py-1 rounded-full text-[11px] font-medium text-white bg-black/32 backdrop-blur-md border border-white/18 inline-flex items-center gap-1 opacity-0 translate-y-1 transition-[opacity,transform] duration-200 ease-[var(--ease-out)] group-hover:opacity-100 group-hover:translate-y-0">
-                      <span>Abrir</span>
-                      <ArrowUpRightIcon size={11} />
-                    </span>
                   </Link>
 
-                  {/* Meta Row + Always-Accessible Quiet Actions */}
                   <div className="pt-3.5 px-0.5 flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-0.5">
                       <Link
@@ -893,24 +769,13 @@ export default function DashboardPage() {
                         {item.client.companyName}
                       </Link>
                       <p
-                        className="text-[12.5px] truncate flex items-center gap-1.5"
+                        className="text-[12.5px] truncate"
                         style={{ color: "var(--muted)" }}
                       >
-                        <span
-                          aria-hidden="true"
-                          className="w-1.5 h-1.5 rounded-full shrink-0"
-                          style={{
-                            backgroundColor:
-                              STATUS_DOT_COLOR[item.status] ?? "var(--muted)",
-                          }}
-                        />
-                        <span className="truncate">
-                          {getSectorLabel(item)} · {STATUS_LABEL[item.status] ?? item.status}
-                        </span>
+                        {getSectorLabel(item)} · {STATUS_LABEL[item.status] ?? item.status}
                       </p>
                     </div>
 
-                    {/* Accessible Quiet Actions */}
                     <div
                       className="flex items-center gap-1 shrink-0 relative pt-0.5"
                       data-card-menu-root
@@ -920,8 +785,8 @@ export default function DashboardPage() {
                         onClick={() => handleCopyLink(item)}
                         title={isCopied ? "Link copiado" : "Copiar link"}
                         aria-label={isCopied ? "Link copiado" : "Copiar link da apresentação"}
-                        className={`w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer btn-press hover:bg-[var(--surface-recessed)] hover:text-[var(--ink)] ${
-                          isCopied ? "opacity-100" : "opacity-70 group-hover:opacity-100"
+                        className={`w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer transition-opacity hover:bg-[var(--surface-recessed)] ${
+                          isCopied ? "opacity-100" : "opacity-65 group-hover:opacity-100"
                         }`}
                         style={{
                           color: isCopied ? "var(--success)" : "var(--muted)",
@@ -951,7 +816,7 @@ export default function DashboardPage() {
 
                       <Link
                         href={`/editor/${item.id}`}
-                        className="px-2 h-7 rounded-full inline-flex items-center text-[12px] font-medium btn-press opacity-75 group-hover:opacity-100 hover:bg-[var(--surface-recessed)] hover:text-[var(--ink)]"
+                        className="px-1.5 h-7 inline-flex items-center text-[12.5px] font-medium hover:underline opacity-70 group-hover:opacity-100 transition-opacity"
                         style={{ color: "var(--ink-2)" }}
                       >
                         Editar
@@ -965,10 +830,10 @@ export default function DashboardPage() {
                         aria-label="Mais ações"
                         aria-expanded={isMenuOpen}
                         aria-haspopup="menu"
-                        className={`w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer btn-press hover:bg-[var(--surface-recessed)] ${
+                        className={`w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer transition-opacity hover:bg-[var(--surface-recessed)] ${
                           isMenuOpen
                             ? "opacity-100 bg-[var(--surface-recessed)]"
-                            : "opacity-75 group-hover:opacity-100"
+                            : "opacity-65 group-hover:opacity-100"
                         }`}
                         style={{ color: "var(--ink-2)" }}
                       >
@@ -982,10 +847,10 @@ export default function DashboardPage() {
                       {isMenuOpen && (
                         <div
                           role="menu"
-                          className="absolute right-0 top-9 w-44 rounded-xl border p-1.5 z-50 origin-top-right bm-popover-in"
+                          className="absolute right-0 top-9 w-44 rounded-xl border p-1.5 z-50"
                           style={{
                             backgroundColor: "var(--surface)",
-                            borderColor: "var(--rule-strong)",
+                            borderColor: "var(--rule)",
                             boxShadow: "var(--shadow-popover)",
                           }}
                         >
@@ -997,9 +862,7 @@ export default function DashboardPage() {
                             style={{ color: "var(--ink)" }}
                           >
                             <span>Apresentar</span>
-                            <span className="opacity-55">
-                              <ArrowUpRightIcon size={11} />
-                            </span>
+                            <span className="text-[11px] opacity-45">↗</span>
                           </Link>
                           <Link
                             role="menuitem"
@@ -1054,14 +917,7 @@ export default function DashboardPage() {
           </div>
         ) : (
           /* Minimalist Hairline-Divided List View */
-          <div
-            className="rounded-2xl border overflow-visible divide-y"
-            style={{
-              backgroundColor: "var(--surface)",
-              borderColor: "var(--rule)",
-              boxShadow: "var(--shadow-subtle)",
-            }}
-          >
+          <div className="divide-y" style={{ borderColor: "var(--rule)" }}>
             {filtered.map((item) => {
               const primaryHex = item.brand.colors[0]?.hex ?? "#1D4ED8";
               const accentHex = item.brand.colors[1]?.hex ?? "#F59E0B";
@@ -1072,19 +928,15 @@ export default function DashboardPage() {
               return (
                 <article
                   key={item.id}
-                  className={`group relative px-4 py-3.5 flex items-center justify-between gap-4 transition-colors hover:bg-[var(--surface-2)]/60 ${
+                  className={`group relative py-3.5 flex items-center justify-between gap-4 ${
                     isMenuOpen ? "z-30" : "z-0"
                   }`}
-                  style={{ borderColor: "var(--rule)" }}
                 >
                   <div className="flex items-center gap-4 min-w-0 flex-1">
                     <Link
                       href={`/p/${item.slug}`}
                       className="w-14 h-9 rounded-lg shrink-0 flex items-center justify-center relative overflow-hidden"
-                      style={{
-                        background: grad,
-                        boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.16)",
-                      }}
+                      style={{ background: grad }}
                       aria-label={`Abrir apresentação ${item.client.companyName}`}
                     >
                       <span
@@ -1111,19 +963,11 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0">
+                  <div className="flex items-center gap-5 shrink-0">
                     <span
-                      className="text-[12px] hidden sm:inline-flex items-center gap-1.5"
+                      className="text-[12.5px] hidden sm:inline"
                       style={{ color: "var(--muted)" }}
                     >
-                      <span
-                        aria-hidden="true"
-                        className="w-1.5 h-1.5 rounded-full"
-                        style={{
-                          backgroundColor:
-                            STATUS_DOT_COLOR[item.status] ?? "var(--muted)",
-                        }}
-                      />
                       {STATUS_LABEL[item.status] ?? item.status}
                     </span>
 
@@ -1136,8 +980,8 @@ export default function DashboardPage() {
                         onClick={() => handleCopyLink(item)}
                         title={isCopied ? "Link copiado" : "Copiar link"}
                         aria-label={isCopied ? "Link copiado" : "Copiar link da apresentação"}
-                        className={`w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer btn-press hover:bg-[var(--surface-recessed)] hover:text-[var(--ink)] ${
-                          isCopied ? "opacity-100" : "opacity-75 group-hover:opacity-100"
+                        className={`w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer transition-opacity hover:bg-[var(--surface-recessed)] ${
+                          isCopied ? "opacity-100" : "opacity-65 group-hover:opacity-100"
                         }`}
                         style={{
                           color: isCopied ? "var(--success)" : "var(--muted)",
@@ -1167,7 +1011,7 @@ export default function DashboardPage() {
 
                       <Link
                         href={`/editor/${item.id}`}
-                        className="px-2 h-7 rounded-full inline-flex items-center text-[12px] font-medium btn-press opacity-75 group-hover:opacity-100 hover:bg-[var(--surface-recessed)] hover:text-[var(--ink)]"
+                        className="px-1.5 h-7 inline-flex items-center text-[12.5px] font-medium hover:underline opacity-70 group-hover:opacity-100 transition-opacity"
                         style={{ color: "var(--ink-2)" }}
                       >
                         Editar
@@ -1181,10 +1025,10 @@ export default function DashboardPage() {
                         aria-label="Mais ações"
                         aria-expanded={isMenuOpen}
                         aria-haspopup="menu"
-                        className={`w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer btn-press hover:bg-[var(--surface-recessed)] ${
+                        className={`w-7 h-7 rounded-full inline-flex items-center justify-center cursor-pointer transition-opacity hover:bg-[var(--surface-recessed)] ${
                           isMenuOpen
                             ? "opacity-100 bg-[var(--surface-recessed)]"
-                            : "opacity-75 group-hover:opacity-100"
+                            : "opacity-65 group-hover:opacity-100"
                         }`}
                         style={{ color: "var(--ink-2)" }}
                       >
@@ -1198,10 +1042,10 @@ export default function DashboardPage() {
                       {isMenuOpen && (
                         <div
                           role="menu"
-                          className="absolute right-0 top-9 w-44 rounded-xl border p-1.5 z-50 origin-top-right bm-popover-in"
+                          className="absolute right-0 top-9 w-44 rounded-xl border p-1.5 z-50"
                           style={{
                             backgroundColor: "var(--surface)",
-                            borderColor: "var(--rule-strong)",
+                            borderColor: "var(--rule)",
                             boxShadow: "var(--shadow-popover)",
                           }}
                         >
@@ -1213,9 +1057,7 @@ export default function DashboardPage() {
                             style={{ color: "var(--ink)" }}
                           >
                             <span>Apresentar</span>
-                            <span className="opacity-55">
-                              <ArrowUpRightIcon size={11} />
-                            </span>
+                            <span className="text-[11px] opacity-45">↗</span>
                           </Link>
                           <Link
                             role="menuitem"

@@ -1,29 +1,25 @@
-/* BrandMedia — Craft Design Tokens */
+/* BrandMedia — Minimalist Design Tokens */
 
 :root {
-  /* === SHELL & SUPERFÍCIES (Light — Swiss Editorial Monograph) === */
-  --shell-bg: #f2f3f6;
-  --sidebar-bg: #f2f3f6;
-  --stage-bg: #f8f9fb;
+  /* === SHELL & SUPERFÍCIES (Light — Orbelo/Axion) === */
+  --shell-bg: #f5f5f7;
+  --sidebar-bg: #f5f5f7;
+  --stage-bg: var(--shell-bg);
   --surface: #ffffff;
-  --surface-2: #f4f5f8;
-  --surface-dark: #0c0e13;
-  --surface-recessed: rgba(14, 16, 21, 0.048);
+  --surface-2: #f7f7f9;
+  --surface-dark: #0d0e12;
+  --surface-recessed: rgba(14, 16, 21, 0.045);
   --surface-active: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.8);
-  --surface-glass-border: rgba(14, 16, 21, 0.1);
-  --ink: #101217;
-  --ink-2: #444854;
-  --muted: #686d7b;
-  --rule: rgba(14, 16, 21, 0.085);
-  --rule-strong: rgba(14, 16, 21, 0.15);
-  --rule-subtle: rgba(14, 16, 21, 0.055);
-  --specular-top: rgba(255, 255, 255, 0.85);
+  --ink: #111216;
+  --ink-2: #4a4e5a;
+  --muted: #6c7180;
+  --rule: rgba(14, 16, 21, 0.08);
+  --rule-strong: rgba(14, 16, 21, 0.14);
   --royal: #2563eb;
   --danger: #c4312b;
-  --success: #1b6e47;
+  --success: #1f6f4a;
 
-  /* Aliases compatíveis com componentes */
+  /* Aliases compatíveis */
   --paper: var(--surface);
   --paper-2: var(--surface-2);
 
@@ -34,35 +30,35 @@
   --brand-ink: #ffffff;
   --grad: linear-gradient(135deg, #1b5ec7 0%, #3a86e8 48%, #d7b26d 100%);
 
-  /* === TIPOGRAFIA (Medium 500 arquitetural, escala óptica) === */
+  /* === TIPOGRAFIA === */
   --font-display: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-hedvig-serif), "Hedvig Letters Serif", ui-serif, Georgia, serif;
   --font-body: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --text-xs: 0.75rem;      /* 12px */
-  --text-sm: 0.875rem;     /* 14px */
-  --text-base: 0.9375rem;  /* 15px */
-  --text-lg: 1.125rem;     /* 18px */
-  --text-xl: 1.375rem;     /* 22px */
-  --text-2xl: 1.75rem;     /* 28px */
-  --text-3xl: 2.25rem;     /* 36px */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
   --text-page-title: clamp(1.75rem, 2.6vw, 2.25rem);
   --text-card-title: 1.125rem;
   --text-label: 0.75rem;
   --text-btn: 0.8125rem;
-  --text-section: clamp(2.15rem, 3.4vw, 3.1rem);
+  --text-section: clamp(2.25rem, 3.6vw, 3.25rem);
   --text-section-sub: clamp(0.875rem, 1.05vw, 0.96875rem);
-  --text-hero: clamp(3.5rem, 6.8vw, 6.15rem);
+  --text-hero: clamp(3.75rem, 7vw, 6.25rem);
 
   --leading-tight: 0.96;
   --leading-snug: 1.25;
   --leading-normal: 1.55;
 
-  --tracking-display: -0.038em;
+  --tracking-display: -0.04em;
   --tracking-tight: -0.02em;
 
   /* === ESPAÇAMENTO & RAIOS === */
-  --sidebar-width: 256px;
+  --sidebar-width: 252px;
   --container-max: 1080px;
   --space-card: 1.75rem;
   --space-section: clamp(4.5rem, 7.5vw, 6.5rem);
@@ -72,72 +68,39 @@
   --radius-stage: 18px;
   --radius-pill: 9999px;
 
-  /* === SOMBRAS MULTI-CAMADA === */
-  --shadow-subtle:
-    0 1px 1px rgba(14, 16, 21, 0.03),
-    0 2px 6px -1px rgba(14, 16, 21, 0.05),
-    0 0 0 1px rgba(14, 16, 21, 0.045);
-  --shadow-card:
-    0 1px 2px rgba(14, 16, 21, 0.04),
-    0 10px 26px -14px rgba(14, 16, 21, 0.12),
-    0 0 0 1px rgba(14, 16, 21, 0.055);
-  --shadow-popover:
-    0 4px 12px -2px rgba(14, 16, 21, 0.08),
-    0 18px 40px -10px rgba(14, 16, 21, 0.16),
-    0 0 0 1px rgba(14, 16, 21, 0.07);
-  --shadow-stage:
-    0 1px 2px rgba(14, 16, 21, 0.04),
-    0 12px 32px -16px rgba(14, 16, 21, 0.09),
-    0 0 0 1px rgba(14, 16, 21, 0.06);
+  /* === SOMBRAS LEVES === */
+  --shadow-subtle: 0 1px 2px rgba(14, 16, 21, 0.05), 0 0 0 1px rgba(14, 16, 21, 0.04);
+  --shadow-card: var(--shadow-subtle);
+  --shadow-popover: 0 8px 24px -6px rgba(14, 16, 21, 0.14), 0 0 0 1px rgba(14, 16, 21, 0.06);
+  --shadow-stage: 0 1px 2px rgba(14, 16, 21, 0.04), 0 8px 24px -12px rgba(14, 16, 21, 0.06);
 
   /* === MOTION === */
-  --dur-press: 120ms;
   --dur-micro: 150ms;
-  --dur-ui: 180ms;
-  --dur-popover: 180ms;
-  --dur-drawer: 280ms;
-  --dur-enter: 450ms;
-  --dur-reveal: 850ms;
+  --dur-enter: 320ms;
+  --dur-reveal: 650ms;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 [data-theme="dark"] {
-  --shell-bg: #08090c;
-  --sidebar-bg: #08090c;
-  --stage-bg: #0e1015;
-  --surface: #14171f;
-  --surface-2: #1a1e28;
-  --surface-dark: #0a0b0f;
+  --shell-bg: #0b0c0f;
+  --sidebar-bg: #0b0c0f;
+  --stage-bg: var(--shell-bg);
+  --surface: #12141a;
+  --surface-2: #171a22;
+  --surface-dark: #0e1015;
   --surface-recessed: rgba(255, 255, 255, 0.06);
-  --surface-active: #1e222e;
-  --surface-glass: rgba(20, 23, 31, 0.8);
-  --surface-glass-border: rgba(255, 255, 255, 0.11);
-  --ink: #f4f5f8;
-  --ink-2: #bcc1ce;
-  --muted: #8b92a4;
-  --rule: rgba(255, 255, 255, 0.085);
-  --rule-strong: rgba(255, 255, 255, 0.15);
-  --rule-subtle: rgba(255, 255, 255, 0.05);
-  --specular-top: rgba(255, 255, 255, 0.08);
+  --surface-active: #1c1f28;
+  --ink: #f4f5f7;
+  --ink-2: #b9beca;
+  --muted: #8a91a2;
+  --rule: rgba(255, 255, 255, 0.08);
+  --rule-strong: rgba(255, 255, 255, 0.14);
   --danger: #f05a54;
   --success: #34b87a;
-  --shadow-subtle:
-    inset 0 1px 0 rgba(255, 255, 255, 0.045),
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 4px 12px -4px rgba(0, 0, 0, 0.35);
-  --shadow-card:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 2px 8px rgba(0, 0, 0, 0.45),
-    0 16px 36px -14px rgba(0, 0, 0, 0.65);
-  --shadow-popover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 14px 40px -8px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(255, 255, 255, 0.1);
-  --shadow-stage:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 0 0 1px rgba(255, 255, 255, 0.075),
-    0 16px 40px -16px rgba(0, 0, 0, 0.65);
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-card: var(--shadow-subtle);
+  --shadow-popover: 0 12px 32px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-stage: 0 2px 12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
 }

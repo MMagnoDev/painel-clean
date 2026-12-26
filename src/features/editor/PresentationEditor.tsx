@@ -269,12 +269,10 @@ export function PresentationEditor({
     }
   };
 
-  const mockupsCount = (draft.brand.mockups ?? []).length;
-
-  const tabs: { id: EditorTab; label: string; count?: number }[] = [
+  const tabs: { id: EditorTab; label: string }[] = [
     { id: "cliente", label: "Cliente e capa" },
     { id: "marca", label: "Marca, logo e cores" },
-    { id: "imagens", label: "Imagens e mockups", count: mockupsCount },
+    { id: "imagens", label: "Imagens e mockups" },
     { id: "estrategia", label: "Diagnóstico e mentoria" },
     { id: "planos", label: "Planos e visibilidade" },
   ];
@@ -282,7 +280,7 @@ export function PresentationEditor({
   const cardStyle: React.CSSProperties = {
     backgroundColor: "var(--surface)",
     borderColor: "var(--rule)",
-    boxShadow: "var(--shadow-card)",
+    boxShadow: "var(--shadow-subtle)",
   };
 
   return (
@@ -290,23 +288,17 @@ export function PresentationEditor({
       className="min-h-screen pb-24"
       style={{ backgroundColor: "var(--shell-bg)", color: "var(--ink)" }}
     >
-      {/* Translucent Sticky Action Header */}
+      {/* Sticky Top Action Bar */}
       <header
-        className="sticky top-0 z-40 border-b px-6 sm:px-10 lg:px-12 h-16 flex items-center justify-between gap-4 backdrop-blur-xl"
+        className="sticky top-0 z-40 border-b px-6 sm:px-10 lg:px-12 h-16 flex items-center justify-between gap-4"
         style={{
-          backgroundColor: "color-mix(in srgb, var(--surface) 88%, transparent)",
+          backgroundColor: "var(--surface)",
           borderColor: "var(--rule)",
         }}
       >
-        <div className="flex items-center gap-3.5 min-w-0">
-          <Link
-            href="/dashboard"
-            className="btn-bm-secondary h-9 px-3.5 gap-1.5 shrink-0"
-          >
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span>Painel</span>
+        <div className="flex items-center gap-4 min-w-0">
+          <Link href="/dashboard" className="btn-bm-secondary h-9 px-4 shrink-0">
+            Painel
           </Link>
           <span className="h-5 w-px shrink-0" style={{ backgroundColor: "var(--rule-strong)" }} />
           <div className="min-w-0">
@@ -316,7 +308,7 @@ export function PresentationEditor({
             >
               {draft.client.companyName}
             </div>
-            <div className="text-[11px] font-mono tabular-nums truncate" style={{ color: "var(--muted)" }}>
+            <div className="text-[11.5px] truncate" style={{ color: "var(--muted)" }}>
               /p/{draft.slug}
             </div>
           </div>
@@ -327,33 +319,28 @@ export function PresentationEditor({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="btn-bm-secondary h-9 px-4 sm:px-5 gap-1.5 cursor-pointer disabled:opacity-60"
+            className="btn-bm-secondary h-9 px-5 cursor-pointer disabled:opacity-60"
             style={{
               color: savedFeedback ? "var(--success)" : undefined,
               borderColor: savedFeedback
-                ? "color-mix(in srgb, var(--success) 38%, transparent)"
+                ? "color-mix(in srgb, var(--success) 35%, transparent)"
                 : undefined,
             }}
           >
-            {savedFeedback && (
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            )}
-            <span>{saving ? "Salvando..." : savedFeedback ? "Salvo" : "Salvar"}</span>
+            {saving ? "Salvando..." : savedFeedback ? "Salvo" : "Salvar"}
           </button>
           <button
             type="button"
             onClick={handleSaveAndOpen}
             disabled={saving}
-            className="btn-bm-primary h-9 px-4 sm:px-5 cursor-pointer disabled:opacity-60"
+            className="btn-bm-primary h-9 px-5 cursor-pointer disabled:opacity-60"
           >
             Salvar e apresentar
           </button>
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto px-6 sm:px-10 pt-9 space-y-7">
+      <div className="max-w-5xl mx-auto px-6 sm:px-10 pt-10 space-y-7">
         {saveError && (
           <div
             className="rounded-xl px-4 py-3 text-[13px] border flex items-center justify-between gap-4"
@@ -374,10 +361,10 @@ export function PresentationEditor({
           </div>
         )}
 
-        {/* Architectural Pill Tabs */}
+        {/* Clean Minimal Tabs */}
         <nav
           aria-label="Seções do editor"
-          className="inline-flex flex-wrap gap-1 p-1 rounded-2xl sm:rounded-full border"
+          className="inline-flex flex-wrap gap-1 p-1 rounded-full border"
           style={cardStyle}
         >
           {tabs.map((tab) => {
@@ -386,35 +373,20 @@ export function PresentationEditor({
               <button
                 key={tab.id}
                 type="button"
-                aria-pressed={active}
                 onClick={() => setActiveTab(tab.id)}
-                className="px-4 h-9 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97]"
+                className="px-4 h-9 rounded-full text-[13px] font-medium cursor-pointer bm-state-transition"
                 style={{
                   backgroundColor: active ? "var(--ink)" : "transparent",
                   color: active ? "var(--surface)" : "var(--muted)",
                 }}
               >
-                <span>{tab.label}</span>
-                {typeof tab.count === "number" && (
-                  <span
-                    className="text-[10.5px] tabular-nums px-1.5 py-0.5 rounded-full leading-none"
-                    style={{
-                      backgroundColor: active
-                        ? "color-mix(in srgb, var(--surface) 18%, transparent)"
-                        : "var(--surface-recessed)",
-                      color: active ? "var(--surface)" : "var(--muted)",
-                    }}
-                  >
-                    {tab.count}
-                  </span>
-                )}
+                {tab.label}
               </button>
             );
           })}
         </nav>
 
         <div key={activeTab} className="cm-panel-swap">
-          {/* Tab 1: Cliente e Capa */}
           {activeTab === "cliente" && (
             <section className="rounded-2xl border p-7 sm:p-9 space-y-7" style={cardStyle}>
               <div className="space-y-1">
@@ -544,7 +516,7 @@ export function PresentationEditor({
                           .replace(/[^a-z0-9-]/g, "-"),
                       }))
                     }
-                    className="bm-input font-mono text-[13px]"
+                    className="bm-input"
                   />
                 </label>
 
@@ -567,7 +539,7 @@ export function PresentationEditor({
                   </select>
                 </label>
 
-                <label className="block space-y-2 md:col-span-2">
+                <label className="block space-y-2">
                   <span className="text-[12px] font-medium" style={{ color: "var(--ink-2)" }}>
                     Status comercial
                   </span>
@@ -594,7 +566,6 @@ export function PresentationEditor({
             </section>
           )}
 
-          {/* Tab: Imagens e Mockups */}
           {activeTab === "imagens" && (
             <MockupsEditorTab
               presentationId={draft.id}
@@ -609,7 +580,6 @@ export function PresentationEditor({
             />
           )}
 
-          {/* Tab: Marca, Logo e Cores */}
           {activeTab === "marca" && (
             <div className="space-y-6">
               <section className="rounded-2xl border p-7 sm:p-9 space-y-7" style={cardStyle}>
@@ -625,7 +595,6 @@ export function PresentationEditor({
                   </p>
                 </div>
 
-                {/* Live Logo Preview + Upload */}
                 <div
                   className="rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border"
                   style={{ borderColor: "var(--rule)", backgroundColor: "var(--surface-2)" }}
@@ -634,14 +603,13 @@ export function PresentationEditor({
                     <BrandLockup brand={draft.brand} variant="primary" size={56} />
                     {draft.brand.customLogo?.storagePath && (
                       <span
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border"
+                        className="px-2.5 py-1 rounded-full text-[11px] font-medium border"
                         style={{
                           color: "var(--success)",
                           borderColor: "color-mix(in srgb, var(--success) 35%, transparent)",
                           backgroundColor: "color-mix(in srgb, var(--success) 8%, transparent)",
                         }}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
                         Logo salva
                       </span>
                     )}
@@ -700,7 +668,6 @@ export function PresentationEditor({
                   </label>
                 )}
 
-                {/* Optional Standalone Symbol / Icon Upload */}
                 <div
                   className="rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border"
                   style={{ borderColor: "var(--rule)" }}
@@ -879,29 +846,20 @@ export function PresentationEditor({
                 </div>
               </section>
 
-              {/* Palette Editor */}
               <section className="rounded-2xl border p-7 sm:p-9 space-y-6" style={cardStyle}>
-                <div className="space-y-1">
-                  <h2
-                    className="font-medium tracking-[-0.025em]"
-                    style={{ fontSize: "var(--text-card-title)" }}
-                  >
-                    Paleta de cores
-                  </h2>
-                  <p className="text-[13px]" style={{ color: "var(--muted)" }}>
-                    Ajuste o hexadecimal, nome e função de cada cor do sistema cromático.
-                  </p>
-                </div>
+                <h2
+                  className="font-medium tracking-[-0.025em]"
+                  style={{ fontSize: "var(--text-card-title)" }}
+                >
+                  Paleta de cores
+                </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {draft.brand.colors.map((color, idx) => (
                     <div
                       key={idx}
                       className="rounded-xl p-4 border space-y-3"
-                      style={{
-                        borderColor: "var(--rule)",
-                        backgroundColor: "var(--surface-2)",
-                      }}
+                      style={{ borderColor: "var(--rule)" }}
                     >
                       <div className="flex items-center gap-3">
                         <label
@@ -939,15 +897,8 @@ export function PresentationEditor({
                           }}
                           className="bm-input flex-1 h-9"
                         />
-                        <span
-                          className="text-[11px] font-mono font-medium tabular-nums shrink-0 px-2 py-1 rounded-md border"
-                          style={{
-                            color: "var(--ink-2)",
-                            borderColor: "var(--rule)",
-                            backgroundColor: "var(--surface)",
-                          }}
-                        >
-                          {color.hex.toUpperCase()}
+                        <span className="text-[11.5px] tabular-nums shrink-0" style={{ color: "var(--muted)" }}>
+                          {color.hex}
                         </span>
                       </div>
                       <input
@@ -970,7 +921,6 @@ export function PresentationEditor({
             </div>
           )}
 
-          {/* Tab: Diagnóstico e Mentoria */}
           {activeTab === "estrategia" && (
             <div className="space-y-6">
               <section className="rounded-2xl border p-7 sm:p-9 space-y-6" style={cardStyle}>
@@ -1079,15 +1029,8 @@ export function PresentationEditor({
                     <div
                       key={phase.id}
                       className="rounded-xl p-5 border space-y-3.5"
-                      style={{
-                        borderColor: "var(--rule)",
-                        backgroundColor: "var(--surface-2)",
-                      }}
+                      style={{ borderColor: "var(--rule)" }}
                     >
-                      <div className="flex items-center justify-between text-[11px] font-medium tabular-nums" style={{ color: "var(--muted)" }}>
-                        <span>Fase {String(idx + 1).padStart(2, "0")}</span>
-                        <span>{phase.duration}</span>
-                      </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                         <input
                           type="text"
@@ -1157,7 +1100,6 @@ export function PresentationEditor({
             </div>
           )}
 
-          {/* Tab: Planos e Visibilidade */}
           {activeTab === "planos" && (
             <div className="space-y-6">
               <section className="rounded-2xl border p-7 sm:p-9 space-y-6" style={cardStyle}>
@@ -1209,17 +1151,8 @@ export function PresentationEditor({
                     <div
                       key={plan.id}
                       className="rounded-xl p-5 border space-y-3.5"
-                      style={{
-                        borderColor: plan.highlighted ? "var(--ink)" : "var(--rule)",
-                        backgroundColor: "var(--surface-2)",
-                      }}
+                      style={{ borderColor: "var(--rule)" }}
                     >
-                      <div className="flex items-center justify-between text-[11px] font-medium tabular-nums" style={{ color: "var(--muted)" }}>
-                        <span>Plano {String(idx + 1).padStart(2, "0")}</span>
-                        {plan.highlighted && (
-                          <span style={{ color: "var(--ink)" }}>Recomendado</span>
-                        )}
-                      </div>
                       <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5">
                         <input
                           type="text"
@@ -1331,7 +1264,6 @@ export function PresentationEditor({
                 </div>
               </section>
 
-              {/* Section Visibility Toggles */}
               <section className="rounded-2xl border p-7 sm:p-9 space-y-5" style={cardStyle}>
                 <div className="space-y-1">
                   <h2
@@ -1345,51 +1277,31 @@ export function PresentationEditor({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                  {VISIBILITY_LABELS.map(({ key, label }) => {
-                    const checked = draft.visibility[key];
-                    return (
-                      <label
-                        key={key}
-                        className="flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer text-[13px] transition-[border-color,background-color,transform] duration-150 active:scale-[0.985]"
-                        style={{
-                          borderColor: checked ? "var(--ink)" : "var(--rule)",
-                          backgroundColor: checked
-                            ? "var(--surface-2)"
-                            : "transparent",
-                          color: checked ? "var(--ink)" : "var(--muted)",
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) =>
-                            setDraft((p) => ({
-                              ...p,
-                              visibility: { ...p.visibility, [key]: e.target.checked },
-                            }))
-                          }
-                          className="sr-only"
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="w-4 h-4 rounded flex items-center justify-center shrink-0 border transition-colors duration-150"
-                          style={{
-                            backgroundColor: checked ? "var(--ink)" : "transparent",
-                            borderColor: checked ? "var(--ink)" : "var(--rule-strong)",
-                            color: "var(--surface)",
-                          }}
-                        >
-                          {checked && (
-                            <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
-                              <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          )}
-                        </span>
-                        <span className="font-medium leading-tight">{label}</span>
-                      </label>
-                    );
-                  })}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {VISIBILITY_LABELS.map(({ key, label }) => (
+                    <label
+                      key={key}
+                      className="flex items-center gap-2.5 p-3.5 rounded-xl border cursor-pointer text-[13px] transition-colors duration-150"
+                      style={{
+                        borderColor: draft.visibility[key] ? "var(--ink)" : "var(--rule)",
+                        backgroundColor: draft.visibility[key]
+                          ? "var(--surface-2)"
+                          : "transparent",
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={draft.visibility[key]}
+                        onChange={(e) =>
+                          setDraft((p) => ({
+                            ...p,
+                            visibility: { ...p.visibility, [key]: e.target.checked },
+                          }))
+                        }
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
                 </div>
               </section>
             </div>

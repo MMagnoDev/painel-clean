@@ -45,9 +45,7 @@ export function WorkoutAppDemo({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      {/* Left: Interactive Phone App Simulator */}
       <div className="lg:col-span-7 space-y-4">
-        {/* Live White-Label Customization Bar */}
         <div
           className="rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3"
           style={{
@@ -63,52 +61,47 @@ export function WorkoutAppDemo({
               onChange={(e) => setBrandName(e.target.value)}
               placeholder="Nome do personal / estúdio"
               aria-label="Personalizar nome no app"
-              className="bm-input h-9 text-[12.5px] flex-1 min-w-[140px]"
+              className="h-9 px-3.5 rounded-lg text-[12.5px] flex-1 min-w-[140px] border-0"
+              style={{
+                backgroundColor: "var(--surface-recessed)",
+                color: "var(--ink)",
+              }}
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {PRESET_COLORS.map((c) => (
               <button
                 key={c.hex}
                 type="button"
                 title={c.label}
-                aria-label={`Cor ${c.label}`}
-                aria-pressed={accentColor === c.hex}
                 onClick={() => setAccentColor(c.hex)}
-                className="w-6 h-6 rounded-full cursor-pointer transition-[transform,box-shadow] duration-150 hover:scale-110 active:scale-95"
+                className="w-6 h-6 rounded-full cursor-pointer transition-transform hover:scale-110"
                 style={{
                   backgroundColor: c.hex,
                   boxShadow:
                     accentColor === c.hex
                       ? "0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink)"
-                      : "inset 0 0 0 1px rgba(255,255,255,0.2)",
+                      : "none",
                 }}
               />
             ))}
           </div>
         </div>
 
-        {/* Phone Frame */}
         <div
           className="rounded-[28px] p-5 sm:p-6 border"
           style={{
-            backgroundColor: "#141720",
+            backgroundColor: "#151821",
             borderColor: "rgba(255,255,255,0.12)",
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.08), 0 24px 48px -20px rgba(0,0,0,0.6)",
             color: "#FFFFFF",
           }}
         >
-          {/* App Top Bar */}
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
             <div className="flex items-center gap-3 min-w-0">
               <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center text-[13px] font-semibold text-white shrink-0 transition-colors duration-250"
-                style={{
-                  backgroundColor: accentColor,
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22)",
-                }}
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-[13px] font-semibold text-white shrink-0"
+                style={{ backgroundColor: accentColor }}
               >
                 {initials || "PT"}
               </div>
@@ -123,8 +116,7 @@ export function WorkoutAppDemo({
             </div>
           </div>
 
-          {/* App Navigation Tabs with GPU Sliding Indicator */}
-          <div className="relative grid grid-cols-3 p-1 rounded-xl bg-white/[0.06] border border-white/[0.06] my-4">
+          <div className="relative grid grid-cols-3 p-1 rounded-xl bg-white/[0.06] my-4">
             <span
               aria-hidden="true"
               className="absolute top-1 bottom-1 left-1 rounded-lg pointer-events-none"
@@ -135,7 +127,7 @@ export function WorkoutAppDemo({
                   (["hoje", "anterior", "evolucao"].indexOf(activeTab)) * 100
                 }%, 0, 0)`,
                 transition:
-                  "transform 340ms cubic-bezier(0.23, 1, 0.32, 1), background-color 250ms ease",
+                  "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms ease",
               }}
             />
             {[
@@ -151,7 +143,7 @@ export function WorkoutAppDemo({
                   onClick={() => setActiveTab(tab.id as typeof activeTab)}
                   className="relative z-10 h-8 rounded-lg text-[11.5px] font-medium cursor-pointer bg-transparent transition-colors duration-200"
                   style={{
-                    color: active ? "#FFFFFF" : "rgba(255,255,255,0.68)",
+                    color: active ? "#FFFFFF" : "rgba(255,255,255,0.65)",
                   }}
                 >
                   {tab.label}
@@ -161,7 +153,6 @@ export function WorkoutAppDemo({
           </div>
 
           <div key={activeTab} className="cm-panel-swap">
-            {/* Tab 1: Sugestão de treino do dia */}
             {activeTab === "hoje" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-[12px]">
@@ -189,7 +180,7 @@ export function WorkoutAppDemo({
                             setSelectedExercise(ex);
                           }
                         }}
-                        className="rounded-xl p-3.5 cursor-pointer transition-[background-color,border-color,transform] duration-200 flex items-center justify-between gap-3 border active:scale-[0.99]"
+                        className="rounded-xl p-3.5 cursor-pointer transition-colors flex items-center justify-between gap-3 border"
                         style={{
                           backgroundColor: isSelected
                             ? "rgba(255,255,255,0.09)"
@@ -207,15 +198,14 @@ export function WorkoutAppDemo({
                               toggleComplete(ex.id);
                             }}
                             aria-label={`Marcar ${ex.name}`}
-                            aria-pressed={done}
-                            className="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 cursor-pointer transition-[background-color,border-color,transform] duration-150 active:scale-90"
+                            className="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 cursor-pointer"
                             style={{
                               backgroundColor: done ? accentColor : "transparent",
                               borderColor: done ? accentColor : "rgba(255,255,255,0.3)",
                             }}
                           >
                             {done && (
-                              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                              <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                 <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                               </svg>
                             )}
@@ -224,7 +214,7 @@ export function WorkoutAppDemo({
                             <div className="text-[13px] font-medium truncate">
                               {ex.name}
                             </div>
-                            <div className="text-[11px] text-white/55 tabular-nums">
+                            <div className="text-[11px] text-white/55">
                               {ex.sets} · {ex.reps} · descanso {ex.rest}
                             </div>
                           </div>
@@ -234,7 +224,7 @@ export function WorkoutAppDemo({
                           <div className="text-[12px] font-medium tabular-nums">
                             {ex.todayLoad}
                           </div>
-                          <div className="text-[10px] text-white/48">Ver tutorial</div>
+                          <div className="text-[10px] text-white/45">Ver tutorial</div>
                         </div>
                       </div>
                     );
@@ -243,12 +233,11 @@ export function WorkoutAppDemo({
               </div>
             )}
 
-            {/* Tab 2: Consulta ao treino anterior */}
             {activeTab === "anterior" && (
               <div className="space-y-3">
-                <div className="rounded-xl p-3.5 bg-white/[0.05] border border-white/[0.07] flex items-center justify-between text-[12px]">
-                  <span className="text-white/88 font-medium">Última sessão registrada</span>
-                  <span className="text-white/55 tabular-nums">{WORKOUT_DEMO_DATA.previousSessionDate}</span>
+                <div className="rounded-xl p-3.5 bg-white/[0.05] flex items-center justify-between text-[12px]">
+                  <span className="text-white/85 font-medium">Última sessão registrada</span>
+                  <span className="text-white/55">{WORKOUT_DEMO_DATA.previousSessionDate}</span>
                 </div>
 
                 <div className="space-y-2">
@@ -259,16 +248,13 @@ export function WorkoutAppDemo({
                     >
                       <div>
                         <div className="text-[13px] font-medium">{ex.name}</div>
-                        <div className="text-[11px] text-white/55 tabular-nums">
+                        <div className="text-[11px] text-white/55">
                           {ex.sets} · {ex.reps} · {ex.avgMinutes} min gastos
                         </div>
                       </div>
                       <div className="text-right tabular-nums">
-                        <div className="text-[11px] text-white/48">Anterior: {ex.lastLoad}</div>
-                        <div
-                          className="text-[12px] font-medium"
-                          style={{ color: accentColor }}
-                        >
+                        <div className="text-[11px] text-white/45">Anterior: {ex.lastLoad}</div>
+                        <div className="text-[12px] font-medium" style={{ color: accentColor }}>
                           Hoje: {ex.todayLoad}
                         </div>
                       </div>
@@ -278,7 +264,6 @@ export function WorkoutAppDemo({
               </div>
             )}
 
-            {/* Tab 3: Treinos concluídos, repetições, tempo total e gargalo por exercício */}
             {activeTab === "evolucao" && (
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-2.5">
@@ -300,13 +285,13 @@ export function WorkoutAppDemo({
                 </div>
 
                 <div className="rounded-xl p-4 bg-white/[0.04] border border-white/[0.07] space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-[12px] font-medium text-white/90">
                       Tempo médio por exercício
                     </span>
                     <span
-                      className="text-[10.5px] px-2.5 py-0.5 rounded-full font-medium"
-                      style={{ backgroundColor: `${accentColor}40`, color: "#FFFFFF" }}
+                      className="text-[10.5px] px-2 py-0.5 rounded-full font-medium"
+                      style={{ backgroundColor: `${accentColor}33`, color: "#FFFFFF" }}
                     >
                       Maior tempo: {longestExercise.name}
                     </span>
@@ -326,7 +311,7 @@ export function WorkoutAppDemo({
                           </div>
                           <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                             <div
-                              className="h-full rounded-full transition-[width,background-color] duration-500 ease-[var(--ease-out)]"
+                              className="h-full rounded-full transition-[width,background-color] duration-400"
                               style={{
                                 width: `${pct}%`,
                                 backgroundColor: isLongest ? accentColor : "rgba(255,255,255,0.35)",
@@ -344,21 +329,19 @@ export function WorkoutAppDemo({
         </div>
       </div>
 
-      {/* Right: Exercise Execution Reference + Remote Scale Value */}
       <div className="lg:col-span-5 space-y-4">
-        {/* Exercise Tutorial Card */}
         <div
           className="rounded-2xl border p-6"
           style={{
             backgroundColor: "var(--surface)",
             borderColor: "var(--rule)",
-            boxShadow: "var(--shadow-card)",
+            boxShadow: "var(--shadow-subtle)",
           }}
         >
           <div key={selectedExercise.id} className="space-y-4 cm-panel-swap">
             <div className="flex items-center justify-between gap-2">
               <span
-                className="text-[10.5px] font-medium uppercase tracking-[0.08em]"
+                className="text-[10.5px] font-medium uppercase tracking-[0.1em]"
                 style={{ color: accentColor }}
               >
                 Referência de execução & tutorial
@@ -375,7 +358,7 @@ export function WorkoutAppDemo({
               >
                 {selectedExercise.name}
               </h4>
-              <p className="text-[13px] mt-1 leading-[1.55]" style={{ color: "var(--muted)" }}>
+              <p className="text-[13px] mt-1 leading-[1.5]" style={{ color: "var(--muted)" }}>
                 {selectedExercise.executionCue}
               </p>
             </div>
@@ -400,13 +383,12 @@ export function WorkoutAppDemo({
           </div>
         </div>
 
-        {/* Commercial Value Card for the Personal Trainer */}
         <div
           className="rounded-2xl border p-6 space-y-2"
           style={{
             backgroundColor: "var(--surface)",
             borderColor: "var(--rule)",
-            boxShadow: "var(--shadow-card)",
+            boxShadow: "var(--shadow-subtle)",
           }}
         >
           <h4 className="text-[16px] font-medium tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
