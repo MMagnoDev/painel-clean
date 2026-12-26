@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, Hedvig_Letters_Serif } from "next/font/google";
 import "./globals.css";
 
@@ -22,13 +22,24 @@ export const metadata: Metadata = {
     "Portal interativo para apresentações comerciais de identidade visual, mentoria e plano de marca.",
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f3f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#08090c" },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${dmSans.variable} ${hedvigSerif.variable}`}>
+    <html
+      lang="pt-BR"
+      suppressHydrationWarning
+      className={`${dmSans.variable} ${hedvigSerif.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

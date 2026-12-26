@@ -29,8 +29,8 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
       label: "Não aplicar contorno",
       darkCard: false,
       node: (
-        <div style={{ opacity: 0.48, filter: "contrast(0.6)" }}>
-          <BrandLockup brand={brand} variant="primary" size={76} customFg="#6B7280" />
+        <div style={{ opacity: 0.56, filter: "contrast(0.75)" }}>
+          <BrandLockup brand={brand} variant="primary" size={76} customFg="#8A909E" />
         </div>
       ),
     },
@@ -64,7 +64,7 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
       label: "Não adicionar brilho ou sombra",
       darkCard: false,
       node: (
-        <div style={{ filter: "drop-shadow(0 0 12px rgba(37, 99, 235, 0.75))" }}>
+        <div style={{ filter: "drop-shadow(0 0 12px rgba(37, 99, 235, 0.78))" }}>
           <BrandLockup brand={brand} variant="primary" size={76} />
         </div>
       ),
@@ -94,24 +94,42 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
       title="Uso incorreto"
       subtitle="Mantenha a marca exatamente como desenhada. Sem esticar, girar, contornar, alterar cores, preencher o centro ou aplicar efeitos."
     >
-      {/* Exact 4x2 grid of 8 pure-white rounded-2xl cards matching steps/65/media_0.png */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {errors.map((err) => (
+        {errors.map((err, idx) => (
           <div
             key={err.label}
-            className="group rounded-2xl overflow-hidden flex flex-col justify-between h-56 lg:h-64 relative transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-1 hover:ring-[var(--danger)]/35"
+            className="group rounded-2xl border overflow-hidden flex flex-col justify-between h-60 lg:h-64 relative transition-[transform,box-shadow,border-color] duration-250 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--danger)_42%,var(--rule))]"
             style={{
               backgroundColor: "var(--surface)",
-              boxShadow: "var(--shadow-subtle)",
+              borderColor: "var(--rule)",
+              boxShadow: "var(--shadow-card)",
             }}
           >
-            <div className="flex-1 flex items-center justify-center overflow-hidden">
+            <div
+              className="flex-1 flex items-center justify-center overflow-hidden relative"
+              style={{
+                backgroundColor: err.darkCard ? undefined : "var(--surface-2)",
+              }}
+            >
+              <span
+                className="absolute top-2.5 left-3 text-[10px] font-medium tabular-nums select-none"
+                style={{
+                  color: err.darkCard ? "rgba(255,255,255,0.65)" : "var(--muted)",
+                  opacity: 0.7,
+                }}
+              >
+                {String(idx + 1).padStart(2, "0")}
+              </span>
               {err.node}
             </div>
+
             <div
-              className="px-4 py-2.5 flex items-center gap-2 text-[11px]"
+              className={`px-4 py-3 flex items-center gap-2 text-[11.5px] ${
+                err.darkCard ? "backdrop-blur-md" : "border-t"
+              }`}
               style={{
-                backgroundColor: err.darkCard ? "rgba(11,13,18,0.55)" : "transparent",
+                backgroundColor: err.darkCard ? "rgba(11,13,18,0.68)" : "var(--surface)",
+                borderColor: err.darkCard ? "rgba(255,255,255,0.12)" : "var(--rule)",
                 position: err.darkCard ? "absolute" : "static",
                 bottom: 0,
                 left: 0,
@@ -120,12 +138,17 @@ export function MisuseSection({ brand }: { brand: BrandIdentity; sectionNumber?:
             >
               <span
                 aria-hidden="true"
-                className="w-3.5 h-3.5 rounded-full shrink-0 flex items-center justify-center text-[9px] font-bold text-white"
+                className="w-4 h-4 rounded-full shrink-0 flex items-center justify-center text-white"
                 style={{ backgroundColor: "var(--danger)" }}
               >
-                ×
+                <svg width="8" height="8" viewBox="0 0 12 12" fill="none">
+                  <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
               </span>
-              <span style={{ color: err.darkCard ? "#FFFFFF" : "var(--muted)" }}>
+              <span
+                className="font-medium leading-tight"
+                style={{ color: err.darkCard ? "#FFFFFF" : "var(--ink-2)" }}
+              >
                 {err.label}
               </span>
             </div>

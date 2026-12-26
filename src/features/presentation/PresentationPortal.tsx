@@ -160,8 +160,14 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
     if (reduced) return;
     gsap.fromTo(
       el,
-      { opacity: 0.9, y: 14 },
-      { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }
+      { opacity: 0.94, y: 10 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.42,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      }
     );
   }, []);
 
@@ -233,7 +239,7 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
         />
 
         <main
-          className={`pt-14 lg:pt-3 p-2 sm:p-3 stage-main ${
+          className={`pt-16 lg:pt-3 p-2 sm:p-3 stage-main ${
             sidebarCollapsed ? "is-expanded" : ""
           }`}
         >
@@ -242,7 +248,7 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
             className="overflow-clip"
             style={{
               borderRadius: "var(--radius-stage)",
-              backgroundColor: "var(--surface)",
+              backgroundColor: "var(--stage-bg)",
               boxShadow: "var(--shadow-stage)",
             }}
           >
