@@ -567,31 +567,30 @@ export function BrandMediaNav({
       {/* Desktop Fixed Left Sidebar */}
       <aside
         aria-label="Navegação lateral"
-        className="hidden lg:block fixed top-0 left-0 bottom-0 z-40 px-3.5 py-4 overflow-y-auto transition-[transform,opacity] duration-200"
+        className="hidden lg:block fixed top-0 left-0 bottom-0 z-40 px-3.5 py-4 overflow-y-auto transition-[transform,opacity] duration-[540ms]"
         style={{
           width: "var(--sidebar-width)",
           backgroundColor: "var(--sidebar-bg)",
-          transform: sidebarCollapsed ? "translateX(-100%)" : "translateX(0)",
+          transform: sidebarCollapsed ? "translate3d(-100%, 0, 0)" : "translate3d(0, 0, 0)",
           opacity: sidebarCollapsed ? 0 : 1,
           pointerEvents: sidebarCollapsed ? "none" : "auto",
-          transitionTimingFunction: "var(--ease-drawer)",
+          transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         {SidebarBody}
       </aside>
 
       {/* Floating Bottom-Center Chapter Dock Pill when collapsed */}
-      {sidebarCollapsed && (
-        <PresentationDock
-          activeBrand={activeBrand}
-          chapters={chapters}
-          expandedChapter={expandedChapter}
-          themeMode={themeMode}
-          onToggleTheme={onToggleTheme}
-          onToggleSidebar={onToggleSidebar}
-          onSelectItem={handleSelectItem}
-        />
-      )}
+      <PresentationDock
+        visible={sidebarCollapsed}
+        activeBrand={activeBrand}
+        chapters={chapters}
+        expandedChapter={expandedChapter}
+        themeMode={themeMode}
+        onToggleTheme={onToggleTheme}
+        onToggleSidebar={onToggleSidebar}
+        onSelectItem={handleSelectItem}
+      />
     </>
   );
 }

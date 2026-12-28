@@ -10,29 +10,31 @@ import { CustomLogoSvg } from "@/components/brand/CustomLogoSvg";
 import { animateSvgDraw, resetSvgDrawState, sortSvgPartsSpatially } from "@/lib/svg-motion";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 
+const MOTION_TIME_SCALE = 0.5;
+
 const MOTION_SPECS: { id: MotionStyle; label: string; duration: string; desc: string }[] = [
   {
     id: "reveal",
     label: "Luz & Foco",
-    duration: "2,5s",
+    duration: "5,0s",
     desc: "Nasce do foco óptico contido com varredura suave de luz.",
   },
   {
     id: "type",
     label: "Cortina Editorial",
-    duration: "2,3s",
+    duration: "4,6s",
     desc: "Revelação limpa por máscara ascendente com desaceleração firme.",
   },
   {
     id: "orbit",
     label: "Montagem Magnética",
-    duration: "2,6s",
+    duration: "5,2s",
     desc: "Elementos convergem ao centro óptico com encaixe preciso.",
   },
   {
     id: "draw",
     label: "Traço Arquitetural",
-    duration: "3,0s",
+    duration: "6,0s",
     desc: "Contorno vetorial caligráfico seguido de preenchimento suave.",
   },
 ];
@@ -47,7 +49,7 @@ function getViewBoxHeight(svg: SVGSVGElement | null): number {
 export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
   const brandFont = getBrandFont(brand.fontFamily);
   const fullCustom = isFullCustomLogo(brand);
-  const [activeStyle, setActiveStyle] = useState<MotionStyle>(fullCustom ? "reveal" : brand.motion);
+  const [activeStyle, setActiveStyle] = useState<MotionStyle>("draw");
 
   const stageRef = useRef<HTMLDivElement>(null);
   const lightSweepRef = useRef<HTMLDivElement>(null);
@@ -60,13 +62,12 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
   const primaryHex = brand.colors[0]?.hex ?? "#2B7DE9";
   const useDarkFg = !shouldUseLightForeground(primaryHex);
   const stageFg = useDarkFg ? "#0B0D12" : "#FFFFFF";
-  const stageMuted = useDarkFg ? "rgba(11,13,18,0.72)" : "rgba(255,255,255,0.88)";
   const stageBorder = useDarkFg ? "rgba(11,13,18,0.16)" : "rgba(255,255,255,0.16)";
 
   useEffect(() => {
     userInteractedRef.current = false;
-    setActiveStyle(fullCustom ? "reveal" : brand.motion);
-  }, [brand.id, brand.motion, fullCustom]);
+    setActiveStyle("draw");
+  }, [brand.id]);
 
   const playMotion = useCallback(
     (styleToPlay: MotionStyle) => {
@@ -237,6 +238,7 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
         tl.to(tagline, { opacity: 1, y: 0, duration: 0.76, ease: "power3.out" }, Math.min(2.0, Math.max(1.5, timing.endTime - 0.5)));
       }
 
+      tl.timeScale(MOTION_TIME_SCALE);
       tlRef.current = tl;
     },
     [stageFg]
@@ -264,7 +266,6 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
     return () => io.disconnect();
   }, [activeStyle, brand.id, playMotion]);
 
-  const activeSpec = MOTION_SPECS.find((m) => m.id === activeStyle) ?? MOTION_SPECS[0];
   const wordChars = brand.name.split("");
   lettersRef.current = [];
 
@@ -314,10 +315,7 @@ export function MotionStageSection({ brand }: { brand: BrandIdentity }) {
             }}
           />
 
-          <div className="flex items-center justify-between text-xs relative z-10" style={{ color: stageMuted }}>
-            <span className="bm-label">{activeSpec.label}</span>
-            <span className="tabular-nums">{activeSpec.duration}</span>
-          </div>
+          <div aria-hidden="true" className="h-4 relative z-10" />
 
           <div className="my-auto py-10 flex flex-col items-center justify-center relative z-10">
             {fullCustom ? (

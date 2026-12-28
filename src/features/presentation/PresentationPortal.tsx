@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
 import { getPortalChapters, NICHES } from "@/lib/brandmedia-data";
 import { buildBrandGradient, GradientStyle } from "@/lib/gradient";
 import { getBrandFont, getBrandFontStylesheetUrl } from "@/lib/brand-fonts";
+import { runThemeTransition } from "@/lib/theme-transition";
 import {
   DEFAULT_SECTION_VISIBILITY,
   type Presentation,
@@ -71,6 +73,7 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
   const [gradAngle, setGradAngle] = useState(135);
   const [themeMode, setThemeMode] = useState<"light" | "dark">("light");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setLivePresentation(presentation);
@@ -151,6 +154,33 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
     document.documentElement.setAttribute("data-theme", themeMode);
   }, [themeMode]);
 
+  const handleToggleTheme = useCallback(
+    (next: "light" | "dark") => {
+      if (next === themeMode) return;
+      runThemeTransition(() => {
+        document.documentElement.setAttribute("data-theme", next);
+        setThemeMode(next);
+      });
+    },
+    [themeMode]
+  );
+
+  const animateStageTransition = useCallback(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    gsap.fromTo(
+      el,
+      { opacity: 0.9, y: 14 },
+      { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }
+    );
+  }, []);
+
+  useEffect(() => {
+    animateStageTransition();
+  }, [animateStageTransition]);
+
   const handleSelectNiche = useCallback(
     (nextNicheId: string) => {
       if (presentation) return;
@@ -159,16 +189,18 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
       if (nextNiche) {
         setBrandId(nextNiche.brands[0].id);
       }
+      animateStageTransition();
     },
-    [presentation]
+    [presentation, animateStageTransition]
   );
 
   const handleSelectBrand = useCallback(
     (nextBrandId: string) => {
       if (presentation) return;
       setBrandId(nextBrandId);
+      animateStageTransition();
     },
-    [presentation]
+    [presentation, animateStageTransition]
   );
 
   const handleToggleSidebar = useCallback(() => {
@@ -210,7 +242,7 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
             livePresentation ? () => setLiveEditorOpen((v) => !v) : undefined
           }
           themeMode={themeMode}
-          onToggleTheme={setThemeMode}
+          onToggleTheme={handleToggleTheme}
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={handleToggleSidebar}
           onNavigateSection={handleNavigateSection}
@@ -222,6 +254,7 @@ export function PresentationPortal({ presentation }: PresentationPortalProps) {
           }`}
         >
           <div
+            ref={stageRef}
             className="overflow-clip"
             style={{
               borderRadius: "var(--radius-stage)",

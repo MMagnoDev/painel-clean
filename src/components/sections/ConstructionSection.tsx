@@ -183,6 +183,7 @@ export function ConstructionSection({ brand }: { brand: BrandIdentity }) {
       );
     }
 
+    tl.timeScale(0.5);
     tlRef.current = tl;
   }, []);
 

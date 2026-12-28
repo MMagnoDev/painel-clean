@@ -11,6 +11,7 @@ import {
 } from "@/domain/presentation";
 import { NICHES } from "@/lib/brandmedia-data";
 import { buildBrandGradient } from "@/lib/gradient";
+import { runThemeTransition } from "@/lib/theme-transition";
 import { presentationRepository } from "@/repositories";
 import { createDefaultCommercialProposal } from "@/repositories/seed-presentations";
 import {
@@ -99,8 +100,10 @@ export default function DashboardPage() {
 
   const handleToggleTheme = () => {
     const next = themeMode === "light" ? "dark" : "light";
-    setThemeMode(next);
-    document.documentElement.setAttribute("data-theme", next);
+    runThemeTransition(() => {
+      document.documentElement.setAttribute("data-theme", next);
+      setThemeMode(next);
+    });
   };
 
   useEffect(() => {

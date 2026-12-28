@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Presentation } from "@/domain/presentation";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { runThemeTransition } from "@/lib/theme-transition";
 import { LenisProvider, scrollToSection } from "@/components/layout/LenisProvider";
 import { BrandMediaSection } from "@/components/layout/BrandMediaSection";
 import { InteractiveHalftoneCanvas } from "@/components/brand/InteractiveHalftoneCanvas";
@@ -275,15 +276,15 @@ export function CommercialMeetingPortal({
         {/* Fixed Left Sidebar */}
         <aside
           aria-label="Navegação da apresentação comercial"
-          className="hidden lg:flex fixed top-0 left-0 bottom-0 z-40 px-3.5 py-4 flex-col justify-between overflow-y-auto border-r transition-[transform,opacity] duration-200"
+          className="hidden lg:flex fixed top-0 left-0 bottom-0 z-40 px-3.5 py-4 flex-col justify-between overflow-y-auto border-r transition-[transform,opacity] duration-[540ms]"
           style={{
             width: "var(--sidebar-width)",
             backgroundColor: "var(--sidebar-bg)",
             borderColor: "var(--rule)",
-            transform: sidebarCollapsed ? "translateX(-100%)" : "translateX(0)",
+            transform: sidebarCollapsed ? "translate3d(-100%, 0, 0)" : "translate3d(0, 0, 0)",
             opacity: sidebarCollapsed ? 0 : 1,
             pointerEvents: sidebarCollapsed ? "none" : "auto",
-            transitionTimingFunction: "var(--ease)",
+            transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
           <div>
@@ -409,7 +410,12 @@ export function CommercialMeetingPortal({
                 <button
                   key={mode}
                   type="button"
-                  onClick={() => setThemeMode(mode)}
+                  onClick={() => {
+                    if (mode === themeMode) return;
+                    runThemeTransition(() => {
+                      setThemeMode(mode);
+                    });
+                  }}
                   className="h-7 text-[11.5px] font-medium rounded-[7px] cursor-pointer bm-state-transition"
                   style={{
                     backgroundColor: themeMode === mode ? "var(--surface)" : "transparent",
@@ -432,20 +438,28 @@ export function CommercialMeetingPortal({
           </div>
         </aside>
 
-        {sidebarCollapsed && (
-          <button
-            type="button"
-            onClick={() => setSidebarCollapsed(false)}
-            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 h-9 px-4 rounded-full text-[12px] font-medium cursor-pointer transition-transform hover:scale-[1.03]"
-            style={{
-              backgroundColor: "rgba(14,16,21,0.9)",
-              color: "#FFFFFF",
-              boxShadow: "0 12px 32px rgba(0,0,0,0.28)",
-            }}
-          >
-            Mostrar menu (F)
-          </button>
-        )}
+        <button
+          type="button"
+          aria-hidden={!sidebarCollapsed}
+          tabIndex={sidebarCollapsed ? 0 : -1}
+          onClick={() => setSidebarCollapsed(false)}
+          className="fixed bottom-5 left-1/2 z-50 h-9 px-4 rounded-full text-[12px] font-medium cursor-pointer presentation-dock-transition"
+          style={{
+            backgroundColor: "rgba(14,16,21,0.9)",
+            color: "#FFFFFF",
+            boxShadow: "0 12px 32px rgba(0,0,0,0.28)",
+            transform: sidebarCollapsed
+              ? "translate3d(-50%, 0, 0) scale(1)"
+              : "translate3d(-50%, 24px, 0) scale(0.96)",
+            opacity: sidebarCollapsed ? 1 : 0,
+            pointerEvents: sidebarCollapsed ? "auto" : "none",
+            transition: sidebarCollapsed
+              ? "transform 480ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) 120ms"
+              : "transform 280ms cubic-bezier(0.4, 0, 0.2, 1) 0ms, opacity 220ms cubic-bezier(0.4, 0, 0.2, 1) 0ms",
+          }}
+        >
+          Mostrar menu (F)
+        </button>
 
         {/* Main Rounded Stage */}
         <main

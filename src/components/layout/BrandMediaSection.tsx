@@ -29,10 +29,11 @@ export function BrandMediaSection({
         contain: "layout style",
       }}
     >
-      <div className="w-full">
-        <div className="mb-9 grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
+      <div className="w-full section-reveal">
+        <div className="mb-9 grid grid-cols-1 lg:grid-cols-12 gap-5 items-end section-header-parallax">
           <div className="lg:col-span-6">
             <h2
+              className="section-heading-reveal"
               style={{
                 fontSize: "var(--text-section)",
                 fontWeight: 500,
@@ -58,7 +59,7 @@ export function BrandMediaSection({
           )}
         </div>
 
-        <div>{children}</div>
+        <div className="section-body-parallax">{children}</div>
       </div>
     </section>
   );

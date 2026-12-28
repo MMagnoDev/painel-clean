@@ -5,6 +5,7 @@ import type { BrandIdentity } from "@/domain/brand";
 import type { ChapterItem } from "@/domain/presentation";
 
 interface PresentationDockProps {
+  visible: boolean;
   activeBrand: BrandIdentity;
   chapters: ChapterItem[];
   expandedChapter: string;
@@ -15,6 +16,7 @@ interface PresentationDockProps {
 }
 
 export function PresentationDock({
+  visible,
   activeBrand,
   chapters,
   expandedChapter,
@@ -35,15 +37,25 @@ export function PresentationDock({
 
   return (
     <div
-      className="hidden lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-50 items-center gap-1 p-1 rounded-full border"
+      aria-hidden={!visible}
+      className="hidden lg:flex fixed bottom-5 left-1/2 z-50 items-center gap-1 p-1 rounded-full border presentation-dock-transition"
       style={{
         backgroundColor: "var(--surface)",
         borderColor: "var(--rule-strong)",
         boxShadow: "var(--shadow-popover)",
+        transform: visible
+          ? "translate3d(-50%, 0, 0) scale(1)"
+          : "translate3d(-50%, 24px, 0) scale(0.96)",
+        opacity: visible ? 1 : 0,
+        pointerEvents: visible ? "auto" : "none",
+        transition: visible
+          ? "transform 480ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) 120ms"
+          : "transform 280ms cubic-bezier(0.4, 0, 0.2, 1) 0ms, opacity 220ms cubic-bezier(0.4, 0, 0.2, 1) 0ms",
       }}
     >
       <button
         type="button"
+        tabIndex={visible ? 0 : -1}
         onClick={() => onSelectItem(prevChap.id, prevChap.subItems[0]?.id ?? "capa")}
         aria-label="Capítulo anterior (←)"
         title="Capítulo anterior (←)"
@@ -63,6 +75,7 @@ export function PresentationDock({
 
       <button
         type="button"
+        tabIndex={visible ? 0 : -1}
         onClick={onToggleSidebar}
         title="Restaurar barra lateral (F)"
         className="flex items-center gap-2 px-2.5 h-7 rounded-full cursor-pointer btn-press hover:bg-[var(--surface-recessed)]"
@@ -86,6 +99,7 @@ export function PresentationDock({
 
       <button
         type="button"
+        tabIndex={visible ? 0 : -1}
         onClick={onToggleSidebar}
         title="Sair da tela cheia (Esc ou F)"
         aria-label="Sair da tela cheia e mostrar menu lateral"
@@ -105,6 +119,7 @@ export function PresentationDock({
 
       <button
         type="button"
+        tabIndex={visible ? 0 : -1}
         onClick={() => onToggleTheme(themeMode === "light" ? "dark" : "light")}
         title="Alternar tema"
         aria-label="Alternar tema claro/escuro"
@@ -135,6 +150,7 @@ export function PresentationDock({
 
       <button
         type="button"
+        tabIndex={visible ? 0 : -1}
         onClick={() => onSelectItem(nextChap.id, nextChap.subItems[0]?.id ?? "capa")}
         aria-label="Próximo capítulo (→)"
         title="Próximo capítulo (→)"
